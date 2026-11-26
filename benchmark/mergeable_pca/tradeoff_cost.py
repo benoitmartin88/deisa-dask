@@ -128,7 +128,9 @@ LOCAL_RANKS: tuple[int | None, ...] = (8, 32, None)
 #: 10.4 GB RSS and 56 minutes on ONE configuration before being killed. These shapes keep the whole sweep
 #: inside minutes.
 BLOCK_ROWS: tuple[int, ...] = (256, 1024, 4096)
-FEATURE_DIMS: tuple[int, ...] = (32, 128, 512)
+#: d=256 joined the grid so the figure's d=256 series is measured like the others: the earlier
+#: grid (32, 128, 512) left the figure's d=256 colour with a single measured point.
+FEATURE_DIMS: tuple[int, ...] = (32, 128, 256, 512)
 
 #: Block shapes that reach the ``n_block/d = 4`` column, which the default grid above CANNOT produce:
 #: 256/512/4096 divided by 32/128/512 only ever yields x in {0.5, 2, 8, 32, 128}. Figure 2 draws an
