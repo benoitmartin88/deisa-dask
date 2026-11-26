@@ -396,33 +396,35 @@ def figure_baselines(results_dir: Path, out_dir: Path) -> Path:
     rows = sb["results"]
 
     # Panel arms, in drawing order: the path under test first, then the alternatives.
+    # Arms measured by the 0.7.0 sweep: the IncrementalPCA adapters are kept in the script but
+    # are not part of ARMS, so the figure draws the arms the artifact actually carries.
     draws = [
         "mergeable_pca_total",
         "numpy_svd",
+        "scipy_linalg_svd",
         "sklearn_pca_full",
-        "sklearn_incremental_pca",
-        "dask_ml_incremental_pca",
+        "dask_ml_tsqr_svd",
     ]
     labels = {
         "mergeable_pca_total": "mergeable PCA (total)",
         "numpy_svd": "numpy batch SVD",
+        "scipy_linalg_svd": "scipy SVD",
         "sklearn_pca_full": "sklearn PCA (full)",
-        "sklearn_incremental_pca": "sklearn IncrementalPCA",
-        "dask_ml_incremental_pca": "dask-ml IncrementalPCA",
+        "dask_ml_tsqr_svd": "dask-ml PCA (TSQR)",
     }
     colours = {
         "mergeable_pca_total": COL["blue"],
         "numpy_svd": COL["green"],
+        "scipy_linalg_svd": COL["red"],
         "sklearn_pca_full": COL["orange"],
-        "sklearn_incremental_pca": COL["red"],
-        "dask_ml_incremental_pca": COL["purple"],
+        "dask_ml_tsqr_svd": COL["purple"],
     }
     markers = {
         "mergeable_pca_total": "o",
         "numpy_svd": "s",
+        "scipy_linalg_svd": "v",
         "sklearn_pca_full": "^",
-        "sklearn_incremental_pca": "v",
-        "dask_ml_incremental_pca": "D",
+        "dask_ml_tsqr_svd": "D",
     }
 
     # Full local rank (requested None) is the precision operating point: the mergeable path is
