@@ -38,7 +38,8 @@ RUNGS = (
     ("512MiB_cap32", "layoutB_512MiB_cap32", (32, 64, 32, 64, 16), (0, 1, 2), 32),  # d=65536
     ("2GiB_cap32", "layoutB_2GiB_cap32", (64, 64, 32, 32, 64), (0, 1, 2), 32),
     ("4GiB_cap32", "layoutB_4GiB_cap32", (96, 128, 32, 42, 32), (0, 1, 2), 32),  # d=393216, n=1344
-    ("8GiB_cap32", "layoutB_8GiB_cap32", (128, 64, 64, 32, 64), (0, 1, 2), 32),  # d=524288, n=2048
+    # file label differs from the velocity-space cap rung of the same volume (resume check is by file)
+    ("8GiB_spx_cap32", "layoutB_8GiB_cap32", (128, 64, 64, 32, 64), (0, 1, 2), 32),  # d=524288, n=2048
 )
 
 
