@@ -1,0 +1,450 @@
+{
+  "script": "producer_overhead",
+  "results": [
+    {
+      "label": "layoutA_512MiB",
+      "shape": [
+        512,
+        2,
+        128,
+        32,
+        16
+      ],
+      "feature_axes": [
+        3,
+        4
+      ],
+      "n_samples": 131072,
+      "d": 512,
+      "rank_cap": null,
+      "chunk_GiB": 0.5,
+      "flatten_seconds": {
+        "seconds_median": 2.80626118183136e-05,
+        "seconds_min": 2.512708306312561e-05,
+        "seconds_max": 3.357604146003723e-05,
+        "seconds_iqr": 4.2244791984558105e-06,
+        "seconds_stddev": 3.5023822603656456e-06,
+        "seconds_all": [
+          3.357604146003723e-05,
+          2.80626118183136e-05,
+          2.512708306312561e-05
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "local_pca_seconds": {
+        "seconds_median": 11.467460909858346,
+        "seconds_min": 9.233135234564543,
+        "seconds_max": 11.894227417185903,
+        "seconds_iqr": 1.33054609131068,
+        "seconds_stddev": 1.1669405621092268,
+        "seconds_all": [
+          9.233135234564543,
+          11.467460909858346,
+          11.894227417185903
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "total_seconds_median": 11.467488972470164,
+      "chunk_scale_GiBps": 0.043601524379080964,
+      "pca_flops_approx": 68719476736.0
+    },
+    {
+      "label": "layoutA_2GiB",
+      "shape": [
+        1024,
+        8,
+        64,
+        32,
+        16
+      ],
+      "feature_axes": [
+        3,
+        4
+      ],
+      "n_samples": 524288,
+      "d": 512,
+      "rank_cap": null,
+      "chunk_GiB": 2.0,
+      "flatten_seconds": {
+        "seconds_median": 2.5182031095027924e-05,
+        "seconds_min": 2.388283610343933e-05,
+        "seconds_max": 3.414228558540344e-05,
+        "seconds_iqr": 5.129724740982056e-06,
+        "seconds_stddev": 4.561071655646014e-06,
+        "seconds_all": [
+          2.5182031095027924e-05,
+          3.414228558540344e-05,
+          2.388283610343933e-05
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "local_pca_seconds": {
+        "seconds_median": 41.403011564165354,
+        "seconds_min": 39.69488944206387,
+        "seconds_max": 47.63996405992657,
+        "seconds_iqr": 3.9725373089313507,
+        "seconds_stddev": 3.414698104466121,
+        "seconds_all": [
+          41.403011564165354,
+          47.63996405992657,
+          39.69488944206387
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "total_seconds_median": 41.40303674619645,
+      "chunk_scale_GiBps": 0.04830563546003019,
+      "pca_flops_approx": 274877906944.0
+    },
+    {
+      "label": "layoutA_4GiB",
+      "shape": [
+        2048,
+        8,
+        64,
+        32,
+        16
+      ],
+      "feature_axes": [
+        3,
+        4
+      ],
+      "n_samples": 1048576,
+      "d": 512,
+      "rank_cap": null,
+      "chunk_GiB": 4.0,
+      "flatten_seconds": {
+        "seconds_median": 2.4599023163318634e-05,
+        "seconds_min": 2.3212283849716187e-05,
+        "seconds_max": 2.5336630642414093e-05,
+        "seconds_iqr": 1.0621733963489532e-06,
+        "seconds_stddev": 8.806537983386123e-07,
+        "seconds_all": [
+          2.5336630642414093e-05,
+          2.4599023163318634e-05,
+          2.3212283849716187e-05
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "local_pca_seconds": {
+        "seconds_median": 101.0473425835371,
+        "seconds_min": 77.19963290728629,
+        "seconds_max": 110.31932827923447,
+        "seconds_iqr": 16.55984768597409,
+        "seconds_stddev": 13.950695709751098,
+        "seconds_all": [
+          77.19963290728629,
+          101.0473425835371,
+          110.31932827923447
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "total_seconds_median": 101.04736718256027,
+      "chunk_scale_GiBps": 0.03958539555784051,
+      "pca_flops_approx": 549755813888.0
+    },
+    {
+      "label": "layoutA_512MiB_cap32",
+      "shape": [
+        512,
+        2,
+        128,
+        32,
+        16
+      ],
+      "feature_axes": [
+        3,
+        4
+      ],
+      "n_samples": 131072,
+      "d": 512,
+      "rank_cap": 32,
+      "chunk_GiB": 0.5,
+      "flatten_seconds": {
+        "seconds_median": 2.6244670152664185e-05,
+        "seconds_min": 2.477318048477173e-05,
+        "seconds_max": 2.9295682907104492e-05,
+        "seconds_iqr": 2.261251211166382e-06,
+        "seconds_stddev": 1.8834657425571557e-06,
+        "seconds_all": [
+          2.6244670152664185e-05,
+          2.477318048477173e-05,
+          2.9295682907104492e-05
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "local_pca_seconds": {
+        "seconds_median": 10.261102803051472,
+        "seconds_min": 9.38236663583666,
+        "seconds_max": 11.426446841098368,
+        "seconds_iqr": 1.0220401026308537,
+        "seconds_stddev": 0.8372221173569948,
+        "seconds_all": [
+          9.38236663583666,
+          11.426446841098368,
+          10.261102803051472
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "total_seconds_median": 10.261129047721624,
+      "chunk_scale_GiBps": 0.04872758130948755,
+      "pca_flops_approx": 68719476736.0
+    },
+    {
+      "label": "layoutA_2GiB_cap32",
+      "shape": [
+        1024,
+        8,
+        64,
+        32,
+        16
+      ],
+      "feature_axes": [
+        3,
+        4
+      ],
+      "n_samples": 524288,
+      "d": 512,
+      "rank_cap": 32,
+      "chunk_GiB": 2.0,
+      "flatten_seconds": {
+        "seconds_median": 2.48616561293602e-05,
+        "seconds_min": 2.375151962041855e-05,
+        "seconds_max": 2.8709881007671356e-05,
+        "seconds_iqr": 2.479180693626404e-06,
+        "seconds_stddev": 2.124632920690528e-06,
+        "seconds_all": [
+          2.48616561293602e-05,
+          2.375151962041855e-05,
+          2.8709881007671356e-05
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "local_pca_seconds": {
+        "seconds_median": 49.705223568715155,
+        "seconds_min": 45.593402412720025,
+        "seconds_max": 55.56885004788637,
+        "seconds_iqr": 4.9877238175831735,
+        "seconds_stddev": 4.0933380052643376,
+        "seconds_all": [
+          45.593402412720025,
+          55.56885004788637,
+          49.705223568715155
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "total_seconds_median": 49.705248430371284,
+      "chunk_scale_GiBps": 0.04023719955452319,
+      "pca_flops_approx": 274877906944.0
+    },
+    {
+      "label": "layoutA_4GiB_cap32",
+      "shape": [
+        2048,
+        8,
+        64,
+        32,
+        16
+      ],
+      "feature_axes": [
+        3,
+        4
+      ],
+      "n_samples": 1048576,
+      "d": 512,
+      "rank_cap": 32,
+      "chunk_GiB": 4.0,
+      "flatten_seconds": {
+        "seconds_median": 2.5087036192417145e-05,
+        "seconds_min": 2.2388063371181488e-05,
+        "seconds_max": 2.763420343399048e-05,
+        "seconds_iqr": 2.6230700314044952e-06,
+        "seconds_stddev": 2.1420265794834622e-06,
+        "seconds_all": [
+          2.763420343399048e-05,
+          2.5087036192417145e-05,
+          2.2388063371181488e-05
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "local_pca_seconds": {
+        "seconds_median": 102.46292734891176,
+        "seconds_min": 93.81955114658922,
+        "seconds_max": 125.52217272575945,
+        "seconds_iqr": 15.851310789585114,
+        "seconds_stddev": 13.381134998017906,
+        "seconds_all": [
+          93.81955114658922,
+          125.52217272575945,
+          102.46292734891176
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "total_seconds_median": 102.46295243594795,
+      "chunk_scale_GiBps": 0.03903850030576169,
+      "pca_flops_approx": 549755813888.0
+    },
+    {
+      "label": "layoutB_512MiB",
+      "shape": [
+        32,
+        64,
+        32,
+        64,
+        16
+      ],
+      "feature_axes": [
+        0,
+        1,
+        2
+      ],
+      "n_samples": 1024,
+      "d": 65536,
+      "rank_cap": null,
+      "chunk_GiB": 0.5,
+      "flatten_seconds": {
+        "seconds_median": 2.3165717720985413e-05,
+        "seconds_min": 2.2263266146183014e-05,
+        "seconds_max": 2.4428591132164e-05,
+        "seconds_iqr": 1.0826624929904938e-06,
+        "seconds_stddev": 8.880628351416694e-07,
+        "seconds_all": [
+          2.4428591132164e-05,
+          2.3165717720985413e-05,
+          2.2263266146183014e-05
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "local_pca_seconds": {
+        "seconds_median": 35.54049872234464,
+        "seconds_min": 32.75780885480344,
+        "seconds_max": 40.88408504612744,
+        "seconds_iqr": 4.063138095661998,
+        "seconds_stddev": 3.372003071639471,
+        "seconds_all": [
+          32.75780885480344,
+          40.88408504612744,
+          35.54049872234464
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "total_seconds_median": 35.54052188806236,
+      "chunk_scale_GiBps": 0.014068448448078195,
+      "pca_flops_approx": 8796093022208.0
+    },
+    {
+      "label": "layoutB_8GiB_a",
+      "shape": [
+        128,
+        64,
+        64,
+        32,
+        64
+      ],
+      "feature_axes": [
+        0,
+        1,
+        2
+      ],
+      "n_samples": 2048,
+      "d": 524288,
+      "rank_cap": null,
+      "chunk_GiB": 8.0,
+      "flatten_seconds": {
+        "seconds_median": 2.3515895009040833e-05,
+        "seconds_min": 2.2591091692447662e-05,
+        "seconds_max": 2.586469054222107e-05,
+        "seconds_iqr": 1.6367994248867035e-06,
+        "seconds_stddev": 1.3779433571775216e-06,
+        "seconds_all": [
+          2.586469054222107e-05,
+          2.3515895009040833e-05,
+          2.2591091692447662e-05
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "local_pca_seconds": {
+        "seconds_median": 502.31885875947773,
+        "seconds_min": 502.18952396977693,
+        "seconds_max": 598.7094164351001,
+        "seconds_iqr": 48.259946232661605,
+        "seconds_stddev": 45.46945980914965,
+        "seconds_all": [
+          502.31885875947773,
+          502.18952396977693,
+          598.7094164351001
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "total_seconds_median": 502.31888227537274,
+      "chunk_scale_GiBps": 0.015926138320267992,
+      "pca_flops_approx": 1125899906842624.0
+    },
+    {
+      "label": "layoutB_8GiB_b",
+      "shape": [
+        128,
+        64,
+        64,
+        32,
+        64
+      ],
+      "feature_axes": [
+        0,
+        1,
+        2
+      ],
+      "n_samples": 2048,
+      "d": 524288,
+      "rank_cap": null,
+      "chunk_GiB": 8.0,
+      "flatten_seconds": {
+        "seconds_median": 2.3742206394672394e-05,
+        "seconds_min": 2.2987835109233856e-05,
+        "seconds_max": 2.5115907192230225e-05,
+        "seconds_iqr": 1.0640360414981842e-06,
+        "seconds_stddev": 8.809603792284945e-07,
+        "seconds_all": [
+          2.5115907192230225e-05,
+          2.3742206394672394e-05,
+          2.2987835109233856e-05
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "local_pca_seconds": {
+        "seconds_median": 514.97862186376,
+        "seconds_min": 489.4373119128868,
+        "seconds_max": 515.9648901708424,
+        "seconds_iqr": 13.263789128977805,
+        "seconds_stddev": 12.279357780040144,
+        "seconds_all": [
+          515.9648901708424,
+          489.4373119128868,
+          514.97862186376
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "total_seconds_median": 514.9786456059664,
+      "chunk_scale_GiBps": 0.015534624723296125,
+      "pca_flops_approx": 1125899906842624.0
+    }
+  ],
+  "note": "producer-side CPU overhead per output step: flatten + local PCA on 5-D Gysela-shaped chunks in a standalone process with all cores for one LAPACK call (how a simulation rank runs); both layouts of the paper's evaluation, full local rank and cap R=32"
+}

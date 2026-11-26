@@ -1,0 +1,56 @@
+{
+  "script": "fill_producer",
+  "results": [
+    {
+      "label": "layoutB_512MiB_cap32",
+      "shape": [
+        32,
+        64,
+        32,
+        64,
+        16
+      ],
+      "feature_axes": [
+        0,
+        1,
+        2
+      ],
+      "n_samples": 1024,
+      "d": 65536,
+      "rank_cap": 32,
+      "chunk_GiB": 0.5,
+      "flatten_seconds": {
+        "seconds_median": 2.4022534489631653e-05,
+        "seconds_min": 2.3370608687400818e-05,
+        "seconds_max": 2.5284476578235626e-05,
+        "seconds_iqr": 9.569339454174042e-07,
+        "seconds_stddev": 7.944526690448906e-07,
+        "seconds_all": [
+          2.5284476578235626e-05,
+          2.4022534489631653e-05,
+          2.3370608687400818e-05
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "local_pca_seconds": {
+        "seconds_median": 34.715714167803526,
+        "seconds_min": 30.649330478161573,
+        "seconds_max": 35.24180950690061,
+        "seconds_iqr": 2.2962395143695176,
+        "seconds_stddev": 2.052183559220482,
+        "seconds_all": [
+          35.24180950690061,
+          30.649330478161573,
+          34.715714167803526
+        ],
+        "warmup_rounds": 1,
+        "timed_repeats": 3
+      },
+      "total_seconds_median": 34.715738190338016,
+      "chunk_scale_GiBps": 0.014402689559951762,
+      "pca_flops_approx": 8796093022208.0
+    }
+  ],
+  "note": "producer fill rung layoutB_512MiB_cap32: same measurement as producer_overhead.py, timed repeats 3"
+}

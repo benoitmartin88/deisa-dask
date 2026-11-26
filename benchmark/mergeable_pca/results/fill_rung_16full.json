@@ -1,0 +1,26 @@
+{
+  "script": "fill_grand",
+  "results": [
+    {
+      "label_blocks_d_rank": [
+        1024,
+        512,
+        4096,
+        null
+      ],
+      "total_data_GiB": 16.000030517578125,
+      "blocks": 1024,
+      "d": 512,
+      "rows_per_block": 4096,
+      "rank_cap": null,
+      "per_block_bytes": 16777216,
+      "total_summary_bytes": 2156137472,
+      "summary_compression_ratio": 7.967906580680213,
+      "leaf_build_seconds": 790.6610001530498,
+      "merge_tree_seconds": 404.9246932649985,
+      "root_rank": 512,
+      "peak_rss_MiB": 3.7870559692382812
+    }
+  ],
+  "note": "fill rung 16full: 1024 blocks x 16 MiB at d=512, rank_cap=None; same measurement as grand_scale_transfer.py (sequential builds, one merge)"
+}
