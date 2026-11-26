@@ -1,0 +1,369 @@
+{
+  "provenance": {
+    "script": "multi_bridge_scaling",
+    "description": "Multi-bridge scaling: per-bridge wire bytes (legacy chunk vs summary) and merge_tree time over a doubling ladder of bridge counts at FIXED total samples, feature dimension and leaf rank. Subspace distance of the merged root against the exact batch SVD certifies the multi-bridge root at every B.",
+    "generated_utc": "2026-11-26T09:51:22.361905+00:00",
+    "seed": 20261004,
+    "machine": {
+      "hostname": "87c67a5a9ceb",
+      "platform": "Linux-6.1.0-47-amd64-x86_64-with-glibc2.41",
+      "processor": "unknown",
+      "cpu_model": "Intel(R) Xeon(R) CPU E5-2690 v2 @ 3.00GHz",
+      "machine": "x86_64",
+      "python": "3.13.5",
+      "cpu_count_logical": 40,
+      "cpu_count_physical": 20,
+      "total_memory_bytes": 135048007680,
+      "cgroup_memory_limit_bytes": 107374182400,
+      "cgroup_memory_current_bytes": 11298574336,
+      "numpy_blas": "scipy-openblas",
+      "numpy_lapack": "scipy-openblas",
+      "thread_env": {
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": null,
+        "NUMEXPR_NUM_THREADS": null,
+        "VECLIB_MAXIMUM_THREADS": null
+      }
+    },
+    "timing_policy": {
+      "clock": "time.perf_counter",
+      "warmup_rounds": 1,
+      "timed_repeats": 5,
+      "statistic": "median",
+      "dispersion": "min/max/iqr/stddev reported alongside the median",
+      "note": "one warmup round is discarded before timing so BLAS thread pools and page faults are not charged to the measurement; the median of the timed repeats is the headline and the spread is reported"
+    },
+    "versions": {
+      "numpy": "2.5.1",
+      "dask": "2026.7.1",
+      "distributed": "2026.7.1",
+      "deisa-dask": "0.7.0",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "dask-ml": "2025.1.0",
+      "psutil": "7.2.2"
+    },
+    "deisa_dask_commit": "eda1cb8f44c7125a5ad028401c067cf00c3aeb31",
+    "structured_mesh_sources": {
+      "structured_meshlibxx": {
+        "repository": "https://github.com/structured_meshx/structured_meshlibxx",
+        "branch": "devel",
+        "commit": "b9aad37bc0d174ce37e95021573d9b846251d86a",
+        "role": "MPILayout distribution semantics (src/mpi_parallelisation/mpilayout.hpp)"
+      },
+      "structured_mesh-mini-app_io": {
+        "repository": "https://github.com/structured_meshx/structured_mesh-mini-app_io",
+        "branch": "(detached)",
+        "commit": "f39e2a57456e82aabefed140ccd97bd06453f747",
+        "role": "field and MPI layout types (src/C++/geometry.hpp)"
+      }
+    },
+    "disclaimer": "The structured_mesh mesh extents used by the sizing experiments are SYNTHETIC parameter points chosen to span a range of shapes in the same family as the application's index ranges. They are NOT read from a production input file and no structured_mesh build was run on this machine; the arrays are simulated in numpy from the TYPE and LAYOUT semantics of the pinned C++ sources.",
+    "inputs": {
+      "bridge_ladder": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024
+      ],
+      "n_samples_total": 16384,
+      "n_features_d": 64,
+      "leaf_local_rank": 8,
+      "timed_rounds_per_point": 5,
+      "warmup_rounds_per_point": 1,
+      "timed_region": "merge_tree() over the B bridges' PRE-BUILT leaf summaries, in memory; leaf construction and serialization counts run once per point, outside the timed rounds"
+    },
+    "sweep": {
+      "bridge_ladder": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024
+      ],
+      "n_samples_total": 16384,
+      "n_features_d": 64,
+      "leaf_local_rank": 8,
+      "timed_rounds_per_point": 5,
+      "warmup_rounds_per_point": 1,
+      "timed_region": "merge_tree() over the B bridges' PRE-BUILT leaf summaries, in memory; leaf construction and serialization counts run once per point, outside the timed rounds"
+    },
+    "findings": {
+      "log_log_slope_merge_time_vs_bridges": 1.5790286006023462,
+      "claim": "the paper's multi-bridge slot asks how merge time and transferred bytes grow with the number of bridges at fixed total volume. Legacy per-bridge bytes shrink 1/B by construction (each bridge holds N/B rows); the summary shrinks toward its rank floor; merge time grows with node count. The fitted slope is recorded whatever it is."
+    }
+  },
+  "findings": {
+    "log_log_slope_merge_time_vs_bridges": 1.5790286006023462,
+    "claim": "the paper's multi-bridge slot asks how merge time and transferred bytes grow with the number of bridges at fixed total volume. Legacy per-bridge bytes shrink 1/B by construction (each bridge holds N/B rows); the summary shrinks toward its rank floor; merge time grows with node count. The fitted slope is recorded whatever it is."
+  },
+  "results": [
+    {
+      "n_bridges": 1,
+      "n_samples_total": 16384,
+      "n_features": 64,
+      "leaf_local_rank": 8,
+      "rows_per_bridge": 16384,
+      "per_bridge_legacy_wire_bytes": 8388640,
+      "per_bridge_summary_wire_bytes": 4927,
+      "merge_median_s": 5.848705768585205e-07,
+      "merge_min_s": 3.9301812648773193e-07,
+      "merge_max_s": 4.124827682971954e-06,
+      "seconds_all": [
+        4.124827682971954e-06,
+        9.173527359962463e-07,
+        5.848705768585205e-07,
+        5.6438148021698e-07,
+        3.9301812648773193e-07
+      ],
+      "timed_repeats": 5,
+      "merged_root_rank": 8,
+      "subspace_distance_vs_exact_batch_svd": 7.771561172376096e-16,
+      "slope": 1.5790286006023462
+    },
+    {
+      "n_bridges": 2,
+      "n_samples_total": 16384,
+      "n_features": 64,
+      "leaf_local_rank": 8,
+      "rows_per_bridge": 8192,
+      "per_bridge_legacy_wire_bytes": 4194336,
+      "per_bridge_summary_wire_bytes": 4927,
+      "merge_median_s": 0.00019861944019794464,
+      "merge_min_s": 0.00019543524831533432,
+      "merge_max_s": 0.00021487008780241013,
+      "seconds_all": [
+        0.00021487008780241013,
+        0.00020553451031446457,
+        0.0001985328271985054,
+        0.00019861944019794464,
+        0.00019543524831533432
+      ],
+      "timed_repeats": 5,
+      "merged_root_rank": 17,
+      "subspace_distance_vs_exact_batch_svd": 2.4273436594057785e-09,
+      "slope": 1.5790286006023462
+    },
+    {
+      "n_bridges": 4,
+      "n_samples_total": 16384,
+      "n_features": 64,
+      "leaf_local_rank": 8,
+      "rows_per_bridge": 4096,
+      "per_bridge_legacy_wire_bytes": 2097184,
+      "per_bridge_summary_wire_bytes": 4927,
+      "merge_median_s": 0.0009406618773937225,
+      "merge_min_s": 0.0008504986763000488,
+      "merge_max_s": 0.000969340093433857,
+      "seconds_all": [
+        0.000969340093433857,
+        0.0009684115648269653,
+        0.0009406618773937225,
+        0.0008504986763000488,
+        0.000883178785443306
+      ],
+      "timed_repeats": 5,
+      "merged_root_rank": 35,
+      "subspace_distance_vs_exact_batch_svd": 4.988668367289506e-10,
+      "slope": 1.5790286006023462
+    },
+    {
+      "n_bridges": 8,
+      "n_samples_total": 16384,
+      "n_features": 64,
+      "leaf_local_rank": 8,
+      "rows_per_bridge": 2048,
+      "per_bridge_legacy_wire_bytes": 1048608,
+      "per_bridge_summary_wire_bytes": 4927,
+      "merge_median_s": 0.003401806578040123,
+      "merge_min_s": 0.0033949268981814384,
+      "merge_max_s": 0.0034105470404028893,
+      "seconds_all": [
+        0.0034105470404028893,
+        0.0034041032195091248,
+        0.003401806578040123,
+        0.003399156965315342,
+        0.0033949268981814384
+      ],
+      "timed_repeats": 5,
+      "merged_root_rank": 64,
+      "subspace_distance_vs_exact_batch_svd": 7.822830161430261e-10,
+      "slope": 1.5790286006023462
+    },
+    {
+      "n_bridges": 16,
+      "n_samples_total": 16384,
+      "n_features": 64,
+      "leaf_local_rank": 8,
+      "rows_per_bridge": 1024,
+      "per_bridge_legacy_wire_bytes": 524320,
+      "per_bridge_summary_wire_bytes": 4927,
+      "merge_median_s": 0.008644740097224712,
+      "merge_min_s": 0.00863613560795784,
+      "merge_max_s": 0.008658511564135551,
+      "seconds_all": [
+        0.008658511564135551,
+        0.008644740097224712,
+        0.008647764101624489,
+        0.00863613560795784,
+        0.008638658560812473
+      ],
+      "timed_repeats": 5,
+      "merged_root_rank": 64,
+      "subspace_distance_vs_exact_batch_svd": 5.145151638075163e-09,
+      "slope": 1.5790286006023462
+    },
+    {
+      "n_bridges": 32,
+      "n_samples_total": 16384,
+      "n_features": 64,
+      "leaf_local_rank": 8,
+      "rows_per_bridge": 512,
+      "per_bridge_legacy_wire_bytes": 262176,
+      "per_bridge_summary_wire_bytes": 4927,
+      "merge_median_s": 0.016661218367516994,
+      "merge_min_s": 0.016329798847436905,
+      "merge_max_s": 0.01684503722935915,
+      "seconds_all": [
+        0.01668284460902214,
+        0.016661218367516994,
+        0.01684503722935915,
+        0.016493285074830055,
+        0.016329798847436905
+      ],
+      "timed_repeats": 5,
+      "merged_root_rank": 64,
+      "subspace_distance_vs_exact_batch_svd": 1.3355372696643997e-08,
+      "slope": 1.5790286006023462
+    },
+    {
+      "n_bridges": 64,
+      "n_samples_total": 16384,
+      "n_features": 64,
+      "leaf_local_rank": 8,
+      "rows_per_bridge": 256,
+      "per_bridge_legacy_wire_bytes": 131104,
+      "per_bridge_summary_wire_bytes": 4927,
+      "merge_median_s": 0.034085544757544994,
+      "merge_min_s": 0.03348597697913647,
+      "merge_max_s": 0.03482510056346655,
+      "seconds_all": [
+        0.034397903829813004,
+        0.03482510056346655,
+        0.034085544757544994,
+        0.03348597697913647,
+        0.03373066335916519
+      ],
+      "timed_repeats": 5,
+      "merged_root_rank": 64,
+      "subspace_distance_vs_exact_batch_svd": 1.3980120727730139e-08,
+      "slope": 1.5790286006023462
+    },
+    {
+      "n_bridges": 128,
+      "n_samples_total": 16384,
+      "n_features": 64,
+      "leaf_local_rank": 8,
+      "rows_per_bridge": 128,
+      "per_bridge_legacy_wire_bytes": 65568,
+      "per_bridge_summary_wire_bytes": 4926,
+      "merge_median_s": 0.06989495176821947,
+      "merge_min_s": 0.06925361230969429,
+      "merge_max_s": 0.07034983113408089,
+      "seconds_all": [
+        0.07023674994707108,
+        0.07034983113408089,
+        0.06925361230969429,
+        0.0697396881878376,
+        0.06989495176821947
+      ],
+      "timed_repeats": 5,
+      "merged_root_rank": 64,
+      "subspace_distance_vs_exact_batch_svd": 4.339255732510594e-09,
+      "slope": 1.5790286006023462
+    },
+    {
+      "n_bridges": 256,
+      "n_samples_total": 16384,
+      "n_features": 64,
+      "leaf_local_rank": 8,
+      "rows_per_bridge": 64,
+      "per_bridge_legacy_wire_bytes": 32800,
+      "per_bridge_summary_wire_bytes": 4926,
+      "merge_median_s": 0.1404369669035077,
+      "merge_min_s": 0.13865785486996174,
+      "merge_max_s": 0.14152156095951796,
+      "seconds_all": [
+        0.14152156095951796,
+        0.1410000203177333,
+        0.1404369669035077,
+        0.13865785486996174,
+        0.13881116453558207
+      ],
+      "timed_repeats": 5,
+      "merged_root_rank": 64,
+      "subspace_distance_vs_exact_batch_svd": 1.2855075781637026e-08,
+      "slope": 1.5790286006023462
+    },
+    {
+      "n_bridges": 512,
+      "n_samples_total": 16384,
+      "n_features": 64,
+      "leaf_local_rank": 8,
+      "rows_per_bridge": 32,
+      "per_bridge_legacy_wire_bytes": 16416,
+      "per_bridge_summary_wire_bytes": 4926,
+      "merge_median_s": 0.28340128622949123,
+      "merge_min_s": 0.2813066188246012,
+      "merge_max_s": 0.2882342813536525,
+      "seconds_all": [
+        0.28131896909326315,
+        0.2813066188246012,
+        0.2882342813536525,
+        0.28340128622949123,
+        0.28807910438627005
+      ],
+      "timed_repeats": 5,
+      "merged_root_rank": 64,
+      "subspace_distance_vs_exact_batch_svd": 1.5801443598029152e-08,
+      "slope": 1.5790286006023462
+    },
+    {
+      "n_bridges": 1024,
+      "n_samples_total": 16384,
+      "n_features": 64,
+      "leaf_local_rank": 8,
+      "rows_per_bridge": 16,
+      "per_bridge_legacy_wire_bytes": 8224,
+      "per_bridge_summary_wire_bytes": 4926,
+      "merge_median_s": 0.5652469778433442,
+      "merge_min_s": 0.5617560837417841,
+      "merge_max_s": 0.571188148111105,
+      "seconds_all": [
+        0.571188148111105,
+        0.5619350923225284,
+        0.5617560837417841,
+        0.5664756819605827,
+        0.5652469778433442
+      ],
+      "timed_repeats": 5,
+      "merged_root_rank": 64,
+      "subspace_distance_vs_exact_batch_svd": 1.3646781593656954e-08,
+      "slope": 1.5790286006023462
+    }
+  ]
+}

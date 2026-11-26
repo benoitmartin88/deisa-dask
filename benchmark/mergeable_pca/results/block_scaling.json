@@ -1,0 +1,222 @@
+{
+  "provenance": {
+    "script": "block_scaling",
+    "description": "Merge-fix cost against the number of blocks: merge_tree() time over a doubling ladder of n_block at FIXED total samples, feature dimension and leaf rank -- the sweep the old tradeoff_cost.py left open. Fitted log-log slope of time vs n_block, empirically testing the near-linear association cost the merge tree's node count predicts.",
+    "generated_utc": "2026-11-26T09:50:35.052587+00:00",
+    "seed": 20261004,
+    "machine": {
+      "hostname": "87c67a5a9ceb",
+      "platform": "Linux-6.1.0-47-amd64-x86_64-with-glibc2.41",
+      "processor": "unknown",
+      "cpu_model": "Intel(R) Xeon(R) CPU E5-2690 v2 @ 3.00GHz",
+      "machine": "x86_64",
+      "python": "3.13.5",
+      "cpu_count_logical": 40,
+      "cpu_count_physical": 20,
+      "total_memory_bytes": 135048007680,
+      "cgroup_memory_limit_bytes": 107374182400,
+      "cgroup_memory_current_bytes": 11220107264,
+      "numpy_blas": "scipy-openblas",
+      "numpy_lapack": "scipy-openblas",
+      "thread_env": {
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": null,
+        "NUMEXPR_NUM_THREADS": null,
+        "VECLIB_MAXIMUM_THREADS": null
+      }
+    },
+    "timing_policy": {
+      "clock": "time.perf_counter",
+      "warmup_rounds": 1,
+      "timed_repeats": 5,
+      "statistic": "median",
+      "dispersion": "min/max/iqr/stddev reported alongside the median",
+      "note": "one warmup round is discarded before timing so BLAS thread pools and page faults are not charged to the measurement; the median of the timed repeats is the headline and the spread is reported"
+    },
+    "versions": {
+      "numpy": "2.5.1",
+      "dask": "2026.7.1",
+      "distributed": "2026.7.1",
+      "deisa-dask": "0.7.0",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "dask-ml": "2025.1.0",
+      "psutil": "7.2.2"
+    },
+    "deisa_dask_commit": "eda1cb8f44c7125a5ad028401c067cf00c3aeb31",
+    "structured_mesh_sources": {
+      "structured_meshlibxx": {
+        "repository": "https://github.com/structured_meshx/structured_meshlibxx",
+        "branch": "devel",
+        "commit": "b9aad37bc0d174ce37e95021573d9b846251d86a",
+        "role": "MPILayout distribution semantics (src/mpi_parallelisation/mpilayout.hpp)"
+      },
+      "structured_mesh-mini-app_io": {
+        "repository": "https://github.com/structured_meshx/structured_mesh-mini-app_io",
+        "branch": "(detached)",
+        "commit": "f39e2a57456e82aabefed140ccd97bd06453f747",
+        "role": "field and MPI layout types (src/C++/geometry.hpp)"
+      }
+    },
+    "disclaimer": "The structured_mesh mesh extents used by the sizing experiments are SYNTHETIC parameter points chosen to span a range of shapes in the same family as the application's index ranges. They are NOT read from a production input file and no structured_mesh build was run on this machine; the arrays are simulated in numpy from the TYPE and LAYOUT semantics of the pinned C++ sources.",
+    "inputs": {
+      "n_block_ladder": [
+        8,
+        16,
+        32,
+        64,
+        128,
+        256
+      ],
+      "n_samples_total": 8192,
+      "n_features_d": 64,
+      "leaf_local_rank": 8,
+      "timed_rounds_per_point": 5,
+      "warmup_rounds_per_point": 1,
+      "timed_region": "merge_tree() over PRE-BUILT leaf summaries only, in memory; leaf local_pca construction is NOT timed"
+    },
+    "sweep": {
+      "n_block_ladder": [
+        8,
+        16,
+        32,
+        64,
+        128,
+        256
+      ],
+      "n_samples_total": 8192,
+      "n_features_d": 64,
+      "leaf_local_rank": 8,
+      "timed_rounds_per_point": 5,
+      "warmup_rounds_per_point": 1,
+      "timed_region": "merge_tree() over PRE-BUILT leaf summaries only, in memory; leaf local_pca construction is NOT timed"
+    },
+    "findings": {
+      "log_log_slope": 1.0559544454847827,
+      "near_linear_in_n_block": true,
+      "claim": "the module docstring claims a tree over B blocks costs O(B * d^3): one merge node per block, each an SVD independent of N. Near-linear growth of merge time in n_block (log-log slope close to 1) is what that claim predicts; the fitted number is recorded whatever it is."
+    }
+  },
+  "findings": {
+    "log_log_slope": 1.0559544454847827,
+    "near_linear_in_n_block": true,
+    "claim": "the module docstring claims a tree over B blocks costs O(B * d^3): one merge node per block, each an SVD independent of N. Near-linear growth of merge time in n_block (log-log slope close to 1) is what that claim predicts; the fitted number is recorded whatever it is."
+  },
+  "results": [
+    {
+      "n_block": 8,
+      "n_samples_total": 8192,
+      "n_features": 64,
+      "leaf_local_rank": 8,
+      "rows_per_block": 1024,
+      "median_s": 0.003435189835727215,
+      "min_s": 0.003412161022424698,
+      "max_s": 0.00345582515001297,
+      "seconds_all": [
+        0.0034549394622445107,
+        0.003435189835727215,
+        0.0034346822649240494,
+        0.00345582515001297,
+        0.003412161022424698
+      ],
+      "timed_repeats": 5,
+      "slope": 1.0559544454847827
+    },
+    {
+      "n_block": 16,
+      "n_samples_total": 8192,
+      "n_features": 64,
+      "leaf_local_rank": 8,
+      "rows_per_block": 512,
+      "median_s": 0.008644483052194118,
+      "min_s": 0.008629701100289822,
+      "max_s": 0.008666934445500374,
+      "seconds_all": [
+        0.008646134287118912,
+        0.008666934445500374,
+        0.008629701100289822,
+        0.008642507717013359,
+        0.008644483052194118
+      ],
+      "timed_repeats": 5,
+      "slope": 1.0559544454847827
+    },
+    {
+      "n_block": 32,
+      "n_samples_total": 8192,
+      "n_features": 64,
+      "leaf_local_rank": 8,
+      "rows_per_block": 256,
+      "median_s": 0.019102223217487335,
+      "min_s": 0.019090942107141018,
+      "max_s": 0.01915045641362667,
+      "seconds_all": [
+        0.019102223217487335,
+        0.019109622575342655,
+        0.01915045641362667,
+        0.01909450627863407,
+        0.019090942107141018
+      ],
+      "timed_repeats": 5,
+      "slope": 1.0559544454847827
+    },
+    {
+      "n_block": 64,
+      "n_samples_total": 8192,
+      "n_features": 64,
+      "leaf_local_rank": 8,
+      "rows_per_block": 128,
+      "median_s": 0.03950017690658569,
+      "min_s": 0.034279811196029186,
+      "max_s": 0.03990894369781017,
+      "seconds_all": [
+        0.03990894369781017,
+        0.039787204936146736,
+        0.03950017690658569,
+        0.034279811196029186,
+        0.034565859474241734
+      ],
+      "timed_repeats": 5,
+      "slope": 1.0559544454847827
+    },
+    {
+      "n_block": 128,
+      "n_samples_total": 8192,
+      "n_features": 64,
+      "leaf_local_rank": 8,
+      "rows_per_block": 64,
+      "median_s": 0.06964096706360579,
+      "min_s": 0.06914998590946198,
+      "max_s": 0.07428769860416651,
+      "seconds_all": [
+        0.06939061917364597,
+        0.07428769860416651,
+        0.06964096706360579,
+        0.07236583810299635,
+        0.06914998590946198
+      ],
+      "timed_repeats": 5,
+      "slope": 1.0559544454847827
+    },
+    {
+      "n_block": 256,
+      "n_samples_total": 8192,
+      "n_features": 64,
+      "leaf_local_rank": 8,
+      "rows_per_block": 32,
+      "median_s": 0.14265598356723785,
+      "min_s": 0.13921165093779564,
+      "max_s": 0.15386421233415604,
+      "seconds_all": [
+        0.15386421233415604,
+        0.13921165093779564,
+        0.13991089817136526,
+        0.1434514159336686,
+        0.14265598356723785
+      ],
+      "timed_repeats": 5,
+      "slope": 1.0559544454847827
+    }
+  ]
+}
