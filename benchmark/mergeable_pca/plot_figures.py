@@ -146,20 +146,33 @@ def figure_network_transfer(results_dir: Path, out_dir: Path) -> Path:
     ax.set_xlabel(r"blocks per feature, $n_{\mathrm{block}}/d$")
     ax.set_ylabel("network transfer (bytes)")
 
-    path_leg = [
+    path_leg_1 = [
         Line2D([], [], color="0.2", ls="-", marker="o", label="full chunk"),
         Line2D([], [], color="0.2", ls="--", marker="s", mfc="white", label="bridge summary"),
-    ] + [Line2D([], [], color=colours.get(d, COL["grey"]), ls="-", marker="o", label=rf"$d={d}$") for d in dims]
+    ]
+    path_leg_2 = [Line2D([], [], color=colours.get(d, COL["grey"]), ls="-", marker="o", label=rf"$d={d}$") for d in dims]
     # One figure-level legend above the axes: add_artist legend pairs are silently
     # dropped by savefig(bbox="tight") in this matplotlib, a figure-level legend is
     # not, and no line is ever covered.
+    # First row: the two path types
     fig.legend(
-        handles=path_leg,
+        handles=path_leg_1,
         loc="lower left",
-        bbox_to_anchor=(0.02, 0.985),
-        ncol=6,
+        bbox_to_anchor=(0.27, 0.905),
+        ncol=2,
         fontsize=5.8,
-        borderpad=0.1,
+        frameon=False,
+        handlelength=1.5,
+        columnspacing=0.7,
+    )
+
+    # Second row: dimensions
+    fig.legend(
+        handles=path_leg_2,
+        loc="lower left",
+        bbox_to_anchor=(0.20, 0.865),
+        ncol=len(dims),
+        fontsize=5.8,
         frameon=False,
         handlelength=1.5,
         columnspacing=0.7,
@@ -210,7 +223,7 @@ def figure_local_rank(results_dir: Path, out_dir: Path) -> Path:
     ax1.set_xticks([1, 2, 5, 10, 20, 40, 80, 128])
     ax1.set_xticklabels(["1", "2", "5", "10", "20", "40", "80", "d"])
     ax1.xaxis.set_minor_locator(ticker.NullLocator())
-    ax1.set_title(r"single leaf, $d=128$, $n_{\mathrm{block}}/d=8$", loc="left")
+    ax1.set_title(r"(a) single leaf, $d=128$, $n_{\mathrm{block}}/d=8$", loc="left")
 
     ax1b = ax1.twinx()
     ax1b.plot(xa, err_a, "-^", color=c1)
@@ -221,19 +234,19 @@ def figure_local_rank(results_dir: Path, out_dir: Path) -> Path:
     ax1b.annotate(
         r"exact at $R\geq d$",
         xy=(128, 0.0),
-        xytext=(9, 0.5),
+        xytext=(30, 0.2),
         fontsize=6.2,
         color="0.3",
         arrowprops=dict(arrowstyle="->", color="0.4", lw=0.6),
     )
-    ax1.text(0.02, 0.90, "(a)", transform=ax1.transAxes, fontsize=7.5, fontweight="bold")
+    #ax1.text(0.02, 0.90, "(a)", transform=ax1.transAxes, fontsize=7.5, fontweight="bold")
     ax1.legend(
         handles=[
-            Line2D([], [], color=c0, ls="-", marker="o", label="summary size (bytes)"),
-            Line2D([], [], color=c1, ls="-", marker="^", label="variance error (dimensionless)"),
+            Line2D([], [], color=c0, ls="-", marker="o", label="summary size"),
+            Line2D([], [], color=c1, ls="-", marker="^", label="variance error"),
         ],
         loc="center left",
-        bbox_to_anchor=(0.02, 0.62),
+        bbox_to_anchor=(0.02, 0.52),
         fontsize=5.8,
     )
 
@@ -242,8 +255,8 @@ def figure_local_rank(results_dir: Path, out_dir: Path) -> Path:
     ax2.set_ylabel("merged root rank", color=c0)
     ax2.tick_params(axis="y", colors=c0)
     ax2.set_xlabel(r"local rank $R$ (dimensionless)")
-    ax2.set_title(r"eight-leaf merge, $d=128$, $n_{\mathrm{block}}/d=8$", loc="left")
-    ax2.text(0.02, 0.90, "(b)", transform=ax2.transAxes, fontsize=7.5, fontweight="bold")
+    ax2.set_title(r"(b) eight-leaf merge, $d=128$, $n_{\mathrm{block}}/d=8$", loc="left")
+    #ax2.text(0.02, 0.90, "(b)", transform=ax2.transAxes, fontsize=7.5, fontweight="bold")
 
     ax2b = ax2.twinx()
     ax2b.plot(xb, dist_b, "-^", color=c1)
@@ -326,17 +339,27 @@ def figure_sizing(results_dir: Path, out_dir: Path) -> Path:
     # One legend band BELOW the axes: interior legends sit over the curves whichever
     # corner we pick, because every quadrant of this chart carries a line. The two mesh
     # sizes ride on line weight, which the paper caption explains.
-    ax.legend(
+    fig.legend(
         handles=[
             Line2D([], [], color=COL["blue"], ls="-", marker="o", label="velocity axis, full rank"),
             Line2D([], [], color=COL["blue"], ls="--", marker="s", label="velocity axis, capped summary rank, $R=32$"),
             Line2D([], [], color=COL["red"], ls="-", marker="o", label="spatial axis, full rank"),
             Line2D([], [], color=COL["red"], ls="--", marker="s", label="spatial axis, capped summary rank, $R=32$"),
-        ]
-        + weight_leg,
+        ],
         loc="upper left",
-        bbox_to_anchor=(0.0, -0.16),
-        ncol=2,
+        bbox_to_anchor=(0.0, -0.05),
+        ncol=1,
+        fontsize=5.8,
+        borderpad=0.1,
+        frameon=False,
+        handlelength=1.6,
+        columnspacing=0.8,
+    )
+    fig.legend(
+        handles=weight_leg,
+        loc="upper left",
+        bbox_to_anchor=(0.6, -0.05),
+        ncol=1,
         fontsize=5.8,
         borderpad=0.1,
         frameon=False,
