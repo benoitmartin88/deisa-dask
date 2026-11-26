@@ -31,8 +31,8 @@ RESULTS = Path(__file__).with_name("results")
 RUNGS = (
     ("1GiB", "layoutA_1GiB", (1024, 2, 128, 32, 16), (3, 4), None),  # n=262144, d=512
     ("1GiB_cap32", "layoutA_1GiB_cap32", (1024, 2, 128, 32, 16), (3, 4), 32),
-    ("8GiB", "layoutA_8GiB", (2048, 16, 128, 32, 16), (3, 4), None),  # n=2097152, d=512
-    ("8GiB_cap32", "layoutA_8GiB_cap32", (2048, 16, 128, 32, 16), (3, 4), 32),
+    ("8GiB", "layoutA_8GiB", (2048, 8, 128, 32, 16), (3, 4), None),  # n=2097152, d=512
+    ("8GiB_cap32", "layoutA_8GiB_cap32", (2048, 8, 128, 32, 16), (3, 4), 32),
     ("2GiB_spx", "layoutB_2GiB", (64, 64, 32, 32, 64), (0, 1, 2), None),  # d=131072, n=2048
     ("6GiB_spx", "layoutB_6GiB", (96, 128, 32, 32, 63), (0, 1, 2), None),  # d=393216, n=2016
     ("512MiB_cap32", "layoutB_512MiB_cap32", (32, 64, 32, 64, 16), (0, 1, 2), 32),  # d=65536

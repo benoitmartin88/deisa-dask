@@ -5,7 +5,7 @@
       "label": "layoutA_8GiB_cap32",
       "shape": [
         2048,
-        16,
+        8,
         128,
         32,
         16
@@ -14,41 +14,41 @@
         3,
         4
       ],
-      "n_samples": 4194304,
+      "n_samples": 2097152,
       "d": 512,
       "rank_cap": 32,
-      "chunk_GiB": 16.0,
+      "chunk_GiB": 8.0,
       "flatten_seconds": {
-        "seconds_median": 2.654455602169037e-05,
-        "seconds_min": 2.6251189410686493e-05,
-        "seconds_max": 2.9107555747032166e-05,
-        "seconds_iqr": 1.4281831681728363e-06,
-        "seconds_stddev": 1.2829592618440482e-06,
+        "seconds_median": 2.495385706424713e-05,
+        "seconds_min": 2.375710755586624e-05,
+        "seconds_max": 2.693384885787964e-05,
+        "seconds_iqr": 1.5883706510066986e-06,
+        "seconds_stddev": 1.3099729508903672e-06,
         "seconds_all": [
-          2.9107555747032166e-05,
-          2.654455602169037e-05,
-          2.6251189410686493e-05
+          2.693384885787964e-05,
+          2.495385706424713e-05,
+          2.375710755586624e-05
         ],
         "warmup_rounds": 1,
         "timed_repeats": 3
       },
       "local_pca_seconds": {
-        "seconds_median": 403.9578031944111,
-        "seconds_min": 359.9985337378457,
-        "seconds_max": 409.6876731030643,
-        "seconds_iqr": 24.84456968260929,
-        "seconds_stddev": 22.196744884432256,
+        "seconds_median": 187.65210877917707,
+        "seconds_min": 171.51013464014977,
+        "seconds_max": 193.55546468496323,
+        "seconds_iqr": 11.022665022406727,
+        "seconds_stddev": 9.31790103236275,
         "seconds_all": [
-          403.9578031944111,
-          409.6876731030643,
-          359.9985337378457
+          187.65210877917707,
+          193.55546468496323,
+          171.51013464014977
         ],
         "warmup_rounds": 1,
         "timed_repeats": 3
       },
-      "total_seconds_median": 403.9578297389671,
-      "chunk_scale_GiBps": 0.03960809476162157,
-      "pca_flops_approx": 2199023255552.0
+      "total_seconds_median": 187.65213373303413,
+      "chunk_scale_GiBps": 0.04263207585681551,
+      "pca_flops_approx": 1099511627776.0
     }
   ],
   "note": "producer fill rung layoutA_8GiB_cap32: same measurement as producer_overhead.py, timed repeats 3"
