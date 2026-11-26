@@ -62,6 +62,8 @@ def measure() -> list[dict]:
             }
         )
         print(rows[-1], flush=True)
+        with ARTIFACT.with_suffix(".jsonl").open("a") as fh:
+            fh.write(json.dumps(rows[-1]) + "\n")
     return rows
 
 

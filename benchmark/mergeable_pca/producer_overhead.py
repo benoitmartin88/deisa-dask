@@ -134,6 +134,8 @@ def main() -> None:
         print(f"=== {label}: shape {shape}, feature_axes {feature_axes}, rank {rank} ===", flush=True)
         rows.append(measure_chunk(label, shape, feature_axes, rank, repeats=args.repeats))
         r = rows[-1]
+        with ARTIFACT.with_suffix(".jsonl").open("a") as fh:
+            fh.write(json.dumps(r) + "\n")
         print(
             f"    flatten {r['flatten_seconds']['seconds_median'] * 1000:.1f} ms | "
             f"pca {r['local_pca_seconds']['seconds_median'] * 1000:.1f} ms | "

@@ -135,6 +135,8 @@ def main() -> None:
         )
         rows.append(measure_rung(blocks, d, rows_per_block, rank, 1000, args.procs))
         print(rows[-1], flush=True)
+        with ARTIFACT.with_suffix(".jsonl").open("a") as fh:
+            fh.write(json.dumps(rows[-1]) + "\n")
 
     ARTIFACT.parent.mkdir(parents=True, exist_ok=True)
     payload = {
