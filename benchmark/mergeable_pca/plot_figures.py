@@ -212,7 +212,7 @@ def figure_local_rank(results_dir: Path, out_dir: Path) -> Path:
         1,
         figsize=(ACM_COLUMN_IN, 4.15),
         sharex=True,
-        gridspec_kw={"hspace": 0.6},
+        gridspec_kw={"hspace": 0.3},
     )
 
     # ---- (a) single leaf -------------------------------------------------
@@ -241,7 +241,7 @@ def figure_local_rank(results_dir: Path, out_dir: Path) -> Path:
         color="0.3",
         arrowprops=dict(arrowstyle="->", color="0.4", lw=0.6),
     )
-    # ax1.text(0.02, 0.90, "(a)", transform=ax1.transAxes, fontsize=7.5, fontweight="bold")
+
     ax1.legend(
         handles=[
             Line2D([], [], color=c0, ls="-", marker="o", label="summary size"),
@@ -256,14 +256,13 @@ def figure_local_rank(results_dir: Path, out_dir: Path) -> Path:
     ax2.plot(xb, rank_b, "-o", color=c0)
     ax2.set_ylabel("merged root rank", color=c0)
     ax2.tick_params(axis="y", colors=c0)
-    ax2.set_xlabel(r"local rank $R$ (dimensionless)")
+    ax2.set_xlabel(r"local rank $R$")
     ax2.set_title(r"(b) eight-leaf merge, $d=128$, $n_{\mathrm{block}}/d=8$", loc="left")
-    # ax2.text(0.02, 0.90, "(b)", transform=ax2.transAxes, fontsize=7.5, fontweight="bold")
 
     ax2b = ax2.twinx()
     ax2b.plot(xb, dist_b, "-^", color=c1)
     ax2b.set_yscale("log")
-    ax2b.set_ylabel("principal-subspace\ndistance (dimensionless)", color=c1)
+    ax2b.set_ylabel("principal-subspace\ndistance", color=c1)
     ax2b.tick_params(axis="y", colors=c1)
     ax2b.grid(False)
     ax2b.set_ylim(1e-16, 4.0)
@@ -273,7 +272,7 @@ def figure_local_rank(results_dir: Path, out_dir: Path) -> Path:
             Line2D([], [], color=c1, ls="-", marker="^", label=r"$1-\sigma_{\min}(Q_a^{\top}Q_b)$"),
         ],
         loc="center left",
-        bbox_to_anchor=(0.02, 0.66),
+        bbox_to_anchor=(0.02, 0.64),
         fontsize=5.8,
     )
 
@@ -371,38 +370,6 @@ def figure_sizing(results_dir: Path, out_dir: Path) -> Path:
     fig.savefig(out_dir / "flatten_sizing.png")
     plt.close(fig)
     return out_dir / "flatten_sizing.png"
-
-
-def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--results", type=Path, default=Path("benchmark/mergeable_pca/results"))
-    ap.add_argument("--out", type=Path, default=Path("benchmark/mergeable_pca/figures"))
-    args = ap.parse_args()
-    args.out.mkdir(parents=True, exist_ok=True)
-
-    # Rebuild the Figure 2 source from the committed measurements first, so the plot can never be
-    # drawn from a stale or hand-edited artifact. build_figure2_source.py measures nothing; it only
-    # combines rows that were already measured and records where each one came from.
-    source = args.results / "fig_network_transfer.json"
-    if not source.exists():
-        print("building the Figure 2 source from the committed measurements")
-        import build_figure2_source
-
-        payload = build_figure2_source.build(args.results)
-        source.write_text(json.dumps(payload, indent=2) + "\n")
-        print(f"  wrote {source.name}: {payload['provenance']['rows_total']} row(s)")
-        for tick, info in payload["tick_coverage"].items():
-            if not info["rows"]:
-                print(f"  WARNING: x={tick} has no measured row, so that tick is unsupported")
-
-    made = [
-        figure_network_transfer(args.results, args.out),
-        figure_local_rank(args.results, args.out),
-        figure_sizing(args.results, args.out),
-        figure_baselines(args.results, args.out),
-    ]
-    for m in made:
-        print("wrote", m)
 
 
 # --------------------------------------------------------------------------
@@ -570,6 +537,38 @@ def figure_baselines(results_dir: Path, out_dir: Path) -> Path:
     fig.savefig(out_dir / "baselines.png")
     plt.close(fig)
     return out_dir / "baselines.png"
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--results", type=Path, default=Path("benchmark/mergeable_pca/results"))
+    ap.add_argument("--out", type=Path, default=Path("benchmark/mergeable_pca/figures"))
+    args = ap.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+
+    # Rebuild the Figure 2 source from the committed measurements first, so the plot can never be
+    # drawn from a stale or hand-edited artifact. build_figure2_source.py measures nothing; it only
+    # combines rows that were already measured and records where each one came from.
+    source = args.results / "fig_network_transfer.json"
+    if not source.exists():
+        print("building the Figure 2 source from the committed measurements")
+        import build_figure2_source
+
+        payload = build_figure2_source.build(args.results)
+        source.write_text(json.dumps(payload, indent=2) + "\n")
+        print(f"  wrote {source.name}: {payload['provenance']['rows_total']} row(s)")
+        for tick, info in payload["tick_coverage"].items():
+            if not info["rows"]:
+                print(f"  WARNING: x={tick} has no measured row, so that tick is unsupported")
+
+    made = [
+        figure_network_transfer(args.results, args.out),
+        figure_local_rank(args.results, args.out),
+        figure_sizing(args.results, args.out),
+        # figure_baselines(args.results, args.out),
+    ]
+    for m in made:
+        print("wrote", m)
 
 
 if __name__ == "__main__":
