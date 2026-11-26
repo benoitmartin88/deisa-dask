@@ -150,7 +150,9 @@ def figure_network_transfer(results_dir: Path, out_dir: Path) -> Path:
         Line2D([], [], color="0.2", ls="-", marker="o", label="full chunk"),
         Line2D([], [], color="0.2", ls="--", marker="s", mfc="white", label="bridge summary"),
     ]
-    path_leg_2 = [Line2D([], [], color=colours.get(d, COL["grey"]), ls="-", marker="o", label=rf"$d={d}$") for d in dims]
+    path_leg_2 = [
+        Line2D([], [], color=colours.get(d, COL["grey"]), ls="-", marker="o", label=rf"$d={d}$") for d in dims
+    ]
     # One figure-level legend above the axes: add_artist legend pairs are silently
     # dropped by savefig(bbox="tight") in this matplotlib, a figure-level legend is
     # not, and no line is ever covered.
@@ -239,7 +241,7 @@ def figure_local_rank(results_dir: Path, out_dir: Path) -> Path:
         color="0.3",
         arrowprops=dict(arrowstyle="->", color="0.4", lw=0.6),
     )
-    #ax1.text(0.02, 0.90, "(a)", transform=ax1.transAxes, fontsize=7.5, fontweight="bold")
+    # ax1.text(0.02, 0.90, "(a)", transform=ax1.transAxes, fontsize=7.5, fontweight="bold")
     ax1.legend(
         handles=[
             Line2D([], [], color=c0, ls="-", marker="o", label="summary size"),
@@ -256,7 +258,7 @@ def figure_local_rank(results_dir: Path, out_dir: Path) -> Path:
     ax2.tick_params(axis="y", colors=c0)
     ax2.set_xlabel(r"local rank $R$ (dimensionless)")
     ax2.set_title(r"(b) eight-leaf merge, $d=128$, $n_{\mathrm{block}}/d=8$", loc="left")
-    #ax2.text(0.02, 0.90, "(b)", transform=ax2.transAxes, fontsize=7.5, fontweight="bold")
+    # ax2.text(0.02, 0.90, "(b)", transform=ax2.transAxes, fontsize=7.5, fontweight="bold")
 
     ax2b = ax2.twinx()
     ax2b.plot(xb, dist_b, "-^", color=c1)

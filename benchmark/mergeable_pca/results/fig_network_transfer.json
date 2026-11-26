@@ -8,31 +8,35 @@
       "tradeoff_cost_gapfill.json",
       "network_transfer.json"
     ],
-    "rows_total": 27,
+    "rows_total": 31,
     "rows_by_source": {
-      "tradeoff_cost": 27,
+      "tradeoff_cost": 31,
       "network_transfer": 0
     }
   },
   "tick_coverage": {
     "0.25": {
-      "rows": 2,
+      "rows": 4,
       "n_features": [
         32,
+        128,
+        256,
         512
       ]
     },
     "0.5": {
-      "rows": 3,
+      "rows": 4,
       "n_features": [
+        32,
         128,
         256,
         512
       ]
     },
     "1": {
-      "rows": 3,
+      "rows": 4,
       "n_features": [
+        32,
         128,
         256,
         512
@@ -77,6 +81,34 @@
       },
       "summary_bytes": {
         "bytes": 2368.0
+      },
+      "intrinsic_rank": 8,
+      "measured_by": "tradeoff_cost"
+    },
+    {
+      "n_block": 16,
+      "n_features": 32,
+      "n_block_over_d": 0.5,
+      "local_rank_requested": null,
+      "block_bytes": {
+        "bytes": 4128.0
+      },
+      "summary_bytes": {
+        "bytes": 4734.0
+      },
+      "intrinsic_rank": 8,
+      "measured_by": "tradeoff_cost"
+    },
+    {
+      "n_block": 32,
+      "n_features": 32,
+      "n_block_over_d": 1.0,
+      "local_rank_requested": null,
+      "block_bytes": {
+        "bytes": 8224.0
+      },
+      "summary_bytes": {
+        "bytes": 8958.0
       },
       "intrinsic_rank": 8,
       "measured_by": "tradeoff_cost"
@@ -180,6 +212,20 @@
       "measured_by": "tradeoff_cost"
     },
     {
+      "n_block": 32,
+      "n_features": 128,
+      "n_block_over_d": 0.25,
+      "local_rank_requested": null,
+      "block_bytes": {
+        "bytes": 32800.0
+      },
+      "summary_bytes": {
+        "bytes": 34302.0
+      },
+      "intrinsic_rank": 32,
+      "measured_by": "tradeoff_cost"
+    },
+    {
       "n_block": 64,
       "n_features": 128,
       "n_block_over_d": 0.5,
@@ -275,6 +321,20 @@
         "bytes": 133375.0
       },
       "intrinsic_rank": 32,
+      "measured_by": "tradeoff_cost"
+    },
+    {
+      "n_block": 64,
+      "n_features": 256,
+      "n_block_over_d": 0.25,
+      "local_rank_requested": null,
+      "block_bytes": {
+        "bytes": 131104.0
+      },
+      "summary_bytes": {
+        "bytes": 133888.0
+      },
+      "intrinsic_rank": 64,
       "measured_by": "tradeoff_cost"
     },
     {

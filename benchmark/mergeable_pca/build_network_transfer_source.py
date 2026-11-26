@@ -34,6 +34,11 @@ from typing import Any
 #: The two aspect-ratio ticks the figure labels, kept for the coverage report below.
 FIGURE_TICKS = (0.25, 0.5, 1.0, 2.0, 4.0, 8.0)
 
+#: The declared aspect-ratio range of the sweep (the paper's Figure-2 x-axis): rows outside it
+#: stay in the measurement artifacts but are out of the figure's scope, so every drawn series
+#: starts and ends inside the range the text states.
+ASPECT_RANGE = (0.25, 128.0)
+
 
 def _load(results_dir: Path, name: str) -> dict[str, Any]:
     path = results_dir / name
@@ -103,6 +108,9 @@ def build(results_dir: Path) -> dict[str, Any]:
         for raw in payload.get("results", []):
             projected = _project(raw, label)
             if projected is None:
+                continue
+            aspect = projected["n_block"] / projected["n_features"]
+            if not (ASPECT_RANGE[0] <= aspect <= ASPECT_RANGE[1]):
                 continue
             key = (projected["n_block"], projected["n_features"])
             if key in seen:

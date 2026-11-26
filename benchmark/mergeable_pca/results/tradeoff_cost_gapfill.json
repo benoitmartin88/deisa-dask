@@ -2,7 +2,7 @@
   "provenance": {
     "script": "tradeoff_cost",
     "description": "The trade the paper defers: bridge-side PCA plus the 32-bridge merge tree measured against sending the full block and doing the same decomposition on the analytics engine. Reports bytes saved (measured), added local compute (measured, both arms, with the difference), and the break-even bandwidth required for the trade to pay -- derived arithmetic, never a transfer duration.",
-    "generated_utc": "2026-11-26T10:53:43.604937+00:00",
+    "generated_utc": "2026-11-26T12:31:31.248163+00:00",
     "seed": 20261004,
     "machine": {
       "hostname": "87c67a5a9ceb",
@@ -15,7 +15,7 @@
       "cpu_count_physical": 20,
       "total_memory_bytes": 135048007680,
       "cgroup_memory_limit_bytes": 107374182400,
-      "cgroup_memory_current_bytes": 11268890624,
+      "cgroup_memory_current_bytes": 11358846976,
       "numpy_blas": "scipy-openblas",
       "numpy_lapack": "scipy-openblas",
       "thread_env": {
@@ -44,7 +44,7 @@
       "dask-ml": "2025.1.0",
       "psutil": "7.2.2"
     },
-    "deisa_dask_commit": "76f88826967bb495eba19469de46e4265d00eeeb",
+    "deisa_dask_commit": "fc4b031e029273e8a486172459891341b8625b15",
     "structured_mesh_sources": {
       "structured_meshlibxx": {
         "repository": "https://github.com/structured_meshx/structured_meshlibxx",
@@ -84,7 +84,7 @@
     },
     "timing_policy_why": "in-process COMPUTE only, with one warmup round discarded and the median of real repeats as the headline plus min/max/iqr/stddev",
     "memory_policy": {
-      "driver_peak_rss_bytes": 1903828992,
+      "driver_peak_rss_bytes": 246607872,
       "note": "process-lifetime high-water mark from /proc/self/status VmHWM"
     },
     "resume_policy": {
@@ -95,8 +95,8 @@
       "guarded_against": "a checkpoint recorded under a different grid or a different repeat count is refused, not merged: such rows are not the same measurement"
     },
     "gap_fill_against": "benchmark/mergeable_pca/results/tradeoff_cost_gapfill.json",
-    "rows_measured_this_run": 26,
-    "rows_carried_from_prior": 49,
+    "rows_measured_this_run": 34,
+    "rows_carried_from_prior": 75,
     "gap_fill_note": "rows marked carried_from_prior_artifact were measured by an earlier run and are reproduced here unchanged; rows without that flag were measured by this run"
   },
   "disclaimer": "NO BANDWIDTH FIGURE AND NO TRANSFER DURATION APPEARS IN THIS ARTIFACT, and none is implied. Grid5000 is where the real network lives and it is not reachable from this container, so everything measured here is SINGLE-NODE: bytes and in-process compute. The break-even bandwidth is DERIVED ARITHMETIC on two measured quantities (bytes_saved / added_compute), not a measured link speed, and it names no assumed bandwidth of its own. A real transfer time requires the multi-node Grid5000 measurement, which is a separate experiment. The Structured mesh anchor (512,128,64,128,8), d=524288 and a full summary on the order of 2 TB against a roughly 4 GB slab are ARITHMETIC FROM THE SIZING MODEL, not measurements.",
@@ -3678,7 +3678,8 @@
         "n_samples_pooled": 4096,
         "holds": false
       },
-      "peak_rss_bytes": 184582144
+      "peak_rss_bytes": 184582144,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 128,
@@ -3792,7 +3793,8 @@
         "n_samples_pooled": 4096,
         "holds": true
       },
-      "peak_rss_bytes": 184582144
+      "peak_rss_bytes": 184582144,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 512,
@@ -3906,7 +3908,8 @@
         "n_samples_pooled": 16384,
         "holds": false
       },
-      "peak_rss_bytes": 205295616
+      "peak_rss_bytes": 205295616,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 512,
@@ -4020,7 +4023,8 @@
         "n_samples_pooled": 16384,
         "holds": true
       },
-      "peak_rss_bytes": 205295616
+      "peak_rss_bytes": 205295616,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 2048,
@@ -4134,7 +4138,8 @@
         "n_samples_pooled": 65536,
         "holds": false
       },
-      "peak_rss_bytes": 280350720
+      "peak_rss_bytes": 280350720,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 2048,
@@ -4248,7 +4253,8 @@
         "n_samples_pooled": 65536,
         "holds": true
       },
-      "peak_rss_bytes": 280350720
+      "peak_rss_bytes": 280350720,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 128,
@@ -4362,7 +4368,8 @@
         "n_samples_pooled": 4096,
         "holds": false
       },
-      "peak_rss_bytes": 280350720
+      "peak_rss_bytes": 280350720,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 128,
@@ -4476,7 +4483,8 @@
         "n_samples_pooled": 4096,
         "holds": false
       },
-      "peak_rss_bytes": 280350720
+      "peak_rss_bytes": 280350720,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 512,
@@ -4590,7 +4598,8 @@
         "n_samples_pooled": 16384,
         "holds": false
       },
-      "peak_rss_bytes": 282206208
+      "peak_rss_bytes": 282206208,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 512,
@@ -4704,7 +4713,8 @@
         "n_samples_pooled": 16384,
         "holds": false
       },
-      "peak_rss_bytes": 282206208
+      "peak_rss_bytes": 282206208,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 2048,
@@ -4818,7 +4828,8 @@
         "n_samples_pooled": 65536,
         "holds": false
       },
-      "peak_rss_bytes": 591663104
+      "peak_rss_bytes": 591663104,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 2048,
@@ -4932,7 +4943,8 @@
         "n_samples_pooled": 65536,
         "holds": false
       },
-      "peak_rss_bytes": 591663104
+      "peak_rss_bytes": 591663104,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 128,
@@ -5046,7 +5058,8 @@
         "n_samples_pooled": 4096,
         "holds": false
       },
-      "peak_rss_bytes": 591663104
+      "peak_rss_bytes": 591663104,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 128,
@@ -5160,7 +5173,8 @@
         "n_samples_pooled": 4096,
         "holds": false
       },
-      "peak_rss_bytes": 591663104
+      "peak_rss_bytes": 591663104,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 128,
@@ -5274,7 +5288,8 @@
         "n_samples_pooled": 4096,
         "holds": true
       },
-      "peak_rss_bytes": 591663104
+      "peak_rss_bytes": 591663104,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 512,
@@ -5388,7 +5403,8 @@
         "n_samples_pooled": 16384,
         "holds": false
       },
-      "peak_rss_bytes": 591663104
+      "peak_rss_bytes": 591663104,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 512,
@@ -5502,7 +5518,8 @@
         "n_samples_pooled": 16384,
         "holds": false
       },
-      "peak_rss_bytes": 591663104
+      "peak_rss_bytes": 591663104,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 512,
@@ -5616,7 +5633,8 @@
         "n_samples_pooled": 16384,
         "holds": true
       },
-      "peak_rss_bytes": 591663104
+      "peak_rss_bytes": 591663104,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 2048,
@@ -5730,7 +5748,8 @@
         "n_samples_pooled": 65536,
         "holds": false
       },
-      "peak_rss_bytes": 1019506688
+      "peak_rss_bytes": 1019506688,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 2048,
@@ -5844,7 +5863,8 @@
         "n_samples_pooled": 65536,
         "holds": false
       },
-      "peak_rss_bytes": 1019506688
+      "peak_rss_bytes": 1019506688,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 128,
@@ -5958,7 +5978,8 @@
         "n_samples_pooled": 4096,
         "holds": false
       },
-      "peak_rss_bytes": 1019506688
+      "peak_rss_bytes": 1019506688,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 128,
@@ -6072,7 +6093,8 @@
         "n_samples_pooled": 4096,
         "holds": false
       },
-      "peak_rss_bytes": 1019506688
+      "peak_rss_bytes": 1019506688,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 512,
@@ -6186,7 +6208,8 @@
         "n_samples_pooled": 16384,
         "holds": false
       },
-      "peak_rss_bytes": 1019506688
+      "peak_rss_bytes": 1019506688,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 512,
@@ -6300,7 +6323,8 @@
         "n_samples_pooled": 16384,
         "holds": false
       },
-      "peak_rss_bytes": 1019506688
+      "peak_rss_bytes": 1019506688,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 2048,
@@ -6414,7 +6438,8 @@
         "n_samples_pooled": 65536,
         "holds": false
       },
-      "peak_rss_bytes": 1903828992
+      "peak_rss_bytes": 1903828992,
+      "carried_from_prior_artifact": true
     },
     {
       "n_block": 2048,
@@ -6528,7 +6553,3884 @@
         "n_samples_pooled": 65536,
         "holds": false
       },
-      "peak_rss_bytes": 1903828992
+      "peak_rss_bytes": 1903828992,
+      "carried_from_prior_artifact": true
+    },
+    {
+      "n_block": 16,
+      "n_features": 32,
+      "n_block_over_d": 0.5,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 8,
+      "local_rank_effective_per_leaf": 8,
+      "intrinsic_rank": 8,
+      "pooled_rows": 512,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 132096.0,
+          "KiB": 129.0,
+          "MiB": 0.1259765625,
+          "GiB": 0.00012302398681640625
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 83904.0,
+          "KiB": 81.9375,
+          "MiB": 0.08001708984375,
+          "GiB": 7.814168930053711e-05
+        },
+        "per_bridge_block_measured": {
+          "bytes": 4128.0,
+          "KiB": 4.03125,
+          "MiB": 0.003936767578125,
+          "GiB": 3.844499588012695e-06
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 2622.0,
+          "KiB": 2.560546875,
+          "MiB": 0.0025005340576171875,
+          "GiB": 2.4419277906417847e-06
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": 48192.0,
+          "KiB": 47.0625,
+          "MiB": 0.04595947265625,
+          "GiB": 4.488229751586914e-05
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": 1506.0,
+          "KiB": 1.470703125,
+          "MiB": 0.0014362335205078125,
+          "GiB": 1.4025717973709106e-06
+        },
+        "bytes_saved_is_negative": false,
+        "ratio_legacy_vs_bridge_summary": 1.574370709382151,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.016762624494731426,
+        "full_transfer_then_pooled_svd_seconds_median": 0.000976712442934513,
+        "added_compute_seconds_median": 0.015785912051796913,
+        "bridge_over_full_transfer_ratio": 17.162292357378448,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.010064884088933468,
+        "merge_tree_seconds_median": 0.006697740405797958,
+        "bridge_timing": {
+          "seconds_median": 0.016762624494731426,
+          "seconds_all": [
+            0.020634107291698456,
+            0.018110642209649086,
+            0.016790108755230904,
+            0.015573810786008835,
+            0.012869283556938171
+          ],
+          "seconds_min": 0.012869283556938171,
+          "seconds_max": 0.020661591552197933,
+          "seconds_iqr": 0.0025880131870508194,
+          "seconds_stddev": 0.002578887419022748,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.010064884088933468,
+          "merge_tree_seconds_median": 0.006697740405797958
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.000976712442934513,
+          "seconds_min": 0.0009740618988871574,
+          "seconds_max": 0.000993506982922554,
+          "seconds_iqr": 5.606561899185181e-06,
+          "seconds_stddev": 7.026834629419361e-06,
+          "seconds_all": [
+            0.0009815273806452751,
+            0.0009759208187460899,
+            0.000993506982922554,
+            0.000976712442934513,
+            0.0009740618988871574
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": 0.003052848631227126,
+      "break_even_link_bytes_per_second": 3052848.631227126,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 5.551115123125783e-16,
+        "max_abs_mean_difference": 2.4424906541753444e-15,
+        "pooled_rank": 8,
+        "merged_rank": 32,
+        "n_samples_merged": 512,
+        "n_samples_pooled": 512,
+        "holds": false
+      },
+      "peak_rss_bytes": 180350976
+    },
+    {
+      "n_block": 16,
+      "n_features": 32,
+      "n_block_over_d": 0.5,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 32,
+      "local_rank_effective_per_leaf": 16,
+      "intrinsic_rank": 8,
+      "pooled_rows": 512,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 132096.0,
+          "KiB": 129.0,
+          "MiB": 0.1259765625,
+          "GiB": 0.00012302398681640625
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 151488.0,
+          "KiB": 147.9375,
+          "MiB": 0.14447021484375,
+          "GiB": 0.0001410841941833496
+        },
+        "per_bridge_block_measured": {
+          "bytes": 4128.0,
+          "KiB": 4.03125,
+          "MiB": 0.003936767578125,
+          "GiB": 3.844499588012695e-06
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 4734.0,
+          "KiB": 4.623046875,
+          "MiB": 0.0045146942138671875,
+          "GiB": 4.408881068229675e-06
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": -19392.0,
+          "KiB": -18.9375,
+          "MiB": -0.01849365234375,
+          "GiB": -1.806020736694336e-05
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": -606.0,
+          "KiB": -0.591796875,
+          "MiB": -0.0005779266357421875,
+          "GiB": -5.6438148021698e-07
+        },
+        "bytes_saved_is_negative": true,
+        "ratio_legacy_vs_bridge_summary": 0.8719898605830165,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.013432212173938751,
+        "full_transfer_then_pooled_svd_seconds_median": 0.0009843669831752777,
+        "added_compute_seconds_median": 0.012447845190763474,
+        "bridge_over_full_transfer_ratio": 13.645533021242134,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.004809250123798847,
+        "merge_tree_seconds_median": 0.008622962050139904,
+        "bridge_timing": {
+          "seconds_median": 0.013432212173938751,
+          "seconds_all": [
+            0.013565031811594963,
+            0.013475621119141579,
+            0.013415742665529251,
+            0.013416239060461521,
+            0.013411201536655426
+          ],
+          "seconds_min": 0.013395228423178196,
+          "seconds_max": 0.013565031811594963,
+          "seconds_iqr": 5.9878453612327576e-05,
+          "seconds_stddev": 4.346799748923332e-05,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.004809250123798847,
+          "merge_tree_seconds_median": 0.008622962050139904
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.0009843669831752777,
+          "seconds_min": 0.000980001874268055,
+          "seconds_max": 0.0009983349591493607,
+          "seconds_iqr": 1.405365765094757e-05,
+          "seconds_stddev": 7.560177787234765e-06,
+          "seconds_all": [
+            0.0009822752326726913,
+            0.000980001874268055,
+            0.000996328890323639,
+            0.0009983349591493607,
+            0.0009843669831752777
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": -0.0015578599912528808,
+      "break_even_link_bytes_per_second": -1557859.9912528808,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 6.661338147750939e-16,
+        "max_abs_mean_difference": 2.4424906541753444e-15,
+        "pooled_rank": 32,
+        "merged_rank": 32,
+        "n_samples_merged": 512,
+        "n_samples_pooled": 512,
+        "holds": true
+      },
+      "peak_rss_bytes": 180350976
+    },
+    {
+      "n_block": 16,
+      "n_features": 32,
+      "n_block_over_d": 0.5,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": null,
+      "local_rank_effective_per_leaf": 16,
+      "intrinsic_rank": 8,
+      "pooled_rows": 512,
+      "merge_exact_at_full_local_rank": true,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 132096.0,
+          "KiB": 129.0,
+          "MiB": 0.1259765625,
+          "GiB": 0.00012302398681640625
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 151488.0,
+          "KiB": 147.9375,
+          "MiB": 0.14447021484375,
+          "GiB": 0.0001410841941833496
+        },
+        "per_bridge_block_measured": {
+          "bytes": 4128.0,
+          "KiB": 4.03125,
+          "MiB": 0.003936767578125,
+          "GiB": 3.844499588012695e-06
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 4734.0,
+          "KiB": 4.623046875,
+          "MiB": 0.0045146942138671875,
+          "GiB": 4.408881068229675e-06
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": -19392.0,
+          "KiB": -18.9375,
+          "MiB": -0.01849365234375,
+          "GiB": -1.806020736694336e-05
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": -606.0,
+          "KiB": -0.591796875,
+          "MiB": -0.0005779266357421875,
+          "GiB": -5.6438148021698e-07
+        },
+        "bytes_saved_is_negative": true,
+        "ratio_legacy_vs_bridge_summary": 0.8719898605830165,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.012263016775250435,
+        "full_transfer_then_pooled_svd_seconds_median": 0.0008427724242210388,
+        "added_compute_seconds_median": 0.011420244351029396,
+        "bridge_over_full_transfer_ratio": 14.55080449100473,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.0046889930963516235,
+        "merge_tree_seconds_median": 0.007574023678898811,
+        "bridge_timing": {
+          "seconds_median": 0.012263016775250435,
+          "seconds_all": [
+            0.012262673117220402,
+            0.012185245752334595,
+            0.01226969063282013,
+            0.012550406157970428,
+            0.012336622923612595
+          ],
+          "seconds_min": 0.012177755124866962,
+          "seconds_max": 0.012606415897607803,
+          "seconds_iqr": 0.00013981200754642487,
+          "seconds_stddev": 0.00013529648452365167,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.0046889930963516235,
+          "merge_tree_seconds_median": 0.007574023678898811
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.0008427724242210388,
+          "seconds_min": 0.0008420674130320549,
+          "seconds_max": 0.000909196212887764,
+          "seconds_iqr": 5.404464900493622e-06,
+          "seconds_stddev": 2.6316747915706872e-05,
+          "seconds_all": [
+            0.0008474793285131454,
+            0.0008427724242210388,
+            0.0008420748636126518,
+            0.0008420674130320549,
+            0.000909196212887764
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": -0.0016980372226669605,
+      "break_even_link_bytes_per_second": -1698037.2226669604,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 6.661338147750939e-16,
+        "max_abs_mean_difference": 2.4424906541753444e-15,
+        "pooled_rank": 32,
+        "merged_rank": 32,
+        "n_samples_merged": 512,
+        "n_samples_pooled": 512,
+        "holds": true
+      },
+      "peak_rss_bytes": 180350976
+    },
+    {
+      "n_block": 32,
+      "n_features": 32,
+      "n_block_over_d": 1.0,
+      "regime": "square",
+      "n_bridges": 32,
+      "local_rank_requested": 8,
+      "local_rank_effective_per_leaf": 8,
+      "intrinsic_rank": 8,
+      "pooled_rows": 1024,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 263168.0,
+          "KiB": 257.0,
+          "MiB": 0.2509765625,
+          "GiB": 0.00024509429931640625
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 83904.0,
+          "KiB": 81.9375,
+          "MiB": 0.08001708984375,
+          "GiB": 7.814168930053711e-05
+        },
+        "per_bridge_block_measured": {
+          "bytes": 8224.0,
+          "KiB": 8.03125,
+          "MiB": 0.007843017578125,
+          "GiB": 7.659196853637695e-06
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 2622.0,
+          "KiB": 2.560546875,
+          "MiB": 0.0025005340576171875,
+          "GiB": 2.4419277906417847e-06
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": 179264.0,
+          "KiB": 175.0625,
+          "MiB": 0.17095947265625,
+          "GiB": 0.00016695261001586914
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": 5602.0,
+          "KiB": 5.470703125,
+          "MiB": 0.0053424835205078125,
+          "GiB": 5.217269062995911e-06
+        },
+        "bytes_saved_is_negative": false,
+        "ratio_legacy_vs_bridge_summary": 3.1365369946605646,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.014010729268193245,
+        "full_transfer_then_pooled_svd_seconds_median": 0.0016184188425540924,
+        "added_compute_seconds_median": 0.012392310425639153,
+        "bridge_over_full_transfer_ratio": 8.657047792450529,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.008141684345901012,
+        "merge_tree_seconds_median": 0.0058690449222922325,
+        "bridge_timing": {
+          "seconds_median": 0.014010729268193245,
+          "seconds_all": [
+            0.01419130526483059,
+            0.01408689096570015,
+            0.014063246548175812,
+            0.013985123485326767,
+            0.0138808349147439
+          ],
+          "seconds_min": 0.0138808349147439,
+          "seconds_max": 0.014254705049097538,
+          "seconds_iqr": 0.0002531362697482109,
+          "seconds_stddev": 0.0001144900362701753,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.008141684345901012,
+          "merge_tree_seconds_median": 0.0058690449222922325
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.0016184188425540924,
+          "seconds_min": 0.0016052816063165665,
+          "seconds_max": 0.001649215817451477,
+          "seconds_iqr": 2.5622546672821045e-05,
+          "seconds_stddev": 1.6410126096662277e-05,
+          "seconds_all": [
+            0.0016361512243747711,
+            0.00161052867770195,
+            0.0016184188425540924,
+            0.001649215817451477,
+            0.0016052816063165665
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": 0.014465744791956676,
+      "break_even_link_bytes_per_second": 14465744.791956676,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 2.220446049250313e-16,
+        "max_abs_mean_difference": 2.55351295663786e-15,
+        "pooled_rank": 8,
+        "merged_rank": 32,
+        "n_samples_merged": 1024,
+        "n_samples_pooled": 1024,
+        "holds": false
+      },
+      "peak_rss_bytes": 180350976
+    },
+    {
+      "n_block": 32,
+      "n_features": 32,
+      "n_block_over_d": 1.0,
+      "regime": "square",
+      "n_bridges": 32,
+      "local_rank_requested": 32,
+      "local_rank_effective_per_leaf": 32,
+      "intrinsic_rank": 8,
+      "pooled_rows": 1024,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 263168.0,
+          "KiB": 257.0,
+          "MiB": 0.2509765625,
+          "GiB": 0.00024509429931640625
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 286656.0,
+          "KiB": 279.9375,
+          "MiB": 0.27337646484375,
+          "GiB": 0.0002669692039489746
+        },
+        "per_bridge_block_measured": {
+          "bytes": 8224.0,
+          "KiB": 8.03125,
+          "MiB": 0.007843017578125,
+          "GiB": 7.659196853637695e-06
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 8958.0,
+          "KiB": 8.748046875,
+          "MiB": 0.008543014526367188,
+          "GiB": 8.342787623405457e-06
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": -23488.0,
+          "KiB": -22.9375,
+          "MiB": -0.02239990234375,
+          "GiB": -2.187490463256836e-05
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": -734.0,
+          "KiB": -0.716796875,
+          "MiB": -0.0006999969482421875,
+          "GiB": -6.835907697677612e-07
+        },
+        "bytes_saved_is_negative": true,
+        "ratio_legacy_vs_bridge_summary": 0.9180620674257647,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.019736533984541893,
+        "full_transfer_then_pooled_svd_seconds_median": 0.0015244903042912483,
+        "added_compute_seconds_median": 0.018212043680250645,
+        "bridge_over_full_transfer_ratio": 12.946316502627818,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.008078271523118019,
+        "merge_tree_seconds_median": 0.011658262461423874,
+        "bridge_timing": {
+          "seconds_median": 0.019736533984541893,
+          "seconds_all": [
+            0.01916887704282999,
+            0.025456584990024567,
+            0.020188874565064907,
+            0.019723836332559586,
+            0.019405964761972427
+          ],
+          "seconds_min": 0.018808351829648018,
+          "seconds_max": 0.025659249164164066,
+          "seconds_iqr": 0.0007981592789292336,
+          "seconds_stddev": 0.0023622055355695232,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.008078271523118019,
+          "merge_tree_seconds_median": 0.011658262461423874
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.0015244903042912483,
+          "seconds_min": 0.001505853608250618,
+          "seconds_max": 0.0015797140076756477,
+          "seconds_iqr": 5.063973367214203e-05,
+          "seconds_stddev": 2.9109507247895006e-05,
+          "seconds_all": [
+            0.0015797140076756477,
+            0.0015244903042912483,
+            0.001505853608250618,
+            0.001560215838253498,
+            0.001509576104581356
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": -0.0012896960062461671,
+      "break_even_link_bytes_per_second": -1289696.006246167,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 6.661338147750939e-16,
+        "max_abs_mean_difference": 2.55351295663786e-15,
+        "pooled_rank": 32,
+        "merged_rank": 32,
+        "n_samples_merged": 1024,
+        "n_samples_pooled": 1024,
+        "holds": true
+      },
+      "peak_rss_bytes": 182775808
+    },
+    {
+      "n_block": 32,
+      "n_features": 32,
+      "n_block_over_d": 1.0,
+      "regime": "square",
+      "n_bridges": 32,
+      "local_rank_requested": null,
+      "local_rank_effective_per_leaf": 32,
+      "intrinsic_rank": 8,
+      "pooled_rows": 1024,
+      "merge_exact_at_full_local_rank": true,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 263168.0,
+          "KiB": 257.0,
+          "MiB": 0.2509765625,
+          "GiB": 0.00024509429931640625
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 286656.0,
+          "KiB": 279.9375,
+          "MiB": 0.27337646484375,
+          "GiB": 0.0002669692039489746
+        },
+        "per_bridge_block_measured": {
+          "bytes": 8224.0,
+          "KiB": 8.03125,
+          "MiB": 0.007843017578125,
+          "GiB": 7.659196853637695e-06
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 8958.0,
+          "KiB": 8.748046875,
+          "MiB": 0.008543014526367188,
+          "GiB": 8.342787623405457e-06
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": -23488.0,
+          "KiB": -22.9375,
+          "MiB": -0.02239990234375,
+          "GiB": -2.187490463256836e-05
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": -734.0,
+          "KiB": -0.716796875,
+          "MiB": -0.0006999969482421875,
+          "GiB": -6.835907697677612e-07
+        },
+        "bytes_saved_is_negative": true,
+        "ratio_legacy_vs_bridge_summary": 0.9180620674257647,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.018941673450171947,
+        "full_transfer_then_pooled_svd_seconds_median": 0.0015057092532515526,
+        "added_compute_seconds_median": 0.017435964196920395,
+        "bridge_over_full_transfer_ratio": 12.579901072712238,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.00811478029936552,
+        "merge_tree_seconds_median": 0.010826893150806427,
+        "bridge_timing": {
+          "seconds_median": 0.018941673450171947,
+          "seconds_all": [
+            0.01987352129071951,
+            0.01920697744935751,
+            0.018901284784078598,
+            0.018771933391690254,
+            0.018774181604385376
+          ],
+          "seconds_min": 0.018677382729947567,
+          "seconds_max": 0.01987352129071951,
+          "seconds_iqr": 0.00037863384932279587,
+          "seconds_stddev": 0.0002989724213346044,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.00811478029936552,
+          "merge_tree_seconds_median": 0.010826893150806427
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.0015057092532515526,
+          "seconds_min": 0.0014687934890389442,
+          "seconds_max": 0.0015140213072299957,
+          "seconds_iqr": 3.953371196985245e-05,
+          "seconds_stddev": 1.98463727483146e-05,
+          "seconds_all": [
+            0.0015057092532515526,
+            0.0015140213072299957,
+            0.0014687934890389442,
+            0.0015110429376363754,
+            0.001471509225666523
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": -0.001347100724383716,
+      "break_even_link_bytes_per_second": -1347100.724383716,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 6.661338147750939e-16,
+        "max_abs_mean_difference": 2.55351295663786e-15,
+        "pooled_rank": 32,
+        "merged_rank": 32,
+        "n_samples_merged": 1024,
+        "n_samples_pooled": 1024,
+        "holds": true
+      },
+      "peak_rss_bytes": 182775808
+    },
+    {
+      "n_block": 64,
+      "n_features": 32,
+      "n_block_over_d": 2.0,
+      "regime": "tall",
+      "n_bridges": 32,
+      "local_rank_requested": 8,
+      "local_rank_effective_per_leaf": 8,
+      "intrinsic_rank": 8,
+      "pooled_rows": 2048,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 525312.0,
+          "KiB": 513.0,
+          "MiB": 0.5009765625,
+          "GiB": 0.0004892349243164062
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 83904.0,
+          "KiB": 81.9375,
+          "MiB": 0.08001708984375,
+          "GiB": 7.814168930053711e-05
+        },
+        "per_bridge_block_measured": {
+          "bytes": 16416.0,
+          "KiB": 16.03125,
+          "MiB": 0.015655517578125,
+          "GiB": 1.5288591384887695e-05
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 2622.0,
+          "KiB": 2.560546875,
+          "MiB": 0.0025005340576171875,
+          "GiB": 2.4419277906417847e-06
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": 441408.0,
+          "KiB": 431.0625,
+          "MiB": 0.42095947265625,
+          "GiB": 0.00041109323501586914
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": 13794.0,
+          "KiB": 13.470703125,
+          "MiB": 0.013154983520507812,
+          "GiB": 1.284666359424591e-05
+        },
+        "bytes_saved_is_negative": false,
+        "ratio_legacy_vs_bridge_summary": 6.260869565217392,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.016823193058371544,
+        "full_transfer_then_pooled_svd_seconds_median": 0.0028274022042751312,
+        "added_compute_seconds_median": 0.013995790854096413,
+        "bridge_over_full_transfer_ratio": 5.950053032049804,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.011024444364011288,
+        "merge_tree_seconds_median": 0.005798748694360256,
+        "bridge_timing": {
+          "seconds_median": 0.016823193058371544,
+          "seconds_all": [
+            0.017178800888359547,
+            0.016801762394607067,
+            0.016706399619579315,
+            0.016901299357414246,
+            0.016823193058371544
+          ],
+          "seconds_min": 0.016681966371834278,
+          "seconds_max": 0.017214312218129635,
+          "seconds_iqr": 0.00023982860147953033,
+          "seconds_stddev": 0.0001577537457535101,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.011024444364011288,
+          "merge_tree_seconds_median": 0.005798748694360256
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.0028274022042751312,
+          "seconds_min": 0.0028103580698370934,
+          "seconds_max": 0.0028550000861287117,
+          "seconds_iqr": 1.526903361082077e-05,
+          "seconds_stddev": 1.5043998131440297e-05,
+          "seconds_all": [
+            0.0028234124183654785,
+            0.0028550000861287117,
+            0.0028103580698370934,
+            0.0028386814519762993,
+            0.0028274022042751312
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": 0.031538625048173306,
+      "break_even_link_bytes_per_second": 31538625.04817331,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 3.3306690738754696e-16,
+        "max_abs_mean_difference": 3.497202527569243e-15,
+        "pooled_rank": 8,
+        "merged_rank": 32,
+        "n_samples_merged": 2048,
+        "n_samples_pooled": 2048,
+        "holds": false
+      },
+      "peak_rss_bytes": 182775808
+    },
+    {
+      "n_block": 64,
+      "n_features": 32,
+      "n_block_over_d": 2.0,
+      "regime": "tall",
+      "n_bridges": 32,
+      "local_rank_requested": 32,
+      "local_rank_effective_per_leaf": 32,
+      "intrinsic_rank": 8,
+      "pooled_rows": 2048,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 525312.0,
+          "KiB": 513.0,
+          "MiB": 0.5009765625,
+          "GiB": 0.0004892349243164062
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 286656.0,
+          "KiB": 279.9375,
+          "MiB": 0.27337646484375,
+          "GiB": 0.0002669692039489746
+        },
+        "per_bridge_block_measured": {
+          "bytes": 16416.0,
+          "KiB": 16.03125,
+          "MiB": 0.015655517578125,
+          "GiB": 1.5288591384887695e-05
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 8958.0,
+          "KiB": 8.748046875,
+          "MiB": 0.008543014526367188,
+          "GiB": 8.342787623405457e-06
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": 238656.0,
+          "KiB": 233.0625,
+          "MiB": 0.22760009765625,
+          "GiB": 0.00022226572036743164
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": 7458.0,
+          "KiB": 7.283203125,
+          "MiB": 0.0071125030517578125,
+          "GiB": 6.945803761482239e-06
+        },
+        "bytes_saved_is_negative": false,
+        "ratio_legacy_vs_bridge_summary": 1.8325519089082385,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.02215249463915825,
+        "full_transfer_then_pooled_svd_seconds_median": 0.002913346514105797,
+        "added_compute_seconds_median": 0.019239148125052452,
+        "bridge_over_full_transfer_ratio": 7.603796710037971,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.011064579710364342,
+        "merge_tree_seconds_median": 0.011087914928793907,
+        "bridge_timing": {
+          "seconds_median": 0.02215249463915825,
+          "seconds_all": [
+            0.022411285899579525,
+            0.022335401736199856,
+            0.02202202007174492,
+            0.022137138061225414,
+            0.02198547776788473
+          ],
+          "seconds_min": 0.021965090185403824,
+          "seconds_max": 0.022411285899579525,
+          "seconds_iqr": 0.00030835065990686417,
+          "seconds_stddev": 0.00012794837278200808,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.011064579710364342,
+          "merge_tree_seconds_median": 0.011087914928793907
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.002913346514105797,
+          "seconds_min": 0.0028258776292204857,
+          "seconds_max": 0.002968786284327507,
+          "seconds_iqr": 4.5221298933029175e-05,
+          "seconds_stddev": 4.864234654256201e-05,
+          "seconds_all": [
+            0.0028258776292204857,
+            0.00294411089271307,
+            0.0028988895937800407,
+            0.002968786284327507,
+            0.002913346514105797
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": 0.012404707238010796,
+      "break_even_link_bytes_per_second": 12404707.238010796,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 8.881784197001252e-16,
+        "max_abs_mean_difference": 3.497202527569243e-15,
+        "pooled_rank": 32,
+        "merged_rank": 32,
+        "n_samples_merged": 2048,
+        "n_samples_pooled": 2048,
+        "holds": true
+      },
+      "peak_rss_bytes": 182775808
+    },
+    {
+      "n_block": 16,
+      "n_features": 128,
+      "n_block_over_d": 0.125,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 8,
+      "local_rank_effective_per_leaf": 8,
+      "intrinsic_rank": 32,
+      "pooled_rows": 512,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 525312.0,
+          "KiB": 513.0,
+          "MiB": 0.5009765625,
+          "GiB": 0.0004892349243164062
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 305088.0,
+          "KiB": 297.9375,
+          "MiB": 0.29095458984375,
+          "GiB": 0.0002841353416442871
+        },
+        "per_bridge_block_measured": {
+          "bytes": 16416.0,
+          "KiB": 16.03125,
+          "MiB": 0.015655517578125,
+          "GiB": 1.5288591384887695e-05
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 9534.0,
+          "KiB": 9.310546875,
+          "MiB": 0.009092330932617188,
+          "GiB": 8.879229426383972e-06
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": 220224.0,
+          "KiB": 215.0625,
+          "MiB": 0.21002197265625,
+          "GiB": 0.00020509958267211914
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": 6882.0,
+          "KiB": 6.720703125,
+          "MiB": 0.0065631866455078125,
+          "GiB": 6.409361958503723e-06
+        },
+        "bytes_saved_is_negative": false,
+        "ratio_legacy_vs_bridge_summary": 1.7218376337319068,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.028372956439852715,
+        "full_transfer_then_pooled_svd_seconds_median": 0.009842131286859512,
+        "added_compute_seconds_median": 0.018530825152993202,
+        "bridge_over_full_transfer_ratio": 2.882806133437195,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.00611868966370821,
+        "merge_tree_seconds_median": 0.022254266776144505,
+        "bridge_timing": {
+          "seconds_median": 0.028372956439852715,
+          "seconds_all": [
+            0.029024663381278515,
+            0.027962176129221916,
+            0.028131266124546528,
+            0.028372956439852715,
+            0.028655502945184708
+          ],
+          "seconds_min": 0.027962176129221916,
+          "seconds_max": 0.02902946714311838,
+          "seconds_iqr": 0.0005194330587983131,
+          "seconds_stddev": 0.0003443853599927167,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.00611868966370821,
+          "merge_tree_seconds_median": 0.022254266776144505
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.009842131286859512,
+          "seconds_min": 0.009782661683857441,
+          "seconds_max": 0.010354009456932545,
+          "seconds_iqr": 0.000279964879155159,
+          "seconds_stddev": 0.00021772333960252166,
+          "seconds_all": [
+            0.009782661683857441,
+            0.009842131286859512,
+            0.01011259201914072,
+            0.010354009456932545,
+            0.009832627139985561
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": 0.011884198257864851,
+      "break_even_link_bytes_per_second": 11884198.257864852,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 6.661338147750939e-16,
+        "max_abs_mean_difference": 7.549516567451064e-15,
+        "pooled_rank": 8,
+        "merged_rank": 128,
+        "n_samples_merged": 512,
+        "n_samples_pooled": 512,
+        "holds": false
+      },
+      "peak_rss_bytes": 182968320
+    },
+    {
+      "n_block": 16,
+      "n_features": 128,
+      "n_block_over_d": 0.125,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 32,
+      "local_rank_effective_per_leaf": 16,
+      "intrinsic_rank": 32,
+      "pooled_rows": 512,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 525312.0,
+          "KiB": 513.0,
+          "MiB": 0.5009765625,
+          "GiB": 0.0004892349243164062
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 569280.0,
+          "KiB": 555.9375,
+          "MiB": 0.54290771484375,
+          "GiB": 0.0005301833152770996
+        },
+        "per_bridge_block_measured": {
+          "bytes": 16416.0,
+          "KiB": 16.03125,
+          "MiB": 0.015655517578125,
+          "GiB": 1.5288591384887695e-05
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 17790.0,
+          "KiB": 17.373046875,
+          "MiB": 0.016965866088867188,
+          "GiB": 1.6568228602409363e-05
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": -43968.0,
+          "KiB": -42.9375,
+          "MiB": -0.04193115234375,
+          "GiB": -4.094839096069336e-05
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": -1374.0,
+          "KiB": -1.341796875,
+          "MiB": -0.0013103485107421875,
+          "GiB": -1.2796372175216675e-06
+        },
+        "bytes_saved_is_negative": true,
+        "ratio_legacy_vs_bridge_summary": 0.9227655986509274,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.04953925311565399,
+        "full_transfer_then_pooled_svd_seconds_median": 0.009591733105480671,
+        "added_compute_seconds_median": 0.03994752001017332,
+        "bridge_over_full_transfer_ratio": 5.164786443791633,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.006314464844763279,
+        "merge_tree_seconds_median": 0.04322478827089071,
+        "bridge_timing": {
+          "seconds_median": 0.04953925311565399,
+          "seconds_all": [
+            0.04946908354759216,
+            0.049528040923178196,
+            0.049975305795669556,
+            0.04985645040869713,
+            0.04940514545887709
+          ],
+          "seconds_min": 0.049181596376001835,
+          "seconds_max": 0.05012868531048298,
+          "seconds_iqr": 0.0006972076371312141,
+          "seconds_stddev": 0.0002924677056118411,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.006314464844763279,
+          "merge_tree_seconds_median": 0.04322478827089071
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.009591733105480671,
+          "seconds_min": 0.00954382587224245,
+          "seconds_max": 0.010120535269379616,
+          "seconds_iqr": 0.00010359194129705429,
+          "seconds_stddev": 0.00021447947634338778,
+          "seconds_all": [
+            0.009675370529294014,
+            0.009591733105480671,
+            0.00954382587224245,
+            0.00957177858799696,
+            0.010120535269379616
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": -0.001100644044706725,
+      "break_even_link_bytes_per_second": -1100644.044706725,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 0.9770200388362095,
+        "max_abs_mean_difference": 7.549516567451064e-15,
+        "pooled_rank": 32,
+        "merged_rank": 128,
+        "n_samples_merged": 512,
+        "n_samples_pooled": 512,
+        "holds": false
+      },
+      "peak_rss_bytes": 182968320
+    },
+    {
+      "n_block": 16,
+      "n_features": 128,
+      "n_block_over_d": 0.125,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": null,
+      "local_rank_effective_per_leaf": 16,
+      "intrinsic_rank": 32,
+      "pooled_rows": 512,
+      "merge_exact_at_full_local_rank": true,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 525312.0,
+          "KiB": 513.0,
+          "MiB": 0.5009765625,
+          "GiB": 0.0004892349243164062
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 569280.0,
+          "KiB": 555.9375,
+          "MiB": 0.54290771484375,
+          "GiB": 0.0005301833152770996
+        },
+        "per_bridge_block_measured": {
+          "bytes": 16416.0,
+          "KiB": 16.03125,
+          "MiB": 0.015655517578125,
+          "GiB": 1.5288591384887695e-05
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 17790.0,
+          "KiB": 17.373046875,
+          "MiB": 0.016965866088867188,
+          "GiB": 1.6568228602409363e-05
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": -43968.0,
+          "KiB": -42.9375,
+          "MiB": -0.04193115234375,
+          "GiB": -4.094839096069336e-05
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": -1374.0,
+          "KiB": -1.341796875,
+          "MiB": -0.0013103485107421875,
+          "GiB": -1.2796372175216675e-06
+        },
+        "bytes_saved_is_negative": true,
+        "ratio_legacy_vs_bridge_summary": 0.9227655986509274,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.04928925260901451,
+        "full_transfer_then_pooled_svd_seconds_median": 0.009537733159959316,
+        "added_compute_seconds_median": 0.039751519449055195,
+        "bridge_over_full_transfer_ratio": 5.167816270635187,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.0059862928465008736,
+        "merge_tree_seconds_median": 0.04330295976251364,
+        "bridge_timing": {
+          "seconds_median": 0.04928925260901451,
+          "seconds_all": [
+            0.04982640501111746,
+            0.04913591779768467,
+            0.048556688241660595,
+            0.04933525249361992,
+            0.04987909458577633
+          ],
+          "seconds_min": 0.04839580412954092,
+          "seconds_max": 0.050039978697896004,
+          "seconds_iqr": 0.0007364870980381966,
+          "seconds_stddev": 0.0005303345253400446,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.0059862928465008736,
+          "merge_tree_seconds_median": 0.04330295976251364
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.009537733159959316,
+          "seconds_min": 0.009471604600548744,
+          "seconds_max": 0.009560503996908665,
+          "seconds_iqr": 5.819834768772125e-05,
+          "seconds_stddev": 3.4696204374393414e-05,
+          "seconds_all": [
+            0.009560503996908665,
+            0.00950129609555006,
+            0.009537733159959316,
+            0.009559494443237782,
+            0.009471604600548744
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": -0.0011060709278383324,
+      "break_even_link_bytes_per_second": -1106070.9278383325,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 4.440892098500626e-16,
+        "max_abs_mean_difference": 7.549516567451064e-15,
+        "pooled_rank": 128,
+        "merged_rank": 128,
+        "n_samples_merged": 512,
+        "n_samples_pooled": 512,
+        "holds": true
+      },
+      "peak_rss_bytes": 182968320
+    },
+    {
+      "n_block": 32,
+      "n_features": 128,
+      "n_block_over_d": 0.25,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 8,
+      "local_rank_effective_per_leaf": 8,
+      "intrinsic_rank": 32,
+      "pooled_rows": 1024,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 1049600.0,
+          "KiB": 1025.0,
+          "MiB": 1.0009765625,
+          "GiB": 0.0009775161743164062
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 305088.0,
+          "KiB": 297.9375,
+          "MiB": 0.29095458984375,
+          "GiB": 0.0002841353416442871
+        },
+        "per_bridge_block_measured": {
+          "bytes": 32800.0,
+          "KiB": 32.03125,
+          "MiB": 0.031280517578125,
+          "GiB": 3.0547380447387695e-05
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 9534.0,
+          "KiB": 9.310546875,
+          "MiB": 0.009092330932617188,
+          "GiB": 8.879229426383972e-06
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": 744512.0,
+          "KiB": 727.0625,
+          "MiB": 0.71002197265625,
+          "GiB": 0.0006933808326721191
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": 23266.0,
+          "KiB": 22.720703125,
+          "MiB": 0.022188186645507812,
+          "GiB": 2.1668151021003723e-05
+        },
+        "bytes_saved_is_negative": false,
+        "ratio_legacy_vs_bridge_summary": 3.4403188588210614,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.037558586336672306,
+        "full_transfer_then_pooled_svd_seconds_median": 0.017824019305408,
+        "added_compute_seconds_median": 0.019734567031264305,
+        "bridge_over_full_transfer_ratio": 2.1071895004779657,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.01532717701047659,
+        "merge_tree_seconds_median": 0.022231409326195717,
+        "bridge_timing": {
+          "seconds_median": 0.037558586336672306,
+          "seconds_all": [
+            0.04134502541273832,
+            0.038259503431618214,
+            0.03753061965107918,
+            0.03743197489529848,
+            0.03739074431359768
+          ],
+          "seconds_min": 0.037264132872223854,
+          "seconds_max": 0.04134502541273832,
+          "seconds_iqr": 0.0008116224780678749,
+          "seconds_stddev": 0.0013335115897381226,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.01532717701047659,
+          "merge_tree_seconds_median": 0.022231409326195717
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.017824019305408,
+          "seconds_min": 0.01734731625765562,
+          "seconds_max": 0.018611431121826172,
+          "seconds_iqr": 0.0008817780762910843,
+          "seconds_stddev": 0.0004908027640294556,
+          "seconds_all": [
+            0.018611431121826172,
+            0.01834635529667139,
+            0.017824019305408,
+            0.017464577220380306,
+            0.01734731625765562
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": 0.037726290058480313,
+      "break_even_link_bytes_per_second": 37726290.058480315,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 3.3306690738754696e-16,
+        "max_abs_mean_difference": 7.771561172376096e-15,
+        "pooled_rank": 8,
+        "merged_rank": 128,
+        "n_samples_merged": 1024,
+        "n_samples_pooled": 1024,
+        "holds": false
+      },
+      "peak_rss_bytes": 185204736
+    },
+    {
+      "n_block": 32,
+      "n_features": 128,
+      "n_block_over_d": 0.25,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 32,
+      "local_rank_effective_per_leaf": 32,
+      "intrinsic_rank": 32,
+      "pooled_rows": 1024,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 1049600.0,
+          "KiB": 1025.0,
+          "MiB": 1.0009765625,
+          "GiB": 0.0009775161743164062
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 1097664.0,
+          "KiB": 1071.9375,
+          "MiB": 1.04681396484375,
+          "GiB": 0.0010222792625427246
+        },
+        "per_bridge_block_measured": {
+          "bytes": 32800.0,
+          "KiB": 32.03125,
+          "MiB": 0.031280517578125,
+          "GiB": 3.0547380447387695e-05
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 34302.0,
+          "KiB": 33.498046875,
+          "MiB": 0.03271293640136719,
+          "GiB": 3.1946226954460144e-05
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": -48064.0,
+          "KiB": -46.9375,
+          "MiB": -0.04583740234375,
+          "GiB": -4.476308822631836e-05
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": -1502.0,
+          "KiB": -1.466796875,
+          "MiB": -0.0014324188232421875,
+          "GiB": -1.3988465070724487e-06
+        },
+        "bytes_saved_is_negative": true,
+        "ratio_legacy_vs_bridge_summary": 0.9562124657454376,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.0977989686653018,
+        "full_transfer_then_pooled_svd_seconds_median": 0.01755239348858595,
+        "added_compute_seconds_median": 0.08024657517671585,
+        "bridge_over_full_transfer_ratio": 5.571830914621357,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.015728299506008625,
+        "merge_tree_seconds_median": 0.08207066915929317,
+        "bridge_timing": {
+          "seconds_median": 0.0977989686653018,
+          "seconds_all": [
+            0.09550822153687477,
+            0.1056820722296834,
+            0.1063701007515192,
+            0.097552633844316,
+            0.09538070391863585
+          ],
+          "seconds_min": 0.09514216985553503,
+          "seconds_max": 0.10656462237238884,
+          "seconds_iqr": 0.00998712982982397,
+          "seconds_stddev": 0.003764755011813856,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.015728299506008625,
+          "merge_tree_seconds_median": 0.08207066915929317
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.01755239348858595,
+          "seconds_min": 0.01738816313445568,
+          "seconds_max": 0.01773623190820217,
+          "seconds_iqr": 2.625584602355957e-05,
+          "seconds_stddev": 0.00011077073088221109,
+          "seconds_all": [
+            0.01773623190820217,
+            0.017528335563838482,
+            0.01738816313445568,
+            0.01755239348858595,
+            0.01755459140986204
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": -0.0005989539104211656,
+      "break_even_link_bytes_per_second": -598953.9104211656,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 0.017265380832013233,
+        "max_abs_mean_difference": 7.771561172376096e-15,
+        "pooled_rank": 32,
+        "merged_rank": 128,
+        "n_samples_merged": 1024,
+        "n_samples_pooled": 1024,
+        "holds": false
+      },
+      "peak_rss_bytes": 185204736
+    },
+    {
+      "n_block": 32,
+      "n_features": 128,
+      "n_block_over_d": 0.25,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": null,
+      "local_rank_effective_per_leaf": 32,
+      "intrinsic_rank": 32,
+      "pooled_rows": 1024,
+      "merge_exact_at_full_local_rank": true,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 1049600.0,
+          "KiB": 1025.0,
+          "MiB": 1.0009765625,
+          "GiB": 0.0009775161743164062
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 1097664.0,
+          "KiB": 1071.9375,
+          "MiB": 1.04681396484375,
+          "GiB": 0.0010222792625427246
+        },
+        "per_bridge_block_measured": {
+          "bytes": 32800.0,
+          "KiB": 32.03125,
+          "MiB": 0.031280517578125,
+          "GiB": 3.0547380447387695e-05
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 34302.0,
+          "KiB": 33.498046875,
+          "MiB": 0.03271293640136719,
+          "GiB": 3.1946226954460144e-05
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": -48064.0,
+          "KiB": -46.9375,
+          "MiB": -0.04583740234375,
+          "GiB": -4.476308822631836e-05
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": -1502.0,
+          "KiB": -1.466796875,
+          "MiB": -0.0014324188232421875,
+          "GiB": -1.3988465070724487e-06
+        },
+        "bytes_saved_is_negative": true,
+        "ratio_legacy_vs_bridge_summary": 0.9562124657454376,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.09630053676664829,
+        "full_transfer_then_pooled_svd_seconds_median": 0.018117915838956833,
+        "added_compute_seconds_median": 0.07818262092769146,
+        "bridge_over_full_transfer_ratio": 5.315210514422665,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.015108970925211906,
+        "merge_tree_seconds_median": 0.08119156584143639,
+        "bridge_timing": {
+          "seconds_median": 0.09630053676664829,
+          "seconds_all": [
+            0.09647894185036421,
+            0.09586456790566444,
+            0.09552933182567358,
+            0.09664610214531422,
+            0.0989037286490202
+          ],
+          "seconds_min": 0.09552933182567358,
+          "seconds_max": 0.09908213373273611,
+          "seconds_iqr": 0.0010255947709083557,
+          "seconds_stddev": 0.0012058789254334522,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.015108970925211906,
+          "merge_tree_seconds_median": 0.08119156584143639
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.018117915838956833,
+          "seconds_min": 0.017634172923862934,
+          "seconds_max": 0.018607630394399166,
+          "seconds_iqr": 0.0004789745435118675,
+          "seconds_stddev": 0.0003451153174785942,
+          "seconds_all": [
+            0.017634172923862934,
+            0.017956789582967758,
+            0.018435764126479626,
+            0.018607630394399166,
+            0.018117915838956833
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": -0.0006147657808050821,
+      "break_even_link_bytes_per_second": -614765.7808050822,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 4.440892098500626e-16,
+        "max_abs_mean_difference": 7.771561172376096e-15,
+        "pooled_rank": 128,
+        "merged_rank": 128,
+        "n_samples_merged": 1024,
+        "n_samples_pooled": 1024,
+        "holds": true
+      },
+      "peak_rss_bytes": 185204736
+    },
+    {
+      "n_block": 64,
+      "n_features": 128,
+      "n_block_over_d": 0.5,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 8,
+      "local_rank_effective_per_leaf": 8,
+      "intrinsic_rank": 32,
+      "pooled_rows": 2048,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 2098176.0,
+          "KiB": 2049.0,
+          "MiB": 2.0009765625,
+          "GiB": 0.0019540786743164062
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 305088.0,
+          "KiB": 297.9375,
+          "MiB": 0.29095458984375,
+          "GiB": 0.0002841353416442871
+        },
+        "per_bridge_block_measured": {
+          "bytes": 65568.0,
+          "KiB": 64.03125,
+          "MiB": 0.062530517578125,
+          "GiB": 6.10649585723877e-05
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 9534.0,
+          "KiB": 9.310546875,
+          "MiB": 0.009092330932617188,
+          "GiB": 8.879229426383972e-06
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": 1793088.0,
+          "KiB": 1751.0625,
+          "MiB": 1.71002197265625,
+          "GiB": 0.0016699433326721191
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": 56034.0,
+          "KiB": 54.720703125,
+          "MiB": 0.05343818664550781,
+          "GiB": 5.218572914600372e-05
+        },
+        "bytes_saved_is_negative": false,
+        "ratio_legacy_vs_bridge_summary": 6.877281308999371,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.07288153935223818,
+        "full_transfer_then_pooled_svd_seconds_median": 0.038028379902243614,
+        "added_compute_seconds_median": 0.034853159449994564,
+        "bridge_over_full_transfer_ratio": 1.9165039252155542,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.050068982876837254,
+        "merge_tree_seconds_median": 0.022812556475400925,
+        "bridge_timing": {
+          "seconds_median": 0.07288153935223818,
+          "seconds_all": [
+            0.07237762305885553,
+            0.07255827076733112,
+            0.07303123362362385,
+            0.08717705216258764,
+            0.07310156431049109
+          ],
+          "seconds_min": 0.07189489342272282,
+          "seconds_max": 0.08717705216258764,
+          "seconds_iqr": 0.001537012867629528,
+          "seconds_stddev": 0.004783928602453477,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.050068982876837254,
+          "merge_tree_seconds_median": 0.022812556475400925
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.038028379902243614,
+          "seconds_min": 0.03501985315233469,
+          "seconds_max": 0.04001971986144781,
+          "seconds_iqr": 0.0018907207995653152,
+          "seconds_stddev": 0.001706894279044027,
+          "seconds_all": [
+            0.03501985315233469,
+            0.037044303491711617,
+            0.038028379902243614,
+            0.04001971986144781,
+            0.03893502429127693
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": 0.051446928436218994,
+      "break_even_link_bytes_per_second": 51446928.43621899,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 7.771561172376096e-16,
+        "max_abs_mean_difference": 1.2434497875801753e-14,
+        "pooled_rank": 8,
+        "merged_rank": 128,
+        "n_samples_merged": 2048,
+        "n_samples_pooled": 2048,
+        "holds": false
+      },
+      "peak_rss_bytes": 191946752
+    },
+    {
+      "n_block": 64,
+      "n_features": 128,
+      "n_block_over_d": 0.5,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 32,
+      "local_rank_effective_per_leaf": 32,
+      "intrinsic_rank": 32,
+      "pooled_rows": 2048,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 2098176.0,
+          "KiB": 2049.0,
+          "MiB": 2.0009765625,
+          "GiB": 0.0019540786743164062
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 1097664.0,
+          "KiB": 1071.9375,
+          "MiB": 1.04681396484375,
+          "GiB": 0.0010222792625427246
+        },
+        "per_bridge_block_measured": {
+          "bytes": 65568.0,
+          "KiB": 64.03125,
+          "MiB": 0.062530517578125,
+          "GiB": 6.10649585723877e-05
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 34302.0,
+          "KiB": 33.498046875,
+          "MiB": 0.03271293640136719,
+          "GiB": 3.1946226954460144e-05
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": 1000512.0,
+          "KiB": 977.0625,
+          "MiB": 0.95416259765625,
+          "GiB": 0.0009317994117736816
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": 31266.0,
+          "KiB": 30.533203125,
+          "MiB": 0.029817581176757812,
+          "GiB": 2.911873161792755e-05
+        },
+        "bytes_saved_is_negative": false,
+        "ratio_legacy_vs_bridge_summary": 1.9114920412803917,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.1341857248917222,
+        "full_transfer_then_pooled_svd_seconds_median": 0.037044097669422626,
+        "added_compute_seconds_median": 0.09714162722229958,
+        "bridge_over_full_transfer_ratio": 3.6223240228222204,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.04976966977119446,
+        "merge_tree_seconds_median": 0.08441605512052774,
+        "bridge_timing": {
+          "seconds_median": 0.1341857248917222,
+          "seconds_all": [
+            0.13210488017648458,
+            0.1365161258727312,
+            0.13488211575895548,
+            0.1341232731938362,
+            0.13212007377296686
+          ],
+          "seconds_min": 0.13167442195117474,
+          "seconds_max": 0.1365161258727312,
+          "seconds_iqr": 0.0023940354585647583,
+          "seconds_stddev": 0.0014345249395319197,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.04976966977119446,
+          "merge_tree_seconds_median": 0.08441605512052774
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.037044097669422626,
+          "seconds_min": 0.03624396771192551,
+          "seconds_max": 0.038209385238587856,
+          "seconds_iqr": 0.0009823301807045937,
+          "seconds_stddev": 0.0007019580055377425,
+          "seconds_all": [
+            0.03750537242740393,
+            0.037044097669422626,
+            0.03652304224669933,
+            0.03624396771192551,
+            0.038209385238587856
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": 0.010299518636952842,
+      "break_even_link_bytes_per_second": 10299518.636952842,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 8.881784197001252e-16,
+        "max_abs_mean_difference": 1.2434497875801753e-14,
+        "pooled_rank": 32,
+        "merged_rank": 128,
+        "n_samples_merged": 2048,
+        "n_samples_pooled": 2048,
+        "holds": false
+      },
+      "peak_rss_bytes": 191967232
+    },
+    {
+      "n_block": 16,
+      "n_features": 256,
+      "n_block_over_d": 0.0625,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 8,
+      "local_rank_effective_per_leaf": 8,
+      "intrinsic_rank": 64,
+      "pooled_rows": 512,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 1049600.0,
+          "KiB": 1025.0,
+          "MiB": 1.0009765625,
+          "GiB": 0.0009775161743164062
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 600064.0,
+          "KiB": 586.0,
+          "MiB": 0.572265625,
+          "GiB": 0.0005588531494140625
+        },
+        "per_bridge_block_measured": {
+          "bytes": 32800.0,
+          "KiB": 32.03125,
+          "MiB": 0.031280517578125,
+          "GiB": 3.0547380447387695e-05
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 18752.0,
+          "KiB": 18.3125,
+          "MiB": 0.01788330078125,
+          "GiB": 1.7464160919189453e-05
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": 449536.0,
+          "KiB": 439.0,
+          "MiB": 0.4287109375,
+          "GiB": 0.00041866302490234375
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": 14048.0,
+          "KiB": 13.71875,
+          "MiB": 0.013397216796875,
+          "GiB": 1.3083219528198242e-05
+        },
+        "bytes_saved_is_negative": false,
+        "ratio_legacy_vs_bridge_summary": 1.7491467576791808,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.05382768716663122,
+        "full_transfer_then_pooled_svd_seconds_median": 0.029533195309340954,
+        "added_compute_seconds_median": 0.024294491857290268,
+        "bridge_over_full_transfer_ratio": 1.8226164356014076,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.008760574273765087,
+        "merge_tree_seconds_median": 0.045067112892866135,
+        "bridge_timing": {
+          "seconds_median": 0.05382768716663122,
+          "seconds_all": [
+            0.05623765382915735,
+            0.05480969790369272,
+            0.05373403709381819,
+            0.0538917388767004,
+            0.053824990056455135
+          ],
+          "seconds_min": 0.05352173652499914,
+          "seconds_max": 0.05660102982074022,
+          "seconds_iqr": 0.0012538013979792595,
+          "seconds_stddev": 0.001058000889871836,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.008760574273765087,
+          "merge_tree_seconds_median": 0.045067112892866135
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.029533195309340954,
+          "seconds_min": 0.029309820383787155,
+          "seconds_max": 0.029967786744236946,
+          "seconds_iqr": 0.00021768826991319656,
+          "seconds_stddev": 0.00022855994115426,
+          "seconds_all": [
+            0.029605952091515064,
+            0.029967786744236946,
+            0.029309820383787155,
+            0.029388263821601868,
+            0.029533195309340954
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": 0.018503618130424226,
+      "break_even_link_bytes_per_second": 18503618.130424228,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 4.440892098500626e-16,
+        "max_abs_mean_difference": 9.769962616701378e-15,
+        "pooled_rank": 8,
+        "merged_rank": 256,
+        "n_samples_merged": 512,
+        "n_samples_pooled": 512,
+        "holds": false
+      },
+      "peak_rss_bytes": 191967232
+    },
+    {
+      "n_block": 16,
+      "n_features": 256,
+      "n_block_over_d": 0.0625,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 32,
+      "local_rank_effective_per_leaf": 16,
+      "intrinsic_rank": 64,
+      "pooled_rows": 512,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 1049600.0,
+          "KiB": 1025.0,
+          "MiB": 1.0009765625,
+          "GiB": 0.0009775161743164062
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 1126400.0,
+          "KiB": 1100.0,
+          "MiB": 1.07421875,
+          "GiB": 0.001049041748046875
+        },
+        "per_bridge_block_measured": {
+          "bytes": 32800.0,
+          "KiB": 32.03125,
+          "MiB": 0.031280517578125,
+          "GiB": 3.0547380447387695e-05
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 35200.0,
+          "KiB": 34.375,
+          "MiB": 0.0335693359375,
+          "GiB": 3.2782554626464844e-05
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": -76800.0,
+          "KiB": -75.0,
+          "MiB": -0.0732421875,
+          "GiB": -7.152557373046875e-05
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": -2400.0,
+          "KiB": -2.34375,
+          "MiB": -0.002288818359375,
+          "GiB": -2.2351741790771484e-06
+        },
+        "bytes_saved_is_negative": true,
+        "ratio_legacy_vs_bridge_summary": 0.9318181818181818,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.11597127187997103,
+        "full_transfer_then_pooled_svd_seconds_median": 0.030004136264324188,
+        "added_compute_seconds_median": 0.08596713561564684,
+        "bridge_over_full_transfer_ratio": 3.8651761496585495,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.008667077869176865,
+        "merge_tree_seconds_median": 0.10730419401079416,
+        "bridge_timing": {
+          "seconds_median": 0.11597127187997103,
+          "seconds_all": [
+            0.11660275608301163,
+            0.11605154816061258,
+            0.11609169747680426,
+            0.11597127187997103,
+            0.11488346941769123
+          ],
+          "seconds_min": 0.11488346941769123,
+          "seconds_max": 0.11671805195510387,
+          "seconds_iqr": 0.0001228637993335724,
+          "seconds_stddev": 0.0005490201741222188,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.008667077869176865,
+          "merge_tree_seconds_median": 0.10730419401079416
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.030004136264324188,
+          "seconds_min": 0.02930290997028351,
+          "seconds_max": 0.03239259868860245,
+          "seconds_iqr": 0.0001611560583114624,
+          "seconds_stddev": 0.001056147644566262,
+          "seconds_all": [
+            0.029972238466143608,
+            0.030004136264324188,
+            0.03013339452445507,
+            0.02930290997028351,
+            0.03239259868860245
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": -0.0008933646497583394,
+      "break_even_link_bytes_per_second": -893364.6497583394,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 0.9844370970747418,
+        "max_abs_mean_difference": 9.769962616701378e-15,
+        "pooled_rank": 32,
+        "merged_rank": 256,
+        "n_samples_merged": 512,
+        "n_samples_pooled": 512,
+        "holds": false
+      },
+      "peak_rss_bytes": 191967232
+    },
+    {
+      "n_block": 16,
+      "n_features": 256,
+      "n_block_over_d": 0.0625,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": null,
+      "local_rank_effective_per_leaf": 16,
+      "intrinsic_rank": 64,
+      "pooled_rows": 512,
+      "merge_exact_at_full_local_rank": true,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 1049600.0,
+          "KiB": 1025.0,
+          "MiB": 1.0009765625,
+          "GiB": 0.0009775161743164062
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 1126400.0,
+          "KiB": 1100.0,
+          "MiB": 1.07421875,
+          "GiB": 0.001049041748046875
+        },
+        "per_bridge_block_measured": {
+          "bytes": 32800.0,
+          "KiB": 32.03125,
+          "MiB": 0.031280517578125,
+          "GiB": 3.0547380447387695e-05
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 35200.0,
+          "KiB": 34.375,
+          "MiB": 0.0335693359375,
+          "GiB": 3.2782554626464844e-05
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": -76800.0,
+          "KiB": -75.0,
+          "MiB": -0.0732421875,
+          "GiB": -7.152557373046875e-05
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": -2400.0,
+          "KiB": -2.34375,
+          "MiB": -0.002288818359375,
+          "GiB": -2.2351741790771484e-06
+        },
+        "bytes_saved_is_negative": true,
+        "ratio_legacy_vs_bridge_summary": 0.9318181818181818,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.11713080480694771,
+        "full_transfer_then_pooled_svd_seconds_median": 0.030491920188069344,
+        "added_compute_seconds_median": 0.08663888461887836,
+        "bridge_over_full_transfer_ratio": 3.8413718809607076,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.00854502897709608,
+        "merge_tree_seconds_median": 0.10858577582985163,
+        "bridge_timing": {
+          "seconds_median": 0.11713080480694771,
+          "seconds_all": [
+            0.13000126741826534,
+            0.11703389417380095,
+            0.11472918558865786,
+            0.11890252400189638,
+            0.11627251002937555
+          ],
+          "seconds_min": 0.1146322749555111,
+          "seconds_max": 0.13016610872000456,
+          "seconds_iqr": 0.0028129378333687782,
+          "seconds_stddev": 0.005483905656746425,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.00854502897709608,
+          "merge_tree_seconds_median": 0.10858577582985163
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.030491920188069344,
+          "seconds_min": 0.02949353400617838,
+          "seconds_max": 0.032650976441800594,
+          "seconds_iqr": 0.0009944252669811249,
+          "seconds_stddev": 0.0011259968879237716,
+          "seconds_all": [
+            0.032650976441800594,
+            0.030491920188069344,
+            0.029653782956302166,
+            0.03064820822328329,
+            0.02949353400617838
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": -0.0008864380045731279,
+      "break_even_link_bytes_per_second": -886438.004573128,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 5.551115123125783e-16,
+        "max_abs_mean_difference": 9.769962616701378e-15,
+        "pooled_rank": 256,
+        "merged_rank": 256,
+        "n_samples_merged": 512,
+        "n_samples_pooled": 512,
+        "holds": true
+      },
+      "peak_rss_bytes": 191967232
+    },
+    {
+      "n_block": 32,
+      "n_features": 256,
+      "n_block_over_d": 0.125,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 8,
+      "local_rank_effective_per_leaf": 8,
+      "intrinsic_rank": 64,
+      "pooled_rows": 1024,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 2098176.0,
+          "KiB": 2049.0,
+          "MiB": 2.0009765625,
+          "GiB": 0.0019540786743164062
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 600064.0,
+          "KiB": 586.0,
+          "MiB": 0.572265625,
+          "GiB": 0.0005588531494140625
+        },
+        "per_bridge_block_measured": {
+          "bytes": 65568.0,
+          "KiB": 64.03125,
+          "MiB": 0.062530517578125,
+          "GiB": 6.10649585723877e-05
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 18752.0,
+          "KiB": 18.3125,
+          "MiB": 0.01788330078125,
+          "GiB": 1.7464160919189453e-05
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": 1498112.0,
+          "KiB": 1463.0,
+          "MiB": 1.4287109375,
+          "GiB": 0.0013952255249023438
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": 46816.0,
+          "KiB": 45.71875,
+          "MiB": 0.044647216796875,
+          "GiB": 4.360079765319824e-05
+        },
+        "bytes_saved_is_negative": false,
+        "ratio_legacy_vs_bridge_summary": 3.4965870307167237,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.07190466113388538,
+        "full_transfer_then_pooled_svd_seconds_median": 0.04889836814254522,
+        "added_compute_seconds_median": 0.02300629299134016,
+        "bridge_over_full_transfer_ratio": 1.4704920402307449,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.025345814414322376,
+        "merge_tree_seconds_median": 0.04655884671956301,
+        "bridge_timing": {
+          "seconds_median": 0.07190466113388538,
+          "seconds_all": [
+            0.07230452727526426,
+            0.07320115901529789,
+            0.0718979025259614,
+            0.072121218778193,
+            0.07072183303534985
+          ],
+          "seconds_min": 0.0707015385851264,
+          "seconds_max": 0.07363120280206203,
+          "seconds_iqr": 0.00023319944739341736,
+          "seconds_stddev": 0.0008086267828994768,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.025345814414322376,
+          "merge_tree_seconds_median": 0.04655884671956301
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.04889836814254522,
+          "seconds_min": 0.048001219518482685,
+          "seconds_max": 0.051567516289651394,
+          "seconds_iqr": 0.001380525529384613,
+          "seconds_stddev": 0.001251867516342828,
+          "seconds_all": [
+            0.048001219518482685,
+            0.04889836814254522,
+            0.050196840427815914,
+            0.0488163148984313,
+            0.051567516289651394
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": 0.06511748766148058,
+      "break_even_link_bytes_per_second": 65117487.661480576,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 7.771561172376096e-16,
+        "max_abs_mean_difference": 1.1102230246251565e-14,
+        "pooled_rank": 8,
+        "merged_rank": 256,
+        "n_samples_merged": 1024,
+        "n_samples_pooled": 1024,
+        "holds": false
+      },
+      "peak_rss_bytes": 192045056
+    },
+    {
+      "n_block": 32,
+      "n_features": 256,
+      "n_block_over_d": 0.125,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 32,
+      "local_rank_effective_per_leaf": 32,
+      "intrinsic_rank": 64,
+      "pooled_rows": 1024,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 2098176.0,
+          "KiB": 2049.0,
+          "MiB": 2.0009765625,
+          "GiB": 0.0019540786743164062
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 2179072.0,
+          "KiB": 2128.0,
+          "MiB": 2.078125,
+          "GiB": 0.0020294189453125
+        },
+        "per_bridge_block_measured": {
+          "bytes": 65568.0,
+          "KiB": 64.03125,
+          "MiB": 0.062530517578125,
+          "GiB": 6.10649585723877e-05
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 68096.0,
+          "KiB": 66.5,
+          "MiB": 0.06494140625,
+          "GiB": 6.341934204101562e-05
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": -80896.0,
+          "KiB": -79.0,
+          "MiB": -0.0771484375,
+          "GiB": -7.534027099609375e-05
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": -2528.0,
+          "KiB": -2.46875,
+          "MiB": -0.002410888671875,
+          "GiB": -2.3543834686279297e-06
+        },
+        "bytes_saved_is_negative": true,
+        "ratio_legacy_vs_bridge_summary": 0.962875939849624,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.24976766854524612,
+        "full_transfer_then_pooled_svd_seconds_median": 0.04880595300346613,
+        "added_compute_seconds_median": 0.20096171554178,
+        "bridge_over_full_transfer_ratio": 5.117565648754118,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.023813568986952305,
+        "merge_tree_seconds_median": 0.22595409955829382,
+        "bridge_timing": {
+          "seconds_median": 0.24976766854524612,
+          "seconds_all": [
+            0.2513768095523119,
+            0.2520283181220293,
+            0.24780489969998598,
+            0.26171666104346514,
+            0.24730917438864708
+          ],
+          "seconds_min": 0.24716461263597012,
+          "seconds_max": 0.2641218723729253,
+          "seconds_iqr": 0.0035719098523259163,
+          "seconds_stddev": 0.005157685805871003,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.023813568986952305,
+          "merge_tree_seconds_median": 0.22595409955829382
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.04880595300346613,
+          "seconds_min": 0.04790238197892904,
+          "seconds_max": 0.04999105632305145,
+          "seconds_iqr": 0.0010923687368631363,
+          "seconds_stddev": 0.0007483344301434319,
+          "seconds_all": [
+            0.04935987573117018,
+            0.04999105632305145,
+            0.04880595300346613,
+            0.04826750699430704,
+            0.04790238197892904
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": -0.0004025443342873021,
+      "break_even_link_bytes_per_second": -402544.3342873021,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 0.9998833222068173,
+        "max_abs_mean_difference": 1.1102230246251565e-14,
+        "pooled_rank": 32,
+        "merged_rank": 256,
+        "n_samples_merged": 1024,
+        "n_samples_pooled": 1024,
+        "holds": false
+      },
+      "peak_rss_bytes": 193093632
+    },
+    {
+      "n_block": 32,
+      "n_features": 256,
+      "n_block_over_d": 0.125,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": null,
+      "local_rank_effective_per_leaf": 32,
+      "intrinsic_rank": 64,
+      "pooled_rows": 1024,
+      "merge_exact_at_full_local_rank": true,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 2098176.0,
+          "KiB": 2049.0,
+          "MiB": 2.0009765625,
+          "GiB": 0.0019540786743164062
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 2179072.0,
+          "KiB": 2128.0,
+          "MiB": 2.078125,
+          "GiB": 0.0020294189453125
+        },
+        "per_bridge_block_measured": {
+          "bytes": 65568.0,
+          "KiB": 64.03125,
+          "MiB": 0.062530517578125,
+          "GiB": 6.10649585723877e-05
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 68096.0,
+          "KiB": 66.5,
+          "MiB": 0.06494140625,
+          "GiB": 6.341934204101562e-05
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": -80896.0,
+          "KiB": -79.0,
+          "MiB": -0.0771484375,
+          "GiB": -7.534027099609375e-05
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": -2528.0,
+          "KiB": -2.46875,
+          "MiB": -0.002410888671875,
+          "GiB": -2.3543834686279297e-06
+        },
+        "bytes_saved_is_negative": true,
+        "ratio_legacy_vs_bridge_summary": 0.962875939849624,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.2522629052400589,
+        "full_transfer_then_pooled_svd_seconds_median": 0.04826540593057871,
+        "added_compute_seconds_median": 0.2039974993094802,
+        "bridge_over_full_transfer_ratio": 5.226577926287302,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.023763769306242466,
+        "merge_tree_seconds_median": 0.22849913593381643,
+        "bridge_timing": {
+          "seconds_median": 0.2522629052400589,
+          "seconds_all": [
+            0.2561027053743601,
+            0.24940074793994427,
+            0.25574373733252287,
+            0.2519792206585407,
+            0.24829456955194473
+          ],
+          "seconds_min": 0.24819641932845116,
+          "seconds_max": 0.2568862847983837,
+          "seconds_iqr": 0.005867377854883671,
+          "seconds_stddev": 0.0029498284926235585,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.023763769306242466,
+          "merge_tree_seconds_median": 0.22849913593381643
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.04826540593057871,
+          "seconds_min": 0.047695837914943695,
+          "seconds_max": 0.061951092444360256,
+          "seconds_iqr": 0.0012615248560905457,
+          "seconds_stddev": 0.005514000798953005,
+          "seconds_all": [
+            0.047695837914943695,
+            0.061951092444360256,
+            0.04826540593057871,
+            0.04909018334001303,
+            0.04782865848392248
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": -0.0003965538806790687,
+      "break_even_link_bytes_per_second": -396553.8806790687,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 7.771561172376096e-16,
+        "max_abs_mean_difference": 1.1102230246251565e-14,
+        "pooled_rank": 256,
+        "merged_rank": 256,
+        "n_samples_merged": 1024,
+        "n_samples_pooled": 1024,
+        "holds": true
+      },
+      "peak_rss_bytes": 193093632
+    },
+    {
+      "n_block": 64,
+      "n_features": 256,
+      "n_block_over_d": 0.25,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 8,
+      "local_rank_effective_per_leaf": 8,
+      "intrinsic_rank": 64,
+      "pooled_rows": 2048,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 4195328.0,
+          "KiB": 4097.0,
+          "MiB": 4.0009765625,
+          "GiB": 0.003907203674316406
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 600064.0,
+          "KiB": 586.0,
+          "MiB": 0.572265625,
+          "GiB": 0.0005588531494140625
+        },
+        "per_bridge_block_measured": {
+          "bytes": 131104.0,
+          "KiB": 128.03125,
+          "MiB": 0.125030517578125,
+          "GiB": 0.0001221001148223877
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 18752.0,
+          "KiB": 18.3125,
+          "MiB": 0.01788330078125,
+          "GiB": 1.7464160919189453e-05
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": 3595264.0,
+          "KiB": 3511.0,
+          "MiB": 3.4287109375,
+          "GiB": 0.0033483505249023438
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": 112352.0,
+          "KiB": 109.71875,
+          "MiB": 0.107147216796875,
+          "GiB": 0.00010463595390319824
+        },
+        "bytes_saved_is_negative": false,
+        "ratio_legacy_vs_bridge_summary": 6.991467576791809,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.11632832232862711,
+        "full_transfer_then_pooled_svd_seconds_median": 0.08582080900669098,
+        "added_compute_seconds_median": 0.03050751332193613,
+        "bridge_over_full_transfer_ratio": 1.3554792092388412,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.07090132310986519,
+        "merge_tree_seconds_median": 0.04542699921876192,
+        "bridge_timing": {
+          "seconds_median": 0.11632832232862711,
+          "seconds_all": [
+            0.11601110640913248,
+            0.11627423763275146,
+            0.11699382867664099,
+            0.11561784893274307,
+            0.11783898994326591
+          ],
+          "seconds_min": 0.11497714556753635,
+          "seconds_max": 0.11865710653364658,
+          "seconds_iqr": 0.0013224193826317787,
+          "seconds_stddev": 0.0009866723456047333,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.07090132310986519,
+          "merge_tree_seconds_median": 0.04542699921876192
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.08582080900669098,
+          "seconds_min": 0.08563585765659809,
+          "seconds_max": 0.08664094191044569,
+          "seconds_iqr": 0.000634131021797657,
+          "seconds_stddev": 0.0003942169973851437,
+          "seconds_all": [
+            0.08577050361782312,
+            0.08664094191044569,
+            0.08582080900669098,
+            0.08640463463962078,
+            0.08563585765659809
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": 0.11784847758846541,
+      "break_even_link_bytes_per_second": 117848477.58846541,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 1.1102230246251565e-15,
+        "max_abs_mean_difference": 1.3322676295501878e-14,
+        "pooled_rank": 8,
+        "merged_rank": 256,
+        "n_samples_merged": 2048,
+        "n_samples_pooled": 2048,
+        "holds": false
+      },
+      "peak_rss_bytes": 209289216
+    },
+    {
+      "n_block": 64,
+      "n_features": 256,
+      "n_block_over_d": 0.25,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 32,
+      "local_rank_effective_per_leaf": 32,
+      "intrinsic_rank": 64,
+      "pooled_rows": 2048,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 4195328.0,
+          "KiB": 4097.0,
+          "MiB": 4.0009765625,
+          "GiB": 0.003907203674316406
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 2179072.0,
+          "KiB": 2128.0,
+          "MiB": 2.078125,
+          "GiB": 0.0020294189453125
+        },
+        "per_bridge_block_measured": {
+          "bytes": 131104.0,
+          "KiB": 128.03125,
+          "MiB": 0.125030517578125,
+          "GiB": 0.0001221001148223877
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 68096.0,
+          "KiB": 66.5,
+          "MiB": 0.06494140625,
+          "GiB": 6.341934204101562e-05
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": 2016256.0,
+          "KiB": 1969.0,
+          "MiB": 1.9228515625,
+          "GiB": 0.0018777847290039062
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": 63008.0,
+          "KiB": 61.53125,
+          "MiB": 0.060089111328125,
+          "GiB": 5.868077278137207e-05
+        },
+        "bytes_saved_is_negative": false,
+        "ratio_legacy_vs_bridge_summary": 1.925281954887218,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.2951876576989889,
+        "full_transfer_then_pooled_svd_seconds_median": 0.09106204565614462,
+        "added_compute_seconds_median": 0.2041256120428443,
+        "bridge_over_full_transfer_ratio": 3.24161021830801,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.07228309474885464,
+        "merge_tree_seconds_median": 0.22290456295013428,
+        "bridge_timing": {
+          "seconds_median": 0.2951876576989889,
+          "seconds_all": [
+            0.3087086137384176,
+            0.29533658642321825,
+            0.2920094523578882,
+            0.29340324085205793,
+            0.29605297930538654
+          ],
+          "seconds_min": 0.2920094523578882,
+          "seconds_max": 0.3087086137384176,
+          "seconds_iqr": 0.0027986671775579453,
+          "seconds_stddev": 0.005099117819465321,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.07228309474885464,
+          "merge_tree_seconds_median": 0.22290456295013428
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.09106204565614462,
+          "seconds_min": 0.08607272896915674,
+          "seconds_max": 0.09309263993054628,
+          "seconds_iqr": 0.005078036338090897,
+          "seconds_stddev": 0.0027925555197896874,
+          "seconds_all": [
+            0.09309263993054628,
+            0.09261037036776543,
+            0.09106204565614462,
+            0.08753233402967453,
+            0.08607272896915674
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": 0.009877525802968832,
+      "break_even_link_bytes_per_second": 9877525.802968832,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 8.881784197001252e-16,
+        "max_abs_mean_difference": 1.3322676295501878e-14,
+        "pooled_rank": 32,
+        "merged_rank": 256,
+        "n_samples_merged": 2048,
+        "n_samples_pooled": 2048,
+        "holds": false
+      },
+      "peak_rss_bytes": 209289216
+    },
+    {
+      "n_block": 64,
+      "n_features": 256,
+      "n_block_over_d": 0.25,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": null,
+      "local_rank_effective_per_leaf": 64,
+      "intrinsic_rank": 64,
+      "pooled_rows": 2048,
+      "merge_exact_at_full_local_rank": true,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 4195328.0,
+          "KiB": 4097.0,
+          "MiB": 4.0009765625,
+          "GiB": 0.003907203674316406
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 4284416.0,
+          "KiB": 4184.0,
+          "MiB": 4.0859375,
+          "GiB": 0.00399017333984375
+        },
+        "per_bridge_block_measured": {
+          "bytes": 131104.0,
+          "KiB": 128.03125,
+          "MiB": 0.125030517578125,
+          "GiB": 0.0001221001148223877
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 133888.0,
+          "KiB": 130.75,
+          "MiB": 0.127685546875,
+          "GiB": 0.0001246929168701172
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": -89088.0,
+          "KiB": -87.0,
+          "MiB": -0.0849609375,
+          "GiB": -8.296966552734375e-05
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": -2784.0,
+          "KiB": -2.71875,
+          "MiB": -0.002655029296875,
+          "GiB": -2.592802047729492e-06
+        },
+        "bytes_saved_is_negative": true,
+        "ratio_legacy_vs_bridge_summary": 0.9792065009560229,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.49826198164373636,
+        "full_transfer_then_pooled_svd_seconds_median": 0.08779407199472189,
+        "added_compute_seconds_median": 0.4104679096490145,
+        "bridge_over_full_transfer_ratio": 5.67534880571084,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.07271075993776321,
+        "merge_tree_seconds_median": 0.42555122170597315,
+        "bridge_timing": {
+          "seconds_median": 0.49826198164373636,
+          "seconds_all": [
+            0.5125949438661337,
+            0.498908843845129,
+            0.49826198164373636,
+            0.4999207714572549,
+            0.49287187587469816
+          ],
+          "seconds_min": 0.4927893076092005,
+          "seconds_max": 0.5135351372882724,
+          "seconds_iqr": 0.007057047449052334,
+          "seconds_stddev": 0.006130731072734653,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.07271075993776321,
+          "merge_tree_seconds_median": 0.42555122170597315
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.08779407199472189,
+          "seconds_min": 0.08710147067904472,
+          "seconds_max": 0.089582784101367,
+          "seconds_iqr": 0.0006677806377410889,
+          "seconds_stddev": 0.0008786693371300551,
+          "seconds_all": [
+            0.08727887086570263,
+            0.08710147067904472,
+            0.08779407199472189,
+            0.08794665150344372,
+            0.089582784101367
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": -0.00021704010936245404,
+      "break_even_link_bytes_per_second": -217040.10936245404,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 1.6653345369377348e-15,
+        "max_abs_mean_difference": 1.3322676295501878e-14,
+        "pooled_rank": 256,
+        "merged_rank": 256,
+        "n_samples_merged": 2048,
+        "n_samples_pooled": 2048,
+        "holds": true
+      },
+      "peak_rss_bytes": 209289216
+    },
+    {
+      "n_block": 16,
+      "n_features": 512,
+      "n_block_over_d": 0.03125,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 8,
+      "local_rank_effective_per_leaf": 8,
+      "intrinsic_rank": 128,
+      "pooled_rows": 512,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 2098176.0,
+          "KiB": 2049.0,
+          "MiB": 2.0009765625,
+          "GiB": 0.0019540786743164062
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 1189888.0,
+          "KiB": 1162.0,
+          "MiB": 1.134765625,
+          "GiB": 0.0011081695556640625
+        },
+        "per_bridge_block_measured": {
+          "bytes": 65568.0,
+          "KiB": 64.03125,
+          "MiB": 0.062530517578125,
+          "GiB": 6.10649585723877e-05
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 37184.0,
+          "KiB": 36.3125,
+          "MiB": 0.03546142578125,
+          "GiB": 3.463029861450195e-05
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": 908288.0,
+          "KiB": 887.0,
+          "MiB": 0.8662109375,
+          "GiB": 0.0008459091186523438
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": 28384.0,
+          "KiB": 27.71875,
+          "MiB": 0.027069091796875,
+          "GiB": 2.6434659957885742e-05
+        },
+        "bytes_saved_is_negative": false,
+        "ratio_legacy_vs_bridge_summary": 1.7633390705679863,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.10817443113774061,
+        "full_transfer_then_pooled_svd_seconds_median": 0.09214932005852461,
+        "added_compute_seconds_median": 0.016025111079216003,
+        "bridge_over_full_transfer_ratio": 1.1739037365553904,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.015136819332838058,
+        "merge_tree_seconds_median": 0.09303761180490255,
+        "bridge_timing": {
+          "seconds_median": 0.10817443113774061,
+          "seconds_all": [
+            0.1098147053271532,
+            0.10697533842176199,
+            0.10817443113774061,
+            0.10832437500357628,
+            0.10773315280675888
+          ],
+          "seconds_min": 0.10685948003083467,
+          "seconds_max": 0.1098147053271532,
+          "seconds_iqr": 0.0012311860918998718,
+          "seconds_stddev": 0.0007789729439031586,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.015136819332838058,
+          "merge_tree_seconds_median": 0.09303761180490255
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.09214932005852461,
+          "seconds_min": 0.09116768091917038,
+          "seconds_max": 0.09412623941898346,
+          "seconds_iqr": 0.0011724317446351051,
+          "seconds_stddev": 0.001064940908148492,
+          "seconds_all": [
+            0.0912882573902607,
+            0.09214932005852461,
+            0.0924606891348958,
+            0.09116768091917038,
+            0.09412623941898346
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": 0.05667904549991026,
+      "break_even_link_bytes_per_second": 56679045.499910265,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 4.440892098500626e-16,
+        "max_abs_mean_difference": 9.769962616701378e-15,
+        "pooled_rank": 8,
+        "merged_rank": 287,
+        "n_samples_merged": 512,
+        "n_samples_pooled": 512,
+        "holds": false
+      },
+      "peak_rss_bytes": 209289216
+    },
+    {
+      "n_block": 16,
+      "n_features": 512,
+      "n_block_over_d": 0.03125,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 32,
+      "local_rank_effective_per_leaf": 16,
+      "intrinsic_rank": 128,
+      "pooled_rows": 512,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 2098176.0,
+          "KiB": 2049.0,
+          "MiB": 2.0009765625,
+          "GiB": 0.0019540786743164062
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 2240512.0,
+          "KiB": 2188.0,
+          "MiB": 2.13671875,
+          "GiB": 0.002086639404296875
+        },
+        "per_bridge_block_measured": {
+          "bytes": 65568.0,
+          "KiB": 64.03125,
+          "MiB": 0.062530517578125,
+          "GiB": 6.10649585723877e-05
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 70016.0,
+          "KiB": 68.375,
+          "MiB": 0.0667724609375,
+          "GiB": 6.520748138427734e-05
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": -142336.0,
+          "KiB": -139.0,
+          "MiB": -0.1357421875,
+          "GiB": -0.00013256072998046875
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": -4448.0,
+          "KiB": -4.34375,
+          "MiB": -0.004241943359375,
+          "GiB": -4.1425228118896484e-06
+        },
+        "bytes_saved_is_negative": true,
+        "ratio_legacy_vs_bridge_summary": 0.9364716636197441,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.27384589053690434,
+        "full_transfer_then_pooled_svd_seconds_median": 0.08867381792515516,
+        "added_compute_seconds_median": 0.18517207261174917,
+        "bridge_over_full_transfer_ratio": 3.088238410666416,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.014988607726991177,
+        "merge_tree_seconds_median": 0.25885728280991316,
+        "bridge_timing": {
+          "seconds_median": 0.27384589053690434,
+          "seconds_all": [
+            0.27075131237506866,
+            0.2737143710255623,
+            0.27135054487735033,
+            0.2750287940725684,
+            0.27938760723918676
+          ],
+          "seconds_min": 0.2704454446211457,
+          "seconds_max": 0.279449007473886,
+          "seconds_iqr": 0.004054236225783825,
+          "seconds_stddev": 0.003100569024162953,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.014988607726991177,
+          "merge_tree_seconds_median": 0.25885728280991316
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.08867381792515516,
+          "seconds_min": 0.08709661569446325,
+          "seconds_max": 0.08930934220552444,
+          "seconds_iqr": 0.0010690530762076378,
+          "seconds_stddev": 0.0007979995248895874,
+          "seconds_all": [
+            0.0877074059098959,
+            0.08930934220552444,
+            0.08867381792515516,
+            0.08877645898610353,
+            0.08709661569446325
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": -0.0007686688278228451,
+      "break_even_link_bytes_per_second": -768668.8278228451,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 0.9891717554264613,
+        "max_abs_mean_difference": 9.769962616701378e-15,
+        "pooled_rank": 32,
+        "merged_rank": 512,
+        "n_samples_merged": 512,
+        "n_samples_pooled": 512,
+        "holds": false
+      },
+      "peak_rss_bytes": 209289216
+    },
+    {
+      "n_block": 16,
+      "n_features": 512,
+      "n_block_over_d": 0.03125,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": null,
+      "local_rank_effective_per_leaf": 16,
+      "intrinsic_rank": 128,
+      "pooled_rows": 512,
+      "merge_exact_at_full_local_rank": true,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 2098176.0,
+          "KiB": 2049.0,
+          "MiB": 2.0009765625,
+          "GiB": 0.0019540786743164062
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 2240512.0,
+          "KiB": 2188.0,
+          "MiB": 2.13671875,
+          "GiB": 0.002086639404296875
+        },
+        "per_bridge_block_measured": {
+          "bytes": 65568.0,
+          "KiB": 64.03125,
+          "MiB": 0.062530517578125,
+          "GiB": 6.10649585723877e-05
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 70016.0,
+          "KiB": 68.375,
+          "MiB": 0.0667724609375,
+          "GiB": 6.520748138427734e-05
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": -142336.0,
+          "KiB": -139.0,
+          "MiB": -0.1357421875,
+          "GiB": -0.00013256072998046875
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": -4448.0,
+          "KiB": -4.34375,
+          "MiB": -0.004241943359375,
+          "GiB": -4.1425228118896484e-06
+        },
+        "bytes_saved_is_negative": true,
+        "ratio_legacy_vs_bridge_summary": 0.9364716636197441,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.26867303624749184,
+        "full_transfer_then_pooled_svd_seconds_median": 0.08827512338757515,
+        "added_compute_seconds_median": 0.1803979128599167,
+        "bridge_over_full_transfer_ratio": 3.0435872070988004,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.015005504712462425,
+        "merge_tree_seconds_median": 0.2536675315350294,
+        "bridge_timing": {
+          "seconds_median": 0.26867303624749184,
+          "seconds_all": [
+            0.27025004103779793,
+            0.269059294834733,
+            0.2750752614811063,
+            0.26867303624749184,
+            0.26809774711728096
+          ],
+          "seconds_min": 0.2680566878989339,
+          "seconds_max": 0.2750752614811063,
+          "seconds_iqr": 0.002131654880940914,
+          "seconds_stddev": 0.002287950195109197,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.015005504712462425,
+          "merge_tree_seconds_median": 0.2536675315350294
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.08827512338757515,
+          "seconds_min": 0.08788822218775749,
+          "seconds_max": 0.09293139167129993,
+          "seconds_iqr": 0.0014793751761317253,
+          "seconds_stddev": 0.0018994997056732256,
+          "seconds_all": [
+            0.09293139167129993,
+            0.08796209562569857,
+            0.08788822218775749,
+            0.08944147080183029,
+            0.08827512338757515
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": -0.0007890113457716516,
+      "break_even_link_bytes_per_second": -789011.3457716516,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 8.881784197001252e-16,
+        "max_abs_mean_difference": 9.769962616701378e-15,
+        "pooled_rank": 512,
+        "merged_rank": 512,
+        "n_samples_merged": 512,
+        "n_samples_pooled": 512,
+        "holds": true
+      },
+      "peak_rss_bytes": 209289216
+    },
+    {
+      "n_block": 32,
+      "n_features": 512,
+      "n_block_over_d": 0.0625,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 8,
+      "local_rank_effective_per_leaf": 8,
+      "intrinsic_rank": 128,
+      "pooled_rows": 1024,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 4195328.0,
+          "KiB": 4097.0,
+          "MiB": 4.0009765625,
+          "GiB": 0.003907203674316406
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 1189888.0,
+          "KiB": 1162.0,
+          "MiB": 1.134765625,
+          "GiB": 0.0011081695556640625
+        },
+        "per_bridge_block_measured": {
+          "bytes": 131104.0,
+          "KiB": 128.03125,
+          "MiB": 0.125030517578125,
+          "GiB": 0.0001221001148223877
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 37184.0,
+          "KiB": 36.3125,
+          "MiB": 0.03546142578125,
+          "GiB": 3.463029861450195e-05
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": 3005440.0,
+          "KiB": 2935.0,
+          "MiB": 2.8662109375,
+          "GiB": 0.0027990341186523438
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": 93920.0,
+          "KiB": 91.71875,
+          "MiB": 0.089569091796875,
+          "GiB": 8.746981620788574e-05
+        },
+        "bytes_saved_is_negative": false,
+        "ratio_legacy_vs_bridge_summary": 3.525817555938038,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.13217100407928228,
+        "full_transfer_then_pooled_svd_seconds_median": 0.2326172310858965,
+        "added_compute_seconds_median": -0.10044622700661421,
+        "bridge_over_full_transfer_ratio": 0.5681909438191046,
+        "mergeable_is_slower_in_process": false,
+        "leaves_seconds_median": 0.03842058591544628,
+        "merge_tree_seconds_median": 0.093750418163836,
+        "bridge_timing": {
+          "seconds_median": 0.13217100407928228,
+          "seconds_all": [
+            0.13390093855559826,
+            0.13111019227653742,
+            0.1327316965907812,
+            0.13081344682723284,
+            0.13388399872928858
+          ],
+          "seconds_min": 0.13013409730046988,
+          "seconds_max": 0.13486009370535612,
+          "seconds_iqr": 0.0036481842398643494,
+          "seconds_stddev": 0.0015749568417062084,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.03842058591544628,
+          "merge_tree_seconds_median": 0.093750418163836
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.2326172310858965,
+          "seconds_min": 0.23137588147073984,
+          "seconds_max": 0.23454404901713133,
+          "seconds_iqr": 0.002024678513407707,
+          "seconds_stddev": 0.0012037546885767002,
+          "seconds_all": [
+            0.23454404901713133,
+            0.2335715414956212,
+            0.2326172310858965,
+            0.2315468629822135,
+            0.23137588147073984
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": null,
+      "break_even_link_bytes_per_second": null,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 7.771561172376096e-16,
+        "max_abs_mean_difference": 1.2878587085651816e-14,
+        "pooled_rank": 8,
+        "merged_rank": 287,
+        "n_samples_merged": 1024,
+        "n_samples_pooled": 1024,
+        "holds": false
+      },
+      "peak_rss_bytes": 214630400
+    },
+    {
+      "n_block": 32,
+      "n_features": 512,
+      "n_block_over_d": 0.0625,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 32,
+      "local_rank_effective_per_leaf": 32,
+      "intrinsic_rank": 128,
+      "pooled_rows": 1024,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 4195328.0,
+          "KiB": 4097.0,
+          "MiB": 4.0009765625,
+          "GiB": 0.003907203674316406
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 4341760.0,
+          "KiB": 4240.0,
+          "MiB": 4.140625,
+          "GiB": 0.0040435791015625
+        },
+        "per_bridge_block_measured": {
+          "bytes": 131104.0,
+          "KiB": 128.03125,
+          "MiB": 0.125030517578125,
+          "GiB": 0.0001221001148223877
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 135680.0,
+          "KiB": 132.5,
+          "MiB": 0.12939453125,
+          "GiB": 0.00012636184692382812
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": -146432.0,
+          "KiB": -143.0,
+          "MiB": -0.1396484375,
+          "GiB": -0.00013637542724609375
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": -4576.0,
+          "KiB": -4.46875,
+          "MiB": -0.004364013671875,
+          "GiB": -4.26173210144043e-06
+        },
+        "bytes_saved_is_negative": true,
+        "ratio_legacy_vs_bridge_summary": 0.9662735849056604,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.6791318375617266,
+        "full_transfer_then_pooled_svd_seconds_median": 0.23268925491720438,
+        "added_compute_seconds_median": 0.4464425826445222,
+        "bridge_over_full_transfer_ratio": 2.9186213940277375,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.039615209214389324,
+        "merge_tree_seconds_median": 0.6395166283473372,
+        "bridge_timing": {
+          "seconds_median": 0.6791318375617266,
+          "seconds_all": [
+            0.6834085797891021,
+            0.6792186880484223,
+            0.6719635697081685,
+            0.6793308602645993,
+            0.6709375567734241
+          ],
+          "seconds_min": 0.669803979806602,
+          "seconds_max": 0.6834954302757978,
+          "seconds_iqr": 0.007991245947778225,
+          "seconds_stddev": 0.004458565249833436,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.039615209214389324,
+          "merge_tree_seconds_median": 0.6395166283473372
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.23268925491720438,
+          "seconds_min": 0.23131955228745937,
+          "seconds_max": 0.23443760722875595,
+          "seconds_iqr": 0.0013885069638490677,
+          "seconds_stddev": 0.0011065116948291657,
+          "seconds_all": [
+            0.23398655094206333,
+            0.23259804397821426,
+            0.23268925491720438,
+            0.23443760722875595,
+            0.23131955228745937
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": -0.00032799738576146483,
+      "break_even_link_bytes_per_second": -327997.38576146483,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 0.8828895938720399,
+        "max_abs_mean_difference": 1.2878587085651816e-14,
+        "pooled_rank": 32,
+        "merged_rank": 512,
+        "n_samples_merged": 1024,
+        "n_samples_pooled": 1024,
+        "holds": false
+      },
+      "peak_rss_bytes": 218886144
+    },
+    {
+      "n_block": 32,
+      "n_features": 512,
+      "n_block_over_d": 0.0625,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": null,
+      "local_rank_effective_per_leaf": 32,
+      "intrinsic_rank": 128,
+      "pooled_rows": 1024,
+      "merge_exact_at_full_local_rank": true,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 4195328.0,
+          "KiB": 4097.0,
+          "MiB": 4.0009765625,
+          "GiB": 0.003907203674316406
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 4341760.0,
+          "KiB": 4240.0,
+          "MiB": 4.140625,
+          "GiB": 0.0040435791015625
+        },
+        "per_bridge_block_measured": {
+          "bytes": 131104.0,
+          "KiB": 128.03125,
+          "MiB": 0.125030517578125,
+          "GiB": 0.0001221001148223877
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 135680.0,
+          "KiB": 132.5,
+          "MiB": 0.12939453125,
+          "GiB": 0.00012636184692382812
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": -146432.0,
+          "KiB": -143.0,
+          "MiB": -0.1396484375,
+          "GiB": -0.00013637542724609375
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": -4576.0,
+          "KiB": -4.46875,
+          "MiB": -0.004364013671875,
+          "GiB": -4.26173210144043e-06
+        },
+        "bytes_saved_is_negative": true,
+        "ratio_legacy_vs_bridge_summary": 0.9662735849056604,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.674620752222836,
+        "full_transfer_then_pooled_svd_seconds_median": 0.23564594890922308,
+        "added_compute_seconds_median": 0.43897480331361294,
+        "bridge_over_full_transfer_ratio": 2.8628574153112956,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.03904390335083008,
+        "merge_tree_seconds_median": 0.6355768488720059,
+        "bridge_timing": {
+          "seconds_median": 0.674620752222836,
+          "seconds_all": [
+            0.6749351155012846,
+            0.6705336142331362,
+            0.6735080564394593,
+            0.687016942538321,
+            0.6677179438993335
+          ],
+          "seconds_min": 0.6663765972480178,
+          "seconds_max": 0.6872567096725106,
+          "seconds_iqr": 0.004412617534399033,
+          "seconds_stddev": 0.006668270736879381,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.03904390335083008,
+          "merge_tree_seconds_median": 0.6355768488720059
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.23564594890922308,
+          "seconds_min": 0.23248549178242683,
+          "seconds_max": 0.23838744405657053,
+          "seconds_iqr": 0.0017287665978074074,
+          "seconds_stddev": 0.0019502098035938194,
+          "seconds_all": [
+            0.23248549178242683,
+            0.23438942525535822,
+            0.23838744405657053,
+            0.23611819185316563,
+            0.23564594890922308
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": -0.0003335772324394343,
+      "break_even_link_bytes_per_second": -333577.2324394343,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 1.2212453270876722e-15,
+        "max_abs_mean_difference": 1.2878587085651816e-14,
+        "pooled_rank": 512,
+        "merged_rank": 512,
+        "n_samples_merged": 1024,
+        "n_samples_pooled": 1024,
+        "holds": true
+      },
+      "peak_rss_bytes": 218886144
+    },
+    {
+      "n_block": 64,
+      "n_features": 512,
+      "n_block_over_d": 0.125,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 8,
+      "local_rank_effective_per_leaf": 8,
+      "intrinsic_rank": 128,
+      "pooled_rows": 2048,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 8389632.0,
+          "KiB": 8193.0,
+          "MiB": 8.0009765625,
+          "GiB": 0.007813453674316406
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 1189888.0,
+          "KiB": 1162.0,
+          "MiB": 1.134765625,
+          "GiB": 0.0011081695556640625
+        },
+        "per_bridge_block_measured": {
+          "bytes": 262176.0,
+          "KiB": 256.03125,
+          "MiB": 0.250030517578125,
+          "GiB": 0.0002441704273223877
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 37184.0,
+          "KiB": 36.3125,
+          "MiB": 0.03546142578125,
+          "GiB": 3.463029861450195e-05
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": 7199744.0,
+          "KiB": 7031.0,
+          "MiB": 6.8662109375,
+          "GiB": 0.006705284118652344
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": 224992.0,
+          "KiB": 219.71875,
+          "MiB": 0.214569091796875,
+          "GiB": 0.00020954012870788574
+        },
+        "bytes_saved_is_negative": false,
+        "ratio_legacy_vs_bridge_summary": 7.050774526678141,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.21469807252287865,
+        "full_transfer_then_pooled_svd_seconds_median": 0.28570860996842384,
+        "added_compute_seconds_median": -0.0710105374455452,
+        "bridge_over_full_transfer_ratio": 0.7514581816299019,
+        "mergeable_is_slower_in_process": false,
+        "leaves_seconds_median": 0.11878334730863571,
+        "merge_tree_seconds_median": 0.09591472521424294,
+        "bridge_timing": {
+          "seconds_median": 0.21469807252287865,
+          "seconds_all": [
+            0.2122690798714757,
+            0.21521686390042305,
+            0.2163512520492077,
+            0.21987119037657976,
+            0.21494836453348398
+          ],
+          "seconds_min": 0.2122690798714757,
+          "seconds_max": 0.22160016000270844,
+          "seconds_iqr": 0.0028304047882556915,
+          "seconds_stddev": 0.002573178787359179,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.11878334730863571,
+          "merge_tree_seconds_median": 0.09591472521424294
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.28570860996842384,
+          "seconds_min": 0.28447312768548727,
+          "seconds_max": 0.29345569387078285,
+          "seconds_iqr": 0.00044120941311120987,
+          "seconds_stddev": 0.00323580314782756,
+          "seconds_all": [
+            0.28447312768548727,
+            0.28609045688062906,
+            0.28564924746751785,
+            0.28570860996842384,
+            0.29345569387078285
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": null,
+      "break_even_link_bytes_per_second": null,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 6.661338147750939e-16,
+        "max_abs_mean_difference": 2.708944180085382e-14,
+        "pooled_rank": 8,
+        "merged_rank": 287,
+        "n_samples_merged": 2048,
+        "n_samples_pooled": 2048,
+        "holds": false
+      },
+      "peak_rss_bytes": 246607872
+    },
+    {
+      "n_block": 64,
+      "n_features": 512,
+      "n_block_over_d": 0.125,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": 32,
+      "local_rank_effective_per_leaf": 32,
+      "intrinsic_rank": 128,
+      "pooled_rows": 2048,
+      "merge_exact_at_full_local_rank": false,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 8389632.0,
+          "KiB": 8193.0,
+          "MiB": 8.0009765625,
+          "GiB": 0.007813453674316406
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 4341760.0,
+          "KiB": 4240.0,
+          "MiB": 4.140625,
+          "GiB": 0.0040435791015625
+        },
+        "per_bridge_block_measured": {
+          "bytes": 262176.0,
+          "KiB": 256.03125,
+          "MiB": 0.250030517578125,
+          "GiB": 0.0002441704273223877
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 135680.0,
+          "KiB": 132.5,
+          "MiB": 0.12939453125,
+          "GiB": 0.00012636184692382812
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": 4047872.0,
+          "KiB": 3953.0,
+          "MiB": 3.8603515625,
+          "GiB": 0.0037698745727539062
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": 126496.0,
+          "KiB": 123.53125,
+          "MiB": 0.120635986328125,
+          "GiB": 0.00011780858039855957
+        },
+        "bytes_saved_is_negative": false,
+        "ratio_legacy_vs_bridge_summary": 1.932311320754717,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 0.7599148955196142,
+        "full_transfer_then_pooled_svd_seconds_median": 0.28749316465109587,
+        "added_compute_seconds_median": 0.47242173086851835,
+        "bridge_over_full_transfer_ratio": 2.643245088772296,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.12037076335400343,
+        "merge_tree_seconds_median": 0.6395441321656108,
+        "bridge_timing": {
+          "seconds_median": 0.7599148955196142,
+          "seconds_all": [
+            0.7595351738855243,
+            0.7596811018884182,
+            0.755618629977107,
+            0.7643590830266476,
+            0.7637697318568826
+          ],
+          "seconds_min": 0.7552389083430171,
+          "seconds_max": 0.7665282217785716,
+          "seconds_iqr": 0.0026060622185468674,
+          "seconds_stddev": 0.0029998884002992413,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.12037076335400343,
+          "merge_tree_seconds_median": 0.6395441321656108
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.28749316465109587,
+          "seconds_min": 0.2864933768287301,
+          "seconds_max": 0.2923674499616027,
+          "seconds_iqr": 0.0026496266946196556,
+          "seconds_stddev": 0.002165433279293964,
+          "seconds_all": [
+            0.2923674499616027,
+            0.28749316465109587,
+            0.2864933768287301,
+            0.28972118720412254,
+            0.2870715605095029
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": 0.008568344204992933,
+      "break_even_link_bytes_per_second": 8568344.204992933,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 4.440892098500626e-16,
+        "max_abs_mean_difference": 2.708944180085382e-14,
+        "pooled_rank": 32,
+        "merged_rank": 512,
+        "n_samples_merged": 2048,
+        "n_samples_pooled": 2048,
+        "holds": false
+      },
+      "peak_rss_bytes": 246607872
+    },
+    {
+      "n_block": 64,
+      "n_features": 512,
+      "n_block_over_d": 0.125,
+      "regime": "flat",
+      "n_bridges": 32,
+      "local_rank_requested": null,
+      "local_rank_effective_per_leaf": 64,
+      "intrinsic_rank": 128,
+      "pooled_rows": 2048,
+      "merge_exact_at_full_local_rank": true,
+      "wire_bytes": {
+        "legacy_full_transfer_all_bridges_measured": {
+          "bytes": 8389632.0,
+          "KiB": 8193.0,
+          "MiB": 8.0009765625,
+          "GiB": 0.007813453674316406
+        },
+        "bridge_summary_all_bridges_measured": {
+          "bytes": 8544256.0,
+          "KiB": 8344.0,
+          "MiB": 8.1484375,
+          "GiB": 0.00795745849609375
+        },
+        "per_bridge_block_measured": {
+          "bytes": 262176.0,
+          "KiB": 256.03125,
+          "MiB": 0.250030517578125,
+          "GiB": 0.0002441704273223877
+        },
+        "per_bridge_leaf_summary_measured": {
+          "bytes": 267008.0,
+          "KiB": 260.75,
+          "MiB": 0.254638671875,
+          "GiB": 0.0002486705780029297
+        },
+        "bytes_saved_all_bridges_measured": {
+          "bytes": -154624.0,
+          "KiB": -151.0,
+          "MiB": -0.1474609375,
+          "GiB": -0.00014400482177734375
+        },
+        "bytes_saved_per_bridge_send_measured": {
+          "bytes": -4832.0,
+          "KiB": -4.71875,
+          "MiB": -0.004608154296875,
+          "GiB": -4.500150680541992e-06
+        },
+        "bytes_saved_is_negative": true,
+        "ratio_legacy_vs_bridge_summary": 0.9819031639501438,
+        "note": "MEASURED. Both payloads serialized through the same serializer on the same block, so the difference is arithmetic on two measurements. The saving is over the MEASURED bridge count of this configuration; a negative value means the summary is larger than the chunk, which is the flat-regime result and is kept rather than clipped"
+      },
+      "added_local_compute_seconds_measured": {
+        "bridge_pca_plus_merge_tree_seconds_median": 1.4646200258284807,
+        "full_transfer_then_pooled_svd_seconds_median": 0.28949240036308765,
+        "added_compute_seconds_median": 1.175127625465393,
+        "bridge_over_full_transfer_ratio": 5.059269341756545,
+        "mergeable_is_slower_in_process": true,
+        "leaves_seconds_median": 0.11922269035130739,
+        "merge_tree_seconds_median": 1.3453973354771733,
+        "bridge_timing": {
+          "seconds_median": 1.4646200258284807,
+          "seconds_all": [
+            1.4563192827627063,
+            1.4656260181218386,
+            1.4471252420917153,
+            1.4639863008633256,
+            1.4718021098524332
+          ],
+          "seconds_min": 1.4468120764940977,
+          "seconds_max": 1.476224553771317,
+          "seconds_iqr": 0.015195794403553009,
+          "seconds_stddev": 0.009311180878456254,
+          "warmup_rounds": 1,
+          "timed_repeats": 5,
+          "composition": "sum of two independently timed medians (32 leaves + merge tree), not a separately timed blend",
+          "leaves_seconds_median": 0.11922269035130739,
+          "merge_tree_seconds_median": 1.3453973354771733
+        },
+        "full_transfer_timing": {
+          "seconds_median": 0.28949240036308765,
+          "seconds_min": 0.28654212038964033,
+          "seconds_max": 0.29354944732040167,
+          "seconds_iqr": 0.0016583548858761787,
+          "seconds_stddev": 0.002286977747843553,
+          "seconds_all": [
+            0.29354944732040167,
+            0.28949240036308765,
+            0.28654212038964033,
+            0.2889005057513714,
+            0.29055886063724756
+          ],
+          "warmup_rounds": 1,
+          "timed_repeats": 5
+        },
+        "note": "MEASURED, in process, on this machine's CPU. A POSITIVE added_compute means the bridge path is SLOWER in process than one batched SVD on the analytics engine, which is the measured result: the bridge pays compute to buy transfer volume. The full-transfer arm is the FAIREST legacy comparison (one batched SVD, not a per-rank loop), so a worse baseline would only flatter the bridge path"
+      },
+      "break_even_link_gbps": -0.00013158060167189355,
+      "break_even_link_bytes_per_second": -131580.60167189356,
+      "break_even_definition": "DERIVED ARITHMETIC on the two measured quantities above, not a measurement: the bridge-side cost is worth paying exactly when the avoided transfer time exceeds the added compute, seconds_avoided = bytes_saved / bandwidth > added_compute, which rearranges to bandwidth_required = bytes_saved / added_compute. NO link speed is assumed and NO transfer duration is reported. Null when added_compute <= 0, i.e. when the bridge path is not slower and there is nothing to trade",
+      "break_even_is_a_measurement": false,
+      "transfer_time_reported_anywhere": false,
+      "merge_correctness": {
+        "reference": "single-process pooled SVD of all 32 blocks, independent of the merge tree",
+        "subspace_distance_merged_vs_pooled": 8.881784197001252e-16,
+        "max_abs_mean_difference": 2.708944180085382e-14,
+        "pooled_rank": 512,
+        "merged_rank": 512,
+        "n_samples_merged": 2048,
+        "n_samples_pooled": 2048,
+        "holds": true
+      },
+      "peak_rss_bytes": 246607872
     }
   ],
   "skipped": []

@@ -137,7 +137,9 @@ FEATURE_DIMS: tuple[int, ...] = (32, 128, 256, 512)
 #: ``x=4`` tick, so the default sweep leaves that tick with no measured row behind it. These are the
 #: shapes that hit it (4*d for each d), kept separate so the default sweep's cost and its checkpoint
 #: key are unchanged and the gap-fill is opt-in via ``--only-missing-against``.
-GAP_FILL_BLOCK_ROWS: tuple[int, ...] = (128, 512, 2048)
+#: Block rows added beyond the main grid so the figure's small-aspect ticks are measured for
+#: every feature dimension: x = 4 comes from 128/512/2048, and x = 0.5/1/0.25 from 16/32/64.
+GAP_FILL_BLOCK_ROWS: tuple[int, ...] = (16, 32, 64, 128, 512, 2048)
 
 #: Intrinsic rank of the synthetic signal as a FRACTION of ``d``. An INPUT, matching b1/b5.
 INTRINSIC_RANK_FRACTION = 0.25
