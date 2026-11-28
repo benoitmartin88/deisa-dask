@@ -59,6 +59,7 @@ from deisa.dask.constants import (
 from deisa.dask.export import Exporter, SampleStore, make_exporter
 from deisa.dask.export.metrics import (
     EXPORT_CONTEXT,
+    MAX_TRACKED_TIMESTEP_ARRIVALS,
     METRIC_BYTES_RECEIVED,
     METRIC_CALLBACK_DURATION,
     METRIC_CALLBACK_EXCEPTIONS,
@@ -83,11 +84,24 @@ logger = logging.getLogger(__name__)
 class Deisa(IDeisa):
     Callback_id = str
 
-    def __init__(self, feedback_queue_size: int = 1024, *args, **kwargs) -> None:
+    def __init__(
+        self,
+        feedback_queue_size: int = 1024,
+        *args,
+        export: Optional[Any] = None,
+        export_host: Optional[str] = None,
+        export_port: Optional[int] = None,
+        export_path: Optional[str] = None,
+        export_flush_every: Optional[int] = None,
+        **kwargs,
+    ) -> None:
         """
         Initializes a class instance, configuring the client and setting up the necessary infrastructure for
         interactions. This includes setting up the necessary feedback queue length, performing handshake operations
         with the client, and initializing various metadata structures.
+
+        The ``export_*`` parameters are keyword-only: a typo in one of them is a ``TypeError`` instead of a
+        silently inert client.
 
         - ``:param feedback_queue_size:`` The maximum size of the feedback queue. Defaults to 1024. - ``:type
         feedback_queue_size:`` int - ``:param args:`` Additional positional arguments passed to the initializer. -
@@ -100,19 +114,21 @@ class Deisa(IDeisa):
         port for ``export="prometheus"`` (default 0: the OS picks a free port at start). -
         ``:param export_path:`` Influx line-protocol file for ``export="influx"`` (default
         ``"deisa-metrics.inp"``). - ``:param export_flush_every:`` Influx batch size for ``export="influx"``
-        (default 16 records)
+        (default 16 records); a latency knob, see
+        :class:`~deisa.dask.export.influx.InfluxExporter`.
         """
         # dask.config.set({ "distributed.deploy.lost-worker-timeout": 60, "distributed.workers.memory.spill":0.97,
         # "distributed.workers.memory.target":0.95, "distributed.workers.memory.terminate":0.99 })
 
-        # Export configuration is client-side only: popped here so the sugar kwargs never reach ``get_client`` or
-        # the handshake actor. Building/starting the exporter is the fail-fast configuration point (a bad port, an
-        # unwritable path or a missing optional dependency raises out of the constructor).
-        export = kwargs.pop("export", None)
-        export_host = kwargs.pop("export_host", None)
-        export_port = kwargs.pop("export_port", None)
-        export_path = kwargs.pop("export_path", None)
-        export_flush_every = kwargs.pop("export_flush_every", None)
+        # Export configuration is client-side only: never forwarded to ``get_client`` or the handshake actor.
+        # Building/starting the exporter is the fail-fast configuration point (a bad port, an unwritable path or a
+        # missing optional dependency raises out of the constructor).
+        unknown_export = sorted(name for name in kwargs if name.startswith("export"))
+        if unknown_export:
+            raise TypeError(
+                f"unexpected export parameter(s) {', '.join(unknown_export)}: the supported ones are export, "
+                f"export_host, export_port, export_path and export_flush_every (see Deisa.__init__)"
+            )
         if export is None:
             if any(v is not None for v in (export_host, export_port, export_path, export_flush_every)):
                 raise ValueError(
@@ -174,11 +190,14 @@ class Deisa(IDeisa):
         """
         self._exporter = exporter
         self._store: Optional[SampleStore] = SampleStore() if exporter is not None else None
-        # Built-in metric state (cumulative counters and the last arrival of each array's timestep).
+        # Built-in metric state: cumulative per-array/per-callback counters and the pending timestep arrivals
+        # (``(array, timestep) -> monotonic arrival time``), consumed by the callback of that same timestep. The
+        # topic handler (event-loop thread) and the callback threads touch this state concurrently, hence the lock.
+        self._metrics_lock = threading.Lock()
         self._chunks_received: Dict[str, int] = {}
         self._bytes_received: Dict[str, int] = {}
         self._callback_exceptions: Dict[str, int] = {}
-        self._timestep_arrival: Dict[str, Tuple[int, float]] = {}
+        self._timestep_arrival: "collections.OrderedDict[Tuple[str, int], float]" = collections.OrderedDict()
         if exporter is not None:
             exporter.start()
 
@@ -255,20 +274,30 @@ class Deisa(IDeisa):
         except Exception as e:
             logger.error(f"_on_timestep_received: could not measure array={array_name!r}: {e}", exc_info=True)
             return
-        self._timestep_arrival[array_name] = (timestep, time.monotonic())
-        self._chunks_received[array_name] = self._chunks_received.get(array_name, 0) + chunks
-        self._bytes_received[array_name] = self._bytes_received.get(array_name, 0) + nbytes
+        with self._metrics_lock:
+            # Key by ``(array, timestep)``: the next event of the same array may already arrive while the callback
+            # of this one is still running (the normal pipelined case), and it must not overwrite this arrival.
+            arrival_key = (array_name, timestep)
+            self._timestep_arrival.pop(arrival_key, None)
+            self._timestep_arrival[arrival_key] = time.monotonic()
+            while len(self._timestep_arrival) > MAX_TRACKED_TIMESTEP_ARRIVALS:
+                self._timestep_arrival.popitem(last=False)  # oldest unconsumed arrival (no callback ever ran)
+            self._chunks_received[array_name] = self._chunks_received.get(array_name, 0) + chunks
+            self._bytes_received[array_name] = self._bytes_received.get(array_name, 0) + nbytes
+            total_chunks = self._chunks_received[array_name]
+            total_bytes = self._bytes_received[array_name]
         tags = {"array": array_name}
         self._write_sample(METRIC_TIMESTEP, float(timestep), timestep=timestep, tags=tags)
-        self._write_sample(
-            METRIC_CHUNKS_RECEIVED, float(self._chunks_received[array_name]), timestep=timestep, tags=tags
-        )
-        self._write_sample(METRIC_BYTES_RECEIVED, float(self._bytes_received[array_name]), timestep=timestep, tags=tags)
+        self._write_sample(METRIC_CHUNKS_RECEIVED, float(total_chunks), timestep=timestep, tags=tags)
+        self._write_sample(METRIC_BYTES_RECEIVED, float(total_bytes), timestep=timestep, tags=tags)
 
     def _record_callback_completion(
         self, callback_name: str, array_name: str, timestep: int, started_at: float
     ) -> None:
         """Record a finished callback's duration, and the lag between timestep arrival and completion.
+
+        The lag is measured against the arrival of *this* ``(array, timestep)`` event, which is consumed here, so
+        a pipelined event (t+1 arriving while callback t runs) does not steal or drop either sample.
 
         - ``:param callback_name:`` Name of the callback that ran. - ``:param array_name:`` Array whose event
         triggered the callback. - ``:param timestep:`` The delivered timestep. - ``:param started_at:``
@@ -276,11 +305,13 @@ class Deisa(IDeisa):
         """
         if self._exporter is None:
             return
+        completed_at = time.monotonic()
+        with self._metrics_lock:
+            arrival_at = self._timestep_arrival.pop((array_name, timestep), None)
         tags = {"callback": callback_name, "array": array_name}
-        self._write_sample(METRIC_CALLBACK_DURATION, time.monotonic() - started_at, timestep=timestep, tags=tags)
-        arrival = self._timestep_arrival.get(array_name)
-        if arrival is not None and arrival[0] == timestep:
-            self._write_sample(METRIC_TIMESTEP_LAG, time.monotonic() - arrival[1], timestep=timestep, tags=tags)
+        self._write_sample(METRIC_CALLBACK_DURATION, completed_at - started_at, timestep=timestep, tags=tags)
+        if arrival_at is not None:
+            self._write_sample(METRIC_TIMESTEP_LAG, completed_at - arrival_at, timestep=timestep, tags=tags)
 
     def _record_callback_exception(self, callback_name: str, array_name: str, timestep: int) -> None:
         """Count one callback exception for ``deisa_callback_exceptions_total``.
@@ -980,14 +1011,17 @@ class Deisa(IDeisa):
                     # client releases the scatter keys mid-callback; ``as_current`` is context-local, restores on exit.
                     # The export context is set for the same reason: ``Deisa.export`` tags the user's samples with
                     # the running callback and the array that triggered it, without the callback plumbing any of it.
-                    token = EXPORT_CONTEXT.set((callback_name, array_name))
-                    started_at = time.monotonic()
+                    # Guarded on the exporter so ``export=None`` really adds nothing to the callback path (no
+                    # ContextVar set/reset, no clock reads).
+                    token = EXPORT_CONTEXT.set((callback_name, array_name)) if self._exporter is not None else None
+                    started_at = time.monotonic() if token is not None else 0.0
                     try:
                         with self.client.as_current():
                             cb_data["callback"](*windows)
                     finally:
-                        EXPORT_CONTEXT.reset(token)
-                        self._record_callback_completion(callback_name, array_name, iteration, started_at)
+                        if token is not None:
+                            EXPORT_CONTEXT.reset(token)
+                            self._record_callback_completion(callback_name, array_name, iteration, started_at)
 
                 try:
                     await asyncio.to_thread(_invoke_callback)
