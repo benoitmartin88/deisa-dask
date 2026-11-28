@@ -101,6 +101,11 @@ class Exporter(ABC):
         Never raises: a backend write failure is logged and swallowed (log-and-degrade). A no-op before
         :meth:`start` or after :meth:`stop`, so a late sample can never resurrect a closed backend.
 
+        May be called concurrently from several threads: ``Deisa`` writes samples from its callback threads
+        (which run in ``asyncio.to_thread``) *and* from the event-loop thread, so a backend that keeps mutable
+        state must synchronize it. The :class:`~deisa.dask.export.store.SampleStore` and the two bundled
+        backends do.
+
         - ``:param samples:`` The client's :class:`~deisa.dask.export.store.SampleStore`.
         """
         if not self._started:

@@ -32,9 +32,11 @@ Influx line protocol (ILP) is a plain-text format: appending lines to a file cos
 needs no network access, which is what a supercomputer without internet access requires. The file is ingested
 after the run::
 
-    influx write --bucket deisa --file /scratch/run17/deisa-metrics.inp
+    influx write --host http://localhost:8086 --org deisa --token "$INFLUX_TOKEN" \
+        --bucket deisa --file /scratch/run17/deisa-metrics.inp
 
-and Grafana reads it back through its native InfluxDB datasource.
+(``ingest-influx.sh`` in ``example/grafana/`` wraps the same command.) Grafana reads the bucket back through
+its native InfluxDB datasource.
 """
 
 from __future__ import annotations
@@ -42,6 +44,7 @@ from __future__ import annotations
 import logging
 import math
 import os
+import threading
 from typing import List, Optional, TextIO
 
 from deisa.dask.export.base import Exporter
@@ -94,10 +97,16 @@ class InfluxExporter(Exporter):
     (also at ``Deisa`` teardown). Non-finite values (``nan``/``inf``) are skipped: the ILP float grammar has no
     spelling for them.
 
+    Thread-safe: ``Deisa`` calls :meth:`Exporter.export` from the callback threads *and* from the event loop, so
+    every mutation of the buffer, the file handle and :attr:`lines_written` happens under one lock. Each sample
+    is therefore written exactly once, in whole lines.
+
     - ``:param path:`` File to append to (created if absent; its directory must exist — a missing directory
       raises at :meth:`Exporter.start`, i.e. fail-fast at configuration time).
     - ``:param flush_every:`` Number of buffered records that triggers a write; defaults to 16. Use 1 to write
-      every record immediately (tests, debugging).
+      every record immediately (tests, debugging). It is also a *latency* knob: the buffer is flushed from
+      whichever thread writes the record that fills it, so a small value trades throughput for fresher data in
+      Grafana (a batch of 1 also flushes the built-in metrics on every event).
     """
 
     def __init__(self, path: str = DEFAULT_INFLUX_PATH, flush_every: int = DEFAULT_INFLUX_FLUSH_EVERY) -> None:
@@ -106,6 +115,7 @@ class InfluxExporter(Exporter):
             raise ValueError(f"flush_every must be >= 1, got {flush_every!r}")
         self.path = os.fspath(path)
         self.flush_every = int(flush_every)
+        self._lock = threading.Lock()
         self._file: Optional[TextIO] = None
         self._buffer: List[str] = []
         self.lines_written = 0
@@ -116,21 +126,28 @@ class InfluxExporter(Exporter):
         logger.info(f"InfluxExporter: appending Influx line protocol to {os.path.abspath(self.path)}")
 
     def _stop(self) -> None:
-        self._flush()
-        if self._file is not None:
-            self._file.close()
-            self._file = None
+        with self._lock:
+            self._flush_locked()
+            if self._file is not None:
+                self._file.close()
+                self._file = None
 
     def _export(self, samples: SampleStore) -> None:
-        for sample in samples.drain():
-            line = self.format_line(sample)
-            if line is None:
-                continue
-            self._buffer.append(line)
-        if len(self._buffer) >= self.flush_every:
-            self._flush()
+        with self._lock:
+            for sample in samples.drain():
+                line = self.format_line(sample)
+                if line is None:
+                    continue
+                self._buffer.append(line)
+            if len(self._buffer) >= self.flush_every:
+                self._flush_locked()
 
     def _flush(self) -> None:
+        with self._lock:
+            self._flush_locked()
+
+    def _flush_locked(self) -> None:
+        """Write and clear the buffer; the caller holds :attr:`_lock`."""
         if not self._buffer or self._file is None:
             return
         self._file.write("\n".join(self._buffer) + "\n")
