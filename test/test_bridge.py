@@ -26,7 +26,6 @@
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 # =============================================================================
-import asyncio
 import gc
 import logging
 import os
@@ -164,17 +163,10 @@ class TestBridge:
         # Create bridges in parallel (Split is a collective op)
         bridges = async_map(range(4), make_bridge)
 
-        async def _bridge_send():
-            await asyncio.gather(
-                *[
-                    asyncio.to_thread(
-                        bridge.send, "temperature", np.ones(arrays_metadata["temperature"]["chunk_shape"]), timestep=0
-                    )
-                    for i, bridge in enumerate(bridges)
-                ]
-            )
+        def _send(rank: int) -> None:
+            bridges[rank].send("temperature", np.ones(arrays_metadata["temperature"]["chunk_shape"]), timestep=0)
 
-        asyncio.run(_bridge_send())
+        async_map(range(4), _send)
 
         event = client.get_events("temperature")
         assert len(event) == 1
@@ -185,10 +177,7 @@ class TestBridge:
         for f in info["futures"]:
             assert f["chunk_position"] in [(0, 0), (0, 1), (1, 0), (1, 1)]
 
-        async def _bridge_close():
-            await asyncio.gather(*[asyncio.to_thread(bridge.close, 0) for i, bridge in enumerate(bridges)])
-
-        asyncio.run(_bridge_close())
+        async_close_bridges(bridges, 0)
 
     def test_execute_operations_on_chunk_raises_on_failing_branch(self, env_setup):
         """A branch that raises must NOT be dropped silently.
@@ -411,13 +400,10 @@ class TestPrecomputeRegressions:
             ],
         )
 
-        async def _send():
-            await asyncio.gather(
-                asyncio.to_thread(b0.send, "temperature", np.ones(4), timestep=0),
-                asyncio.to_thread(b1.send, "temperature", np.ones(4), timestep=0),
-            )
+        def _send(rank: int) -> None:
+            (b0, b1)[rank].send("temperature", np.ones(4), timestep=0)
 
-        asyncio.run(_send())
+        async_map(range(2), _send)
 
         event = client.get_events("temperature")
         assert len(event) == 1

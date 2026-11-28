@@ -86,6 +86,20 @@ class CollectiveAborted(RuntimeError):
     """
 
 
+class NestedCollective(RuntimeError):
+    """A collective step was started while another step's ranks are still inside collectives.
+
+    Steps are process-wide in this harness (``async_map`` / ``async_close_bridges`` gather one thread per MPI rank and
+    each rank can park in a ``FakeComm`` collective waiting for a peer), so a second step started meanwhile re-enters
+    those same communicators from the thread the outer step is waiting on: its own waits can never be satisfied and the
+    calling thread parks in ``run_until_complete``. The ``TestSimulation.__del__`` -> ``async_close_bridges`` path is
+    the one that bit us: the collector runs the destructor on whichever thread dropped the last reference, so a
+    teardown close started during an active step froze that thread and, under xdist, the whole run stalled with no
+    failing test to point at. Raised *before* the nested step creates its loop or touches a communicator, so the caller
+    can skip its close instead of wedging.
+    """
+
+
 # Communicators that may have a thread blocked in a collective right now. Weak so a leaked (or already collected)
 # simulation cannot keep its communicator state alive; only the abort path below ever iterates it.
 _LIVE_COMM_STATES: "weakref.WeakSet[FakeComm.State]" = weakref.WeakSet()
@@ -96,13 +110,35 @@ class _CollectiveStep:
 
     One instance per step, handed to each of the step's threads. ``failure`` is set by the rank that raised; the ranks
     still parked in a collective read it and raise ``CollectiveAborted`` instead of waiting for a rank that already
-    left the collective. ``:param failure:`` the first exception raised by any rank of the step.
+    left the collective. ``:param failure:`` the first exception raised by any rank of the step. ``:param origin:``
+    what started the step, for the nested-step error message. ``:param finished:`` True once the step's loop has
+    joined its threads; until then the step is in flight and a second step must not start (see ``NestedCollective``).
     """
 
-    __slots__ = ("failure",)
+    __slots__ = ("failure", "origin", "finished")
 
-    def __init__(self) -> None:
+    def __init__(self, origin: str = "collective step") -> None:
         self.failure: Optional[BaseException] = None
+        self.origin = origin
+        self.finished = False
+
+
+# Steps still in flight in this process (a step leaves the set only when its loop has joined its threads). Regular set,
+# not weak: an unfinished step must stay visible precisely when its threads are parked forever and nothing else
+# references it -- that is the state the nested-step check has to see.
+_LIVE_STEPS: "set[_CollectiveStep]" = set()
+
+
+def collective_step_in_flight() -> Optional[_CollectiveStep]:
+    """Return the collective step currently running in this process, if any.
+
+    A step is in flight from the moment it starts until its event loop has joined its participant threads, so a
+    non-``None`` result means some ranks may be parked inside a collective right now.
+    """
+    for step in _LIVE_STEPS:
+        if not step.finished:
+            return step
+    return None
 
 
 # Per-thread view of the step that thread belongs to. ``asyncio.to_thread`` copies the context, so setting this before
@@ -132,17 +168,31 @@ def _abort_blocked_collectives(exc: BaseException) -> None:
             state.abort(exc)
 
 
-def _run_collective(coro_factory) -> Any:
+def _run_collective(coro_factory, *, origin: str = "collective step") -> Any:
     """Run one collective step (a gather of thread-bound communicator calls) to completion or a clean failure.
 
     ``:param coro_factory:`` zero-argument callable returning the awaitable that gathers the step's threads.
+    ``:param origin:`` what started the step, used to name it when a nested step is refused.
 
     Unlike ``asyncio.run`` this cannot outlive its own executors: when one participant raises, its peers are still
     blocked in a collective that can never complete, and ``asyncio.run``'s shutdown joins them forever. Here the failed
     step is published and the blocked communicators are aborted first (see ``_abort_blocked_collectives``), so the
     survivors raise and the joining shutdown is bounded.
+
+    A step started while another one is still in flight is refused (``NestedCollective``) instead of run: the ranks of
+    the outer step are inside collectives on the very communicators the new step would use, so the new step would wait
+    for threads that are themselves waiting -- the deadlock that froze xdist workers when a GC-triggered
+    ``TestSimulation.__del__`` closed bridges during an active step.
     """
-    step = _CollectiveStep()
+    running = collective_step_in_flight()
+    if running is not None:
+        raise NestedCollective(
+            f"refusing to start '{origin}': the '{running.origin}' step is still in flight, so a nested step would "
+            f"re-enter communicator collectives from a thread the outer step's ranks are waiting on"
+        )
+
+    step = _CollectiveStep(origin)
+    _LIVE_STEPS.add(step)
     reset = _CURRENT_STEP.set(step)
     loop = asyncio.new_event_loop()
     try:
@@ -159,6 +209,10 @@ def _run_collective(coro_factory) -> Any:
         finally:
             loop.close()
             asyncio.set_event_loop(None)
+            # Only now are the participant threads gone: until the executor join above returned, a nested step would
+            # still have been refused.
+            step.finished = True
+            _LIVE_STEPS.discard(step)
 
 
 def _run_participant(step: Optional[_CollectiveStep], func, *args, **kwargs) -> Any:
@@ -183,18 +237,28 @@ async def _gather_participants(func, items, *args, **kwargs):
     )
 
 
-def async_map(iterable, func, *args, **kwargs):
-    async def _f():
-        return await _gather_participants(func, list(iterable), *args, **kwargs)
+def _callable_name(func: Callable) -> str:
+    """Name a step by the call it gathers (``Bridge.close`` -> ``close``), for logs and nested-step errors."""
+    return getattr(func, "__name__", None) or type(func).__name__
 
-    return _run_collective(_f)
+
+def async_map(iterable, func, *args, **kwargs):
+    """Run ``func`` on every item of ``iterable`` as one collective step (one thread per item)."""
+    items = list(iterable)
+
+    async def _f():
+        return await _gather_participants(func, items, *args, **kwargs)
+
+    return _run_collective(_f, origin=f"async_map({_callable_name(func)})")
 
 
 def async_close_bridges(bridges: List[Bridge], timestep: int):
+    """Close every bridge as one collective step (``Bridge.close`` coordinates through the communicator)."""
+
     async def _close_bridges():
         return await _gather_participants(Bridge.close, bridges, timestep=timestep)
 
-    return _run_collective(_close_bridges)
+    return _run_collective(_close_bridges, origin="async_close_bridges(close)")
 
 
 def run_on_all_ranks(comm_builder, fn):

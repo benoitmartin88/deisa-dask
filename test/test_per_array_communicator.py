@@ -30,13 +30,12 @@
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 # =============================================================================
-import asyncio
 import os
 
 import numpy as np
 import pytest
 from distributed import Client, LocalCluster
-from utils import FakeCartComm, FakeComm, async_map
+from utils import FakeCartComm, FakeComm, async_close_bridges, async_map
 
 from deisa.dask import Bridge
 
@@ -60,12 +59,9 @@ def _meta(array_name, chunk_pos, global_shape=(8,), chunk_shape=(4,)):
 
 
 def _close_all(bridges):
-    """Close all bridges in parallel."""
+    """Close all bridges as one collective step."""
 
-    async def _do():
-        await asyncio.gather(*[asyncio.to_thread(b.close, 0) for b in bridges])
-
-    asyncio.run(_do())
+    async_close_bridges(bridges, 0)
 
 
 class TestSingleBridge:
@@ -179,17 +175,10 @@ class TestMultiBridge:
 
         bridges = async_map(range(comm_size), make_bridge)
 
-        async def _send():
-            await asyncio.gather(
-                *[
-                    asyncio.to_thread(
-                        bridge.send, "temperature", np.ones(arrays_metadata["temperature"]["chunk_shape"]), timestep=0
-                    )
-                    for bridge in bridges
-                ]
-            )
+        def _send(rank: int) -> None:
+            bridges[rank].send("temperature", np.ones(arrays_metadata["temperature"]["chunk_shape"]), timestep=0)
 
-        asyncio.run(_send())
+        async_map(range(comm_size), _send)
 
         event = client.get_events("temperature")
         assert len(event) == 1
@@ -229,13 +218,11 @@ class TestMultiBridge:
         bridge0, bridge1 = async_map([(0, arrays_metadata_0), (1, arrays_metadata_1)], lambda args: make_bridge(*args))
 
         # Both bridges send temperature (gather, sub-comm size 2)
-        async def _send_temp():
-            await asyncio.gather(
-                asyncio.to_thread(bridge0.send, "temperature", np.ones(4), timestep=0),
-                asyncio.to_thread(bridge1.send, "temperature", np.ones(4) * 2, timestep=0),
-            )
+        def _send_temp(rank: int) -> None:
+            bridge, value = ((bridge0, 1.0), (bridge1, 2.0))[rank]
+            bridge.send("temperature", np.ones(4) * value, timestep=0)
 
-        asyncio.run(_send_temp())
+        async_map(range(2), _send_temp)
 
         # Only bridge 0 sends pressure (fast-path)
         bridge0.send("pressure", np.ones(4) * 10, timestep=0)
@@ -301,12 +288,10 @@ class TestMultiBridge:
         bridges[0].send("solo", np.ones(8) * 42, timestep=0)
 
         # All bridges send 'shared'
-        async def _send_shared():
-            await asyncio.gather(
-                *[asyncio.to_thread(b.send, "shared", np.ones(8) * (i + 1), timestep=0) for i, b in enumerate(bridges)]
-            )
+        def _send_shared(rank: int) -> None:
+            bridges[rank].send("shared", np.ones(8) * (rank + 1), timestep=0)
 
-        asyncio.run(_send_shared())
+        async_map(range(comm_size), _send_shared)
 
         # Verify solo: 1 future, bridge 0's data
         event_solo = client.get_events("solo")

@@ -22,6 +22,15 @@ Types of changes:
 
 ### Fixed
 
+- test: a destructor-triggered bridge close no longer deadlocks the worker mid-test. `TestSimulation.__del__` used to
+  start its own collective step (`async_close_bridges` -> `_run_collective` -> `run_until_complete`) even while another
+  step was in flight; its `Bridge.close` threads parked in `FakeComm.Free` waiting for ranks that were parked in the
+  live step's `bcast`, so the collecting thread never returned and the xdist run hung at ~99% with no failing test
+  (py-spy: `Free` at `test/utils.py:504` + `bcast` at `:402`). A step is now refused while another one is in flight
+  (`NestedCollective`) instead of run, `TestSimulation.__del__` skips such a close, and a skipped close disarms the
+  bridges so `Bridge.__del__` does not retry the same collective later. The ad-hoc
+  `asyncio.run(gather(to_thread(rank)))` send/close paths in the tests now run as steps too, so a failing rank aborts
+  its peers instead of parking them.
 - test: the full suite no longer stalls under `pytest -n auto --dist loadgroup`. When one rank of a collective step
   raised, the other ranks stayed blocked in a `FakeComm` collective that could never complete and `asyncio.run`'s
   executor shutdown joined those threads forever, so an xdist worker never reported its test: the controller waited

@@ -27,7 +27,6 @@
 # POSSIBILITY OF SUCH DAMAGE.
 # =============================================================================
 import abc
-import asyncio
 import gc
 import json
 import logging
@@ -962,26 +961,18 @@ class TestUsingDaskCluster:
         def cb(temperatures):
             temperatures[-1].sum().compute()
 
-        async def _bridge_send(ts: int):
-            await asyncio.gather(
-                *[
-                    asyncio.to_thread(
-                        bridge.send,
-                        "temperature",
-                        np.ones(bridge.arrays_metadata["temperature"]["chunk_shape"]),
-                        timestep=ts,
-                    )
-                    for i, bridge in enumerate(bridges)
-                ]
+        def _bridge_send(rank: int, ts: int) -> None:
+            bridge = bridges[rank]
+            bridge.send(
+                "temperature",
+                np.ones(bridge.arrays_metadata["temperature"]["chunk_shape"]),
+                timestep=ts,
             )
 
         for ts in range(5):
-            asyncio.run(_bridge_send(ts))
+            async_map(range(len(bridges)), _bridge_send, ts)
 
-        async def _bridge_close():
-            await asyncio.gather(*[asyncio.to_thread(bridge.close, 0) for i, bridge in enumerate(bridges)])
-
-        asyncio.run(_bridge_close())
+        async_close_bridges(bridges, 0)
 
         deisa.execute_callbacks()
         del deisa
