@@ -33,6 +33,7 @@ Kept out of ``deisa.py`` so the same rules can be unit-tested (and reused) witho
 
 from __future__ import annotations
 
+import numbers
 import re
 from contextvars import ContextVar
 from typing import Any, Optional, Tuple
@@ -47,6 +48,12 @@ METRIC_CHUNKS_RECEIVED = "deisa_chunks_received_total"
 METRIC_BYTES_RECEIVED = "deisa_chunks_received_bytes_total"
 METRIC_CALLBACK_DURATION = "deisa_callback_duration_seconds"
 METRIC_CALLBACK_EXCEPTIONS = "deisa_callback_exceptions_total"
+
+# How many not-yet-consumed timestep arrivals Deisa remembers for ``deisa_timestep_lag_seconds``. Arrivals are
+# keyed by ``(array, timestep)`` and consumed one by one, so a pipelined event cannot overwrite the arrival of the
+# event still being processed; the bound only matters for timesteps that no callback ever consumes (e.g. a
+# window that never fills).
+MAX_TRACKED_TIMESTEP_ARRIVALS = 256
 
 # Prometheus-safe metric name and ILP-clean measurement: no escaping needed downstream.
 KEY_PATTERN = re.compile(r"[a-zA-Z_][a-zA-Z0-9_]*\Z")
@@ -82,17 +89,20 @@ def validate_key(key: Any) -> str:
 def coerce_value(value: Any) -> float:
     """Coerce an export value to ``float``.
 
-    Accepted: ``int``, ``float``, ``bool`` and numpy scalars. Anything else (arrays, lists, strings, objects) is a
-    user bug and fails fast at the call site.
+    Accepted: ``int``, ``float``, ``bool`` and the numpy float/integer/bool scalars (anything that is a real
+    scalar). Anything else — arrays, lists, strings, complex numbers, objects — is a user bug and fails fast at
+    the call site.
 
     - ``:param value:`` Candidate metric value.
     - ``:raises TypeError:`` ``value`` is not a real scalar.
     """
-    if isinstance(value, (bool, int, float, np.generic)) and not isinstance(value, np.ndarray):
+    # ``numbers.Real`` covers int/float/bool and the numpy float/integer scalars, and excludes complex (which
+    # ``float()`` would silently truncate to its real part), strings (which ``float()`` would parse) and ndarrays.
+    if isinstance(value, (numbers.Real, np.bool_)) and not isinstance(value, np.ndarray):
         return float(value)
     raise TypeError(
         f"invalid export value of type {type(value).__name__}: metric values must be a real scalar "
-        f"(int, float, bool or a numpy scalar); reduce arrays first, e.g. "
+        f"(int, float, bool or a numpy scalar — not complex, str or array); reduce arrays first, e.g. "
         f"deisa.export('temperature_sum', arr.sum().compute(), timestep=t)"
     )
 
