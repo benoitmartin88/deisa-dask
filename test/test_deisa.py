@@ -32,7 +32,9 @@ import gc
 import json
 import logging
 import os.path
+import threading
 import time
+import urllib.request
 from collections import deque
 from typing import Any, Dict, List
 
@@ -56,6 +58,7 @@ from utils import (
 
 from deisa.dask import Bridge, Deisa
 from deisa.dask.deisa import DEFAULT_SLIDING_WINDOW_SIZE
+from deisa.dask.export import InfluxExporter, PrometheusExporter
 from deisa.dask.precompute_analyzer import RawFieldReadError, UnsupportedReductionError
 from deisa.dask.utils import build_deisa_array
 
@@ -1059,3 +1062,79 @@ class TestUsingDaskCluster:
             assert x_t == y_t, f"callback received inconsistent iterations: x at {x_t}, y at {y_t}"
 
         async_close_bridges(sim.bridges, 1)
+
+
+# ---------------------------------------------------------------------------
+# Deisa(export=...) integration: real construction against a live cluster
+# ---------------------------------------------------------------------------
+@pytest.mark.timeout(120)
+@pytest.mark.xdist_group(name="serial")
+class TestDeisaExportCtor:
+    @pytest.fixture(scope="class")
+    def env_setup_tcp_cluster(self):
+        cluster = LocalCluster(
+            n_workers=1,
+            threads_per_worker=1,
+            processes=True,
+            dashboard_address=":0",
+            worker_dashboard_address=":0",
+            host="127.0.0.1",
+            scheduler_port=0,
+        )
+        client = Client(cluster)
+        client.wait_for_workers(1, timeout=20)
+        yield cluster
+        cluster.close()
+
+    def test_ctor_export_inert_by_default(self, env_setup_tcp_cluster):
+        """The default client is inert: no exporter, no store, no export thread, and export() is a no-op."""
+        os.environ["DEISA_DASK_SCHEDULER_ADDRESS"] = env_setup_tcp_cluster.scheduler_address
+        deisa = Deisa(wait_for_go=False)
+        assert deisa._exporter is None
+        assert deisa._store is None
+        # No export backend thread was started (the Dask client's own machinery is not ours to count).
+        assert [t.name for t in threading.enumerate() if t.name.startswith("deisa-export")] == []
+        # Inert means inert: even invalid arguments do not raise (nothing is validated, nothing is recorded).
+        deisa.export("not a valid key", object(), timestep=1)
+        assert deisa._store is None
+
+    def test_ctor_export_influx_sugar_appends_ilp(self, env_setup_tcp_cluster, tmp_path):
+        """``export="influx"`` is wired end-to-end: the constructor starts the file backend and samples land."""
+        os.environ["DEISA_DASK_SCHEDULER_ADDRESS"] = env_setup_tcp_cluster.scheduler_address
+        path = tmp_path / "deisa-metrics.inp"
+        deisa = Deisa(wait_for_go=False, export="influx", export_path=str(path), export_flush_every=1)
+        try:
+            assert isinstance(deisa._exporter, InfluxExporter)
+            deisa.export("ctor_metric", 1.5, timestep=2)
+            deisa._on_timestep_received(
+                "temperature", 2, [{"chunk_position": (0, 0), "shape": (4, 4), "dtype": "float64"}]
+            )
+        finally:
+            deisa._stop_exporter()
+        lines = path.read_text().splitlines()
+        assert any(line.startswith("ctor_metric,timestep=2 value=1.5 ") for line in lines), lines
+        assert any(line.startswith("deisa_timestep,timestep=2,array=temperature value=2.0 ") for line in lines), lines
+
+    def test_ctor_export_prometheus_sugar_serves_metrics(self, env_setup_tcp_cluster):
+        """``export="prometheus"`` binds a port at construction and serves the recorded gauges."""
+        pytest.importorskip("prometheus_client")
+        os.environ["DEISA_DASK_SCHEDULER_ADDRESS"] = env_setup_tcp_cluster.scheduler_address
+        deisa = Deisa(wait_for_go=False, export="prometheus", export_host="127.0.0.1")
+        try:
+            assert isinstance(deisa._exporter, PrometheusExporter)
+            deisa.export("ctor_metric", 2.5, timestep=1)
+            url = f"http://127.0.0.1:{deisa._exporter.port}/metrics"
+            with urllib.request.urlopen(url, timeout=10) as response:
+                body = response.read().decode()
+        finally:
+            deisa._stop_exporter()
+        assert 'ctor_metric{array="",callback=""} 2.5' in body, body
+
+    def test_ctor_export_unknown_backend_fails_fast(self):
+        """A bad ``export=`` value is a configuration error: it raises out of the constructor (no cluster needed)."""
+        with pytest.raises(ValueError, match="unknown export backend"):
+            Deisa(export="grafana")
+
+    def test_ctor_export_kwarg_without_export_fails_fast(self):
+        with pytest.raises(ValueError, match="require export="):
+            Deisa(export_path="/tmp/unused.inp")

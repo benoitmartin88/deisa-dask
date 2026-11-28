@@ -18,6 +18,19 @@ Types of changes:
 
 ### Added
 
+- Metric export to Grafana, client-side only: `Deisa(export=...)` with `None` (default, fully inert), the string
+  sugar `"prometheus"`/`"influx"`, or an `Exporter` instance, plus the `deisa.export(key, value, *,
+  timestep=...)` callback API for user-defined metrics (auto-tagged with the running `callback` and the
+  triggering `array`). New `deisa.dask.export` package: the `Exporter` ABC (fail-fast `start()`,
+  log-and-degrade `stop()`/`export()`), the thread-safe `SampleStore` keyed by `(key, timestep)` (last-write-wins
+  duplicates, debug log), `PrometheusExporter` (stdlib HTTP `/metrics` endpoint backed by the optional
+  `prometheus_client`, gauges labeled `callback`/`array`) and `InfluxExporter` (InfluxDB line protocol appended to
+  a file, batched by `flush_every`, `timestep` as a tag, no extra dependency). Built-in client-side metrics,
+  recorded where the Deisa client already observes a cycle: `deisa_timestep{array}`,
+  `deisa_timestep_lag_seconds`, `deisa_chunks_received_total{array}`, `deisa_chunks_received_bytes_total{array}`,
+  `deisa_callback_duration_seconds{callback}` and `deisa_callback_exceptions_total{callback}`. Dask's own
+  scheduler/worker `dask_*` metrics are documented, not re-exposed. New optional extra `deisa-dask[metrics]`
+  (`prometheus_client`).
 - `deisa.dask.bridge.send`: zero-copy scatter path when the receiving worker is process-local.
 
 ### Fixed

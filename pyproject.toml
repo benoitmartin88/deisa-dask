@@ -29,6 +29,11 @@ test = [
     "pytest-timeout",
     "pytest-xdist"
 ]
+# Metric export to Prometheus/Grafana: the Prometheus backend renders through prometheus_client. The Influx file
+# backend (the restricted-environment answer) needs nothing extra.
+metrics = [
+    "prometheus_client",
+]
 benchmark = [
     "pytest",
     "pytest-benchmark",
@@ -44,7 +49,7 @@ package-dir = { "" = "src" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["deisa.dask"]
+include = ["deisa.dask", "deisa.dask.export"]
 
 [tool.setuptools.dynamic]
 version = { attr = "deisa.dask.__version__.__version__" }
