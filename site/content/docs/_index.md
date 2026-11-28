@@ -51,6 +51,7 @@ Dive right into the following section to get started:
 
 {{< cards >}}
   {{< card link="getting-started" title="Getting Started" icon="document-text" subtitle="Learn how to use deisa-dask on a simple code example." >}}
+  {{< card link="metrics" title="Metrics & Grafana" icon="chart-bar" subtitle="Export callback results and built-in metrics to Prometheus or InfluxDB and watch them in Grafana." >}}
 {{< /cards >}}
 
 [PDI]: https://pdi.dev
