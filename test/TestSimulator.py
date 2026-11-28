@@ -38,6 +38,7 @@ from numpy import dtype, float64, ndarray
 from utils import FakeCartComm, FakeComm, async_close_bridges, async_map
 
 from deisa.dask import Bridge
+from deisa.dask.utils import called_from_event_loop
 
 logger = logging.getLogger(__name__)
 
@@ -67,6 +68,20 @@ class TestSimulation:
         self.bridges = async_map(range(nb_mpi_ranks), _make_bridge)
 
     def __del__(self):
+        """Close the simulation's bridges, unless that could only block.
+
+        Mirrors ``Bridge.__del__``: the close synchronizes the bridges (an MPI barrier) and the scheduler
+        (``set_bridges_done`` -> ``Client.sync()``), so it must not run while the interpreter is shutting down (peer
+        ranks may already be gone) nor from inside an event-loop callback (``Client.sync()`` would wait for the very
+        loop that is blocked in it). Skipping is always better than hanging: a blocked destructor freezes whichever
+        test happens to trigger the collection.
+        """
+        if sys.is_finalizing():
+            logger.debug("TestSimulation.__del__ during interpreter shutdown: skipping bridge close()")
+            return
+        if called_from_event_loop():
+            logger.debug("TestSimulation.__del__ from inside an event-loop callback: skipping bridge close()")
+            return
         try:
             async_close_bridges(self.bridges, timestep=sys.maxsize)
         except Exception as e:

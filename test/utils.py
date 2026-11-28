@@ -27,11 +27,13 @@
 # POSSIBILITY OF SUCH DAMAGE.
 # =============================================================================
 import asyncio
+import contextvars
 import multiprocessing
 import queue
 import textwrap
 import threading
 import time
+import weakref
 from typing import Any, Callable, Dict, List, Literal, Optional, Sequence
 
 import dask.array as da
@@ -76,18 +78,123 @@ def dask_array_element_wise_equal(a, b):
     return (a.compute() == b.compute()).all(), "a and b are not equal"
 
 
+class CollectiveAborted(RuntimeError):
+    """A communicator collective failed because another participating rank did.
+
+    Raised inside the threads that were still waiting in a collective after one of their peers raised: the collective
+    can never complete (the missing rank has already left it), so waiting is pointless.
+    """
+
+
+# Communicators that may have a thread blocked in a collective right now. Weak so a leaked (or already collected)
+# simulation cannot keep its communicator state alive; only the abort path below ever iterates it.
+_LIVE_COMM_STATES: "weakref.WeakSet[FakeComm.State]" = weakref.WeakSet()
+
+
+class _CollectiveStep:
+    """Bookkeeping for one collective step: lets a failed rank unblock its peers.
+
+    One instance per step, handed to each of the step's threads. ``failure`` is set by the rank that raised; the ranks
+    still parked in a collective read it and raise ``CollectiveAborted`` instead of waiting for a rank that already
+    left the collective. ``:param failure:`` the first exception raised by any rank of the step.
+    """
+
+    __slots__ = ("failure",)
+
+    def __init__(self) -> None:
+        self.failure: Optional[BaseException] = None
+
+
+# Per-thread view of the step that thread belongs to. ``asyncio.to_thread`` copies the context, so setting this before
+# the tasks are created makes it visible inside every participant without threading it through user code.
+_CURRENT_STEP: "contextvars.ContextVar[Optional[_CollectiveStep]]" = contextvars.ContextVar(
+    "deisa_collective_step", default=None
+)
+
+
+def _step_failure() -> Optional[BaseException]:
+    """Return the failure of the collective step this thread belongs to, if it already happened."""
+    step = _CURRENT_STEP.get()
+    return None if step is None else step.failure
+
+
+def _abort_blocked_collectives(exc: BaseException) -> None:
+    """Abort every communicator whose threads are blocked in a collective.
+
+    Called when one thread of a collective step failed: its peers are still inside a collective (``bcast``, ``gather``,
+    ``barrier``, ...) that lost a participant and therefore can never complete. Aborting the state wakes them up with
+    ``CollectiveAborted`` so the step ends instead of blocking the thread forever. This mirrors what MPI does on a
+    failed rank (abort the job); without it, one transient error parks an xdist worker mid-test forever, so the
+    controller waits for a test result that never comes and the whole run stalls with no failing test to point at.
+    """
+    for state in list(_LIVE_COMM_STATES):
+        if state.waiters:
+            state.abort(exc)
+
+
+def _run_collective(coro_factory) -> Any:
+    """Run one collective step (a gather of thread-bound communicator calls) to completion or a clean failure.
+
+    ``:param coro_factory:`` zero-argument callable returning the awaitable that gathers the step's threads.
+
+    Unlike ``asyncio.run`` this cannot outlive its own executors: when one participant raises, its peers are still
+    blocked in a collective that can never complete, and ``asyncio.run``'s shutdown joins them forever. Here the failed
+    step is published and the blocked communicators are aborted first (see ``_abort_blocked_collectives``), so the
+    survivors raise and the joining shutdown is bounded.
+    """
+    step = _CollectiveStep()
+    reset = _CURRENT_STEP.set(step)
+    loop = asyncio.new_event_loop()
+    try:
+        return loop.run_until_complete(coro_factory())
+    except BaseException as exc:
+        step.failure = exc
+        _abort_blocked_collectives(exc)
+        raise
+    finally:
+        _CURRENT_STEP.reset(reset)
+        try:
+            loop.run_until_complete(loop.shutdown_default_executor())
+            loop.run_until_complete(loop.shutdown_asyncgens())
+        finally:
+            loop.close()
+            asyncio.set_event_loop(None)
+
+
+def _run_participant(step: Optional[_CollectiveStep], func, *args, **kwargs) -> Any:
+    """Run one rank's part of a collective step, publishing its failure for the ranks still in a collective."""
+    try:
+        return func(*args, **kwargs)
+    except BaseException as exc:
+        if step is not None and step.failure is None:
+            step.failure = exc
+        raise
+
+
+async def _gather_participants(func, items, *args, **kwargs):
+    """Gather one thread per participant of the current collective step.
+
+    ``:param func:`` the per-rank call (a ``Bridge`` method, typically), ``:param items:`` its per-rank argument.
+    Failures are published on the step (see ``_run_participant``) so the other ranks leave their collective.
+    """
+    step = _CURRENT_STEP.get()
+    return await asyncio.gather(
+        *[asyncio.to_thread(_run_participant, step, func, item, *args, **kwargs) for item in items]
+    )
+
+
 def async_map(iterable, func, *args, **kwargs):
     async def _f():
-        return await asyncio.gather(*[asyncio.to_thread(func, item, *args, **kwargs) for item in iterable])
+        return await _gather_participants(func, list(iterable), *args, **kwargs)
 
-    return asyncio.run(_f())
+    return _run_collective(_f)
 
 
 def async_close_bridges(bridges: List[Bridge], timestep: int):
     async def _close_bridges():
-        await asyncio.gather(*[asyncio.to_thread(bridge.close, timestep=timestep) for bridge in bridges])
+        return await _gather_participants(Bridge.close, bridges, timestep=timestep)
 
-    asyncio.run(_close_bridges())
+    return _run_collective(_close_bridges)
 
 
 def run_on_all_ranks(comm_builder, fn):
@@ -196,6 +303,45 @@ class FakeComm(ICommunicator):
             self.freed = False
             self.free_phase_done = False
 
+            # collective failure state: set by ``abort`` when a rank leaves a collective it entered, so the ranks still
+            # waiting inside it raise ``CollectiveAborted`` instead of waiting for a participant that will never come.
+            self.aborted: Optional[BaseException] = None
+            self.waiters = 0
+
+            _LIVE_COMM_STATES.add(self)
+
+        def abort(self, exc: BaseException) -> None:
+            """Abort the communicator: wake every thread blocked in a collective and make it raise.
+
+            ``:param exc:`` the failure that made the current collective impossible to complete.
+            """
+            with self.condition:
+                if self.aborted is None:
+                    self.aborted = exc
+                self.condition.notify_all()
+
+        def wait_collective(self, predicate) -> None:
+            """Wait for ``predicate`` (a collective's completion condition) or fail when the collective is impossible.
+
+            Must be called with ``self.condition`` held, like every other collective update. ``:param predicate:``
+            zero-argument callable returning True once the collective completed for this rank.
+
+            The wait ends early when another rank of the same step failed (``_COLLECTIVE_STEP_FAILURE``) or when this
+            communicator was aborted: the collective can then never complete, so raising is the only way out.
+            """
+            self.waiters += 1
+            try:
+                self.condition.wait_for(lambda: predicate() or self.aborted is not None or _step_failure() is not None)
+            finally:
+                self.waiters -= 1
+
+            if not predicate():
+                failure = self.aborted or _step_failure()
+                if failure is not None:
+                    raise CollectiveAborted(
+                        "a participating rank failed, so this collective can never complete"
+                    ) from failure
+
     def __init__(self, state: State, rank: int):
         self._state = state
         self._rank = rank
@@ -224,7 +370,7 @@ class FakeComm(ICommunicator):
                 state.gather_result = [state.gather_data[r] for r in range(state.size)]
                 state.condition.notify_all()
             else:
-                state.condition.wait_for(lambda: state.gather_result is not None)
+                state.wait_collective(lambda: state.gather_result is not None)
 
             result = state.gather_result
 
@@ -237,7 +383,7 @@ class FakeComm(ICommunicator):
                 state.gather_generation += 1
                 state.condition.notify_all()
             else:
-                state.condition.wait_for(lambda: state.gather_generation != generation)
+                state.wait_collective(lambda: state.gather_generation != generation)
 
         return result if self._rank == root else None
 
@@ -253,7 +399,7 @@ class FakeComm(ICommunicator):
                 state.bcast_ready = True
                 state.condition.notify_all()
             else:
-                state.condition.wait_for(lambda: state.bcast_ready)
+                state.wait_collective(lambda: state.bcast_ready)
 
             result = state.bcast_value
 
@@ -266,7 +412,7 @@ class FakeComm(ICommunicator):
                 state.bcast_generation += 1
                 state.condition.notify_all()
             else:
-                state.condition.wait_for(lambda: state.bcast_generation != generation)
+                state.wait_collective(lambda: state.bcast_generation != generation)
 
             return result
 
@@ -283,7 +429,7 @@ class FakeComm(ICommunicator):
                 state.barrier_generation += 1
                 state.condition.notify_all()
             else:
-                state.condition.wait_for(lambda: state.barrier_generation != generation)
+                state.wait_collective(lambda: state.barrier_generation != generation)
 
     def Split(self, color: Any, key: int = 0) -> Optional["FakeComm"]:
         self._check_valid()
@@ -319,7 +465,7 @@ class FakeComm(ICommunicator):
                 state.condition.notify_all()
 
             else:
-                state.condition.wait_for(lambda: state.split_comms is not None)
+                state.wait_collective(lambda: state.split_comms is not None)
 
             result = state.split_comms[self._rank]
 
@@ -332,7 +478,7 @@ class FakeComm(ICommunicator):
                 state.split_generation += 1
                 state.condition.notify_all()
             else:
-                state.condition.wait_for(lambda: state.split_generation != generation)
+                state.wait_collective(lambda: state.split_generation != generation)
 
             return result
 
@@ -355,7 +501,7 @@ class FakeComm(ICommunicator):
                 state.condition.notify_all()
 
             else:
-                state.condition.wait_for(lambda: state.free_generation != generation)
+                state.wait_collective(lambda: state.free_generation != generation)
 
             # ONLY AFTER ALL RANKS PASSED BARRIER:
             state.freed = True

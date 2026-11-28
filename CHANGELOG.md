@@ -22,6 +22,12 @@ Types of changes:
 
 ### Fixed
 
+- test: the full suite no longer stalls under `pytest -n auto --dist loadgroup`. When one rank of a collective step
+  raised, the other ranks stayed blocked in a `FakeComm` collective that could never complete and `asyncio.run`'s
+  executor shutdown joined those threads forever, so an xdist worker never reported its test: the controller waited
+  for a result that never came and the run hung at ~99% with nothing failing. A failed step now aborts the blocked
+  collectives (`CollectiveAborted`) instead of relying on a wall clock, and `TestSimulation.__del__` no longer runs a
+  blocking close at interpreter shutdown or from an event-loop callback (same rule as `Bridge.__del__`).
 - Bridge: internal clients no longer become the process-wide Dask default (`set_as_default=False`); `_get_actor`
   scopes its client with `as_current()` because `Lock` resolves from the current client.
 - Bridge: an idle client that lost its scheduler now closes itself instead of holding the global scheduler
