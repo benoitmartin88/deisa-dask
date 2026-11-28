@@ -61,6 +61,12 @@ Rules worth knowing:
   `export="influx"` accepts `export_path` / `export_flush_every`. Passing an
   Influx-only setting to the Prometheus backend (or the reverse) raises
   `ValueError` instead of being silently ignored.
+- `export_flush_every` is a **latency knob**, not just a batching one: the
+  buffer is flushed by whichever thread writes the record that fills it, and
+  the built-in metrics are written on the event loop that dispatches callbacks,
+  so `export_flush_every=1` (what `example/grafana/analysis.py` uses for a
+  responsive dashboard) means up to three `write()`+`flush()` per received
+  event. On a large cluster prefer the default (16) or a few dozen.
 - `start()` may raise — an unwritable path, a port already in use or a missing
   `prometheus_client` fails **at configuration time**, in the `Deisa`
   constructor, not hours into a simulation.
@@ -89,8 +95,9 @@ Signature: `deisa.export(key, value, *, timestep)`.
   happens downstream. Anything else raises `ValueError` with a corrective
   example.
 - **`value`** — a real scalar: `int`, `float`, `bool` or a numpy scalar,
-  coerced to `float`. Arrays, lists, strings and objects raise `TypeError`; reduce
-  first (`latest.sum().compute()`, not `latest`).
+  coerced to `float`. Arrays (including 0-d arrays), lists, strings, complex
+  numbers and objects raise `TypeError`; reduce first (`latest.sum().compute()`,
+  not `latest`).
 - **`timestep`** — **required and keyword-only**, an `int`. Deisa never stamps
   a sample implicitly: a window mean over t-2..t belongs to a timestep *you*
   choose, and silently labelling it `t` would produce a plausible-looking,
@@ -100,9 +107,16 @@ Signature: `deisa.export(key, value, *, timestep)`.
 Behaviour:
 
 - Samples are stored keyed by `(key, timestep)`; a duplicate in the same cycle
-  is last-write-wins (debug log). Out-of-order timesteps are stored as-is —
-  TSDBs handle them (InfluxDB overwrites identical timestamps, Prometheus is
-  pull-based).
+  is last-write-wins (debug log). Out-of-order timesteps are stored as-is — the
+  InfluxDB sink keeps its point timestamp, so a rewritten sample overwrites the
+  same point instead of adding a second one; Prometheus is pull-based and only
+  ever shows the newest value per series.
+- Memory is bounded, not proportional to the run length: the store keeps the
+  1024 newest timesteps (older ones are dropped as new ones arrive) plus the
+  newest value per series (`key` + `callback`/`array` labels), and a Prometheus
+  scrape renders that per-series view — one gauge update per series, whatever
+  the number of timesteps already written. Use the Influx file backend if you
+  need the full history.
 - Every user sample is auto-tagged with the running `callback` and the
   triggering `array`, so dashboards can group by callback without the callback
   doing anything.
@@ -136,7 +150,7 @@ bridge/simulation change:
 | Metric | Labels | Meaning |
 |---|---|---|
 | `deisa_timestep` | `array` | latest timestep received per array |
-| `deisa_timestep_lag_seconds` | `array`, `callback` | wall time from timestep arrival to callback completion |
+| `deisa_timestep_lag_seconds` | `array`, `callback` | wall time from that timestep's arrival to callback completion (one sample per `(array, timestep)`, even when the next timestep arrives first) |
 | `deisa_chunks_received_total` | `array` | cumulative chunks received |
 | `deisa_chunks_received_bytes_total` | `array` | cumulative bytes received |
 | `deisa_callback_duration_seconds` | `array`, `callback` | per-callback duration |
@@ -160,9 +174,13 @@ docker compose up -d          # example/grafana/docker-compose.yml: Prometheus +
 # Grafana: http://localhost:3000, dashboard "deisa-dask — in situ metrics"
 ```
 
-Prometheus scrapes three jobs (`example/grafana/prometheus.yml`):
-`dask-scheduler:8787`, the worker dashboard port (`8788`, which is also its
-`/metrics`), and the Deisa client exporter (`9100`).
+Prometheus scrapes three jobs (`example/grafana/prometheus.yml`), all reached
+from the compose network through `host.docker.internal` because the Dask
+processes run on the host: `host.docker.internal:8787` (scheduler dashboard
+port), `host.docker.internal:8788` (worker dashboard port, which is also its
+`/metrics`), and `host.docker.internal:9100` (the Deisa client exporter). If
+Prometheus runs directly on the host instead of in compose, replace
+`host.docker.internal` with `localhost`.
 
 ### 2. User-controlled cluster — head-node scrape
 
@@ -193,10 +211,13 @@ the parallel file system, and nothing else happens during the run.
 deisa = Deisa(export="influx", export_path="/scratch/run17/deisa-metrics.inp", export_flush_every=64)
 ```
 
-After the run, copy the file to the machine that runs InfluxDB and ingest it:
+After the run, copy the file to the machine that runs InfluxDB and ingest it
+(`example/grafana/ingest-influx.sh` wraps the same command, taking the token
+from `$INFLUX_TOKEN`):
 
 ```bash
-influx write --bucket deisa --file deisa-metrics.inp
+influx write --host http://localhost:8086 --org deisa --token "$INFLUX_TOKEN" \
+    --bucket deisa --file deisa-metrics.inp
 ```
 
 Grafana then reads the bucket through its native InfluxDB (Flux) datasource:

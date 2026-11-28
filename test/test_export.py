@@ -38,6 +38,7 @@ import asyncio
 import contextlib
 import logging
 import re
+import socket
 import sys
 import threading
 import urllib.error
@@ -55,6 +56,7 @@ from deisa.dask.deisa import _payload_stats
 from deisa.dask.export import Exporter, InfluxExporter, PrometheusExporter, SampleStore, make_exporter
 from deisa.dask.export.metrics import (
     EXPORT_CONTEXT,
+    MAX_TRACKED_TIMESTEP_ARRIVALS,
     METRIC_BYTES_RECEIVED,
     METRIC_CALLBACK_DURATION,
     METRIC_CALLBACK_EXCEPTIONS,
@@ -65,6 +67,7 @@ from deisa.dask.export.metrics import (
     coerce_value,
     validate_key,
 )
+from deisa.dask.export.store import DEFAULT_MAX_TIMESTEPS
 
 META_A = {"a": {"global_shape": (8, 8), "chunk_shape": (4, 4)}}
 META_AB = {
@@ -314,15 +317,53 @@ class TestSampleStore:
         assert len(store.drain(limit=2)) == 2
         assert store.pending() == 3
 
+    def test_duplicate_keeps_the_original_record_timestamp(self):
+        # Last-write-wins must hold at the sink too: InfluxDB overwrites a point only when the timestamp matches.
+        store = SampleStore()
+        first = store.write("k", 1.0, timestep=7)
+        second = store.write("k", 2.0, timestep=7)
+        assert second.value == 2.0
+        assert second.timestamp == first.timestamp
+        # The pending view holds the rewritten record (last value, original timestamp), not both.
+        assert [(sample.value, sample.timestamp) for sample in store.drain()] == [(2.0, first.timestamp)]
+
+    def test_an_explicit_timestamp_is_not_overwritten(self):
+        store = SampleStore()
+        store.write("k", 1.0, timestep=7, timestamp=100.0)
+        sample = store.write("k", 2.0, timestep=7, timestamp=200.0)
+        assert sample.timestamp == 200.0
+
+    def test_latest_keeps_one_entry_per_series(self):
+        store = SampleStore()
+        for timestep in range(50):
+            store.write("metric", float(timestep), timestep=timestep, tags={"array": "a"})
+            store.write("metric", float(timestep), timestep=timestep, tags={"array": "b"})
+            store.write("other", 1.0, timestep=timestep)
+        latest = {(sample.key, sample.tags["array"] if sample.tags else "") for sample in store.latest()}
+        assert latest == {("metric", "a"), ("metric", "b"), ("other", "")}
+        values = {(sample.key, sample.tags.get("array", "")): sample.value for sample in store.latest()}
+        assert values[("metric", "a")] == 49.0
+
+    def test_history_is_capped_to_max_timesteps(self):
+        store = SampleStore(max_timesteps=3)
+        for timestep in range(10):
+            store.write("metric", float(timestep), timestep=timestep)
+        assert len(store) == 3
+        assert {sample.timestep for sample in store.snapshot()} == {7, 8, 9}
+        # The latest-per-series view is not pruned: pull backends still see the newest value.
+        assert [sample.value for sample in store.latest()] == [9.0]
+
+    def test_max_timesteps_must_be_positive(self):
+        with pytest.raises(ValueError, match="max_timesteps"):
+            SampleStore(max_timesteps=0)
+
 
 # --------------------------------------------------------------------------- Deisa.export API
 
 
 class TestDeisaExportApi:
-    def test_inert_by_default(self, tmp_path):
+    def test_inert_by_default(self):
         threads_before = threading.active_count()
-        store = SampleStore()
-        exporter = InfluxExporter(str(tmp_path / "deisa.inp"))
         # A client built with export=None must be fully inert: no exporter, no store, no threads, and
         # Deisa.export() is a no-op that does not even validate its arguments.
         d = _make_deisa(None)
@@ -331,8 +372,33 @@ class TestDeisaExportApi:
         assert threading.active_count() == threads_before
         d.export("not a valid key", object(), timestep=1)
         d.export("also-bad", [1, 2, 3], timestep="nope")
-        assert len(store) == 0
-        assert exporter.started is False
+        assert d._store is None
+        assert d._exporter is None
+        assert threading.active_count() == threads_before
+
+    def test_callback_path_is_inert_without_an_exporter(self):
+        # Nit 7: with export=None the callback path must not touch the export context nor read the clock.
+        completions = []
+        d = _make_deisa(None)
+        d._record_callback_completion = lambda *args, **kwargs: completions.append(args)
+        callback_id = _register(d, lambda window: None)
+        _run_one_callback(d, callback_id, "a", 1)
+        assert completions == []
+        assert EXPORT_CONTEXT.get() == (None, None)
+
+    def test_callback_path_records_completion_when_exporting(self, tmp_path):
+        # The guard must not disable the recording: with an exporter, the completion sample is written.
+        d = _make_deisa(InfluxExporter(str(tmp_path / "deisa.inp"), flush_every=1))
+        store = d._store
+        assert store is not None
+        try:
+            d._on_timestep_received("a", 5, _chunk_entries(1))
+            callback_id = _register(d, lambda window: None)
+            _run_one_callback(d, callback_id, "a", 5)
+            assert store.get(METRIC_CALLBACK_DURATION, 5) is not None
+            assert store.get(METRIC_TIMESTEP_LAG, 5) is not None
+        finally:
+            d._stop_exporter()
 
     @pytest.mark.parametrize("key", ["1abc", "a-b", "a b", "", "a.b", "a,b", "temperature sum", "é"])
     def test_invalid_keys_raise_value_error(self, key):
@@ -348,7 +414,21 @@ class TestDeisaExportApi:
             d.export(key, 1.0, timestep=1)
         d._stop_exporter()
 
-    @pytest.mark.parametrize("value", [np.array([1.0, 2.0]), [1.0], (1.0,), "1.0", None, object()])
+    @pytest.mark.parametrize(
+        "value",
+        [
+            np.array([1.0, 2.0]),
+            np.array(1.0),  # 0-d array: still an array, not a scalar
+            [1.0],
+            (1.0,),
+            "1.0",
+            None,
+            object(),
+            complex(1.0, 2.0),
+            np.complex128(1.0 + 2.0j),  # must not be silently truncated to its real part
+            np.str_("1"),  # must not be parsed into 1.0
+        ],
+    )
     def test_non_scalar_values_raise_type_error(self, value):
         d = _make_deisa(InfluxExporter("/dev/null"))
         with pytest.raises(TypeError, match="invalid export value"):
@@ -483,6 +563,46 @@ class TestInfluxExporterEndToEnd:
         # The escaping survives a round trip through the parser's tag split.
         assert parse_ilp_lines(raw)[0]["tags"]["timestep"] == "1"
 
+    def test_concurrent_writers_write_every_series_exactly_once(self, tmp_path):
+        # Finding 1: Deisa calls export() from the callback threads and the event loop, so _export/_flush must be
+        # serialized. Unsynchronized, a batch is written twice and a concurrently appended line is cleared unwritten
+        # (2 threads x 16-batch x 6000 samples produced 6016 lines before the fix).
+        path = tmp_path / "deisa-metrics.inp"
+        exporter = InfluxExporter(str(path), flush_every=16)
+        exporter.start()
+        store = SampleStore(max_timesteps=None)
+        n_threads, n_per_thread = 4, 400
+
+        def worker(worker_id: int) -> None:
+            for i in range(n_per_thread):
+                store.write(f"metric_{worker_id}", float(i), timestep=i, tags={"array": "a"})
+                exporter.export(store)
+
+        threads = [threading.Thread(target=worker, args=(worker_id,)) for worker_id in range(n_threads)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=30)
+        exporter.stop()
+
+        lines = parse_ilp_lines(path.read_text())
+        distinct = {(line["measurement"], line["tags"]["timestep"]) for line in lines}
+        assert len(lines) == n_threads * n_per_thread
+        assert len(distinct) == len(lines)
+        assert exporter.lines_written == n_threads * n_per_thread
+
+    def test_duplicate_rewrite_reaches_the_sink_as_one_point(self, tmp_path):
+        # Finding 5: a duplicate (key, timestep) is re-emitted, but with the original timestamp, so InfluxDB
+        # overwrites the point instead of keeping two conflicting values.
+        path = tmp_path / "deisa-metrics.inp"
+        d = _make_deisa(InfluxExporter(str(path), flush_every=1))
+        d.export("metric", 1.0, timestep=7)
+        d.export("metric", 2.0, timestep=7)
+        d._stop_exporter()
+        lines = parse_ilp_lines(path.read_text())
+        assert [line["value"] for line in lines] == [1.0, 2.0]
+        assert len({line["ts"] for line in lines}) == 1
+
 
 # --------------------------------------------------------------------------- Prometheus end-to-end
 
@@ -527,6 +647,86 @@ class TestPrometheusExporterEndToEnd:
 
     def test_empty_store_still_serves_metrics(self, exporter):
         assert self._scrape(exporter).strip() == ""
+
+    def test_render_does_not_walk_the_timestep_history(self, exporter, monkeypatch):
+        # Finding 2: only the newest value per series is observable, so a scrape must cost one step per series.
+        # 20 000 historical samples used to be re-rendered (86-134 ms per scrape) — snapshot() must not be used.
+        store = SampleStore(max_timesteps=None)
+        for timestep in range(20_000):
+            store.write("metric", float(timestep), timestep=timestep, tags={"array": "a"})
+        store.write("metric", 0.0, timestep=0, tags={"array": "b"})
+        exporter.export(store)
+
+        def _no_history_walk():
+            raise AssertionError("render() must not walk the (key, timestep) history")
+
+        monkeypatch.setattr(store, "snapshot", _no_history_walk)
+        body = exporter.render().decode()
+        rendered = [line for line in body.splitlines() if line.startswith("metric{")]
+        assert len(rendered) == 2
+        assert 'metric{array="a",callback=""} 19999.0' in body
+        assert 'metric{array="b",callback=""} 0.0' in body
+        # The HTTP path serves the same body.
+        assert 'metric{array="a",callback=""} 19999.0' in self._scrape(exporter)
+
+    def test_pull_export_does_not_accumulate_a_pending_view(self, exporter):
+        store = SampleStore()
+        for timestep in range(2000):
+            store.write("metric", float(timestep), timestep=timestep, tags={"array": "a"})
+            exporter.export(store)
+        assert store.pending() == 0
+        # The history is retained for diagnostics, but bounded by the store's retention, not by the run length.
+        assert len(store) == DEFAULT_MAX_TIMESTEPS
+
+    def test_concurrent_writers_and_scrapes(self, exporter):
+        store = SampleStore()
+        exporter.export(store)
+        errors: List[BaseException] = []
+
+        def writer(worker_id: int) -> None:
+            try:
+                for i in range(200):
+                    store.write(f"metric_{worker_id}", float(i), timestep=i, tags={"array": "a"})
+                    exporter.export(store)
+            except BaseException as e:  # pragma: no cover - only on a regression
+                errors.append(e)
+
+        def scraper() -> None:
+            try:
+                for _ in range(50):
+                    self._scrape(exporter)
+            except BaseException as e:  # pragma: no cover - only on a regression
+                errors.append(e)
+
+        threads = [threading.Thread(target=writer, args=(worker_id,)) for worker_id in range(3)]
+        threads.append(threading.Thread(target=scraper))
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=30)
+        assert errors == []
+        body = self._scrape(exporter)
+        assert 'metric_0{array="a",callback=""} 199.0' in body
+        assert 'metric_2{array="a",callback=""} 199.0' in body
+
+    def test_occupied_port_fails_fast(self):
+        pytest.importorskip("prometheus_client")
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as blocker:
+            blocker.bind(("127.0.0.1", 0))
+            blocker.listen(1)
+            port = blocker.getsockname()[1]
+            exporter = PrometheusExporter(host="127.0.0.1", port=port)
+            with pytest.raises(OSError):
+                exporter.start()
+        assert exporter.started is False
+        exporter.stop()  # a failed start leaves nothing to stop: no raise, no hang
+
+    def test_missing_prometheus_client_reports_the_fix(self, monkeypatch):
+        monkeypatch.setitem(sys.modules, "prometheus_client", None)  # makes ``import prometheus_client`` fail
+        exporter = PrometheusExporter(host="127.0.0.1", port=0)
+        with pytest.raises(ImportError, match=r"pip install 'deisa-dask\[metrics\]'"):
+            exporter.start()
+        assert exporter.started is False
 
     def test_stop_closes_the_port(self):
         pytest.importorskip("prometheus_client")
@@ -678,6 +878,34 @@ class TestBuiltinMetrics:
         assert d._store.get(METRIC_CHUNKS_RECEIVED, 1).value == 2.0
         assert d._store.get(METRIC_CHUNKS_RECEIVED, 2).value == 5.0
         assert d._store.get(METRIC_TIMESTEP, 2).value == 2.0
+
+    def test_lag_is_recorded_when_events_pipeline(self, tmp_path):
+        # Finding 3: the next event of an array arrives while the previous callback still runs (the normal case),
+        # so arrivals are keyed by (array, timestep). Keyed by array alone, neither lag sample was recorded.
+        path = tmp_path / "deisa-metrics.inp"
+        d = _make_deisa(InfluxExporter(str(path), flush_every=1))
+        callback_id = _register(d, lambda window: None)
+        d._on_timestep_received("a", 1, _chunk_entries(1))
+        d._on_timestep_received("a", 2, _chunk_entries(1))  # pipelined: arrives before callback 1 runs
+        _run_one_callback(d, callback_id, "a", 1)
+        _run_one_callback(d, callback_id, "a", 2)
+        d._stop_exporter()
+        lag_lines = [line for line in parse_ilp_lines(path.read_text()) if line["measurement"] == METRIC_TIMESTEP_LAG]
+        assert sorted(int(line["tags"]["timestep"]) for line in lag_lines) == [1, 2]
+        assert all(line["tags"]["array"] == "a" for line in lag_lines)
+        assert all(line["value"] >= 0.0 for line in lag_lines)
+        assert d._timestep_arrival == {}  # consumed one by one, so nothing is left over
+
+    def test_pending_arrivals_are_bounded(self, tmp_path):
+        # A timestep whose window never fills must not grow the arrival map forever.
+        d = _make_deisa(InfluxExporter(str(tmp_path / "deisa.inp"), flush_every=1))
+        for timestep in range(MAX_TRACKED_TIMESTEP_ARRIVALS + 50):
+            d._on_timestep_received("a", timestep, _chunk_entries(1))
+        d._stop_exporter()
+        assert len(d._timestep_arrival) == MAX_TRACKED_TIMESTEP_ARRIVALS
+        # The newest arrivals survive, the oldest are evicted.
+        assert ("a", MAX_TRACKED_TIMESTEP_ARRIVALS + 49) in d._timestep_arrival
+        assert ("a", 0) not in d._timestep_arrival
 
     def test_callback_exception_is_counted(self, tmp_path):
         def cb_raising(window):

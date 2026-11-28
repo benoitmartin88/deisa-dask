@@ -42,6 +42,29 @@ Types of changes:
 
 ### Fixed
 
+- export: `InfluxExporter` is thread-safe. `Deisa` writes samples from its callback threads and from the event
+  loop, and `_export`/`_flush` mutated the buffer, the file handle and `lines_written` unlocked, so a batch could
+  be written twice and a concurrently appended line cleared unwritten (2 threads x 6000 samples produced 6016 ILP
+  lines; the shipped example's evidence file already contained three duplicated points). All of it now happens
+  under one lock, and `Exporter.export` documents that it may be called concurrently.
+- export: a Prometheus scrape no longer costs O(run length). `render()` re-rendered every `(key, timestep)` sample
+  ever stored (86-134 ms per scrape at 20 000 samples) although only the newest value per series is observable; it
+  now renders a latest-per-series view maintained on write (one gauge update per series), the pull backend no
+  longer accumulates the change-ordered pending list, and `SampleStore` retains the newest 1024 timesteps by
+  default instead of growing without bound.
+- export: `deisa_timestep_lag_seconds` is recorded when events pipeline. Arrivals were keyed by array, so an event
+  arriving while the previous callback still ran overwrote it and both lag samples were dropped (17 samples where
+  24 were expected in the example run); arrivals are now keyed by `(array, timestep)` in a bounded map and consumed
+  by the callback of that timestep.
+- export: a duplicate `(key, timestep)` reaches the sink as one point, not two. `SampleStore.write` kept the new
+  wall-clock timestamp when a slot was rewritten, so InfluxDB stored two conflicting values for one
+  `(measurement, timestep)`; the rewritten record now keeps the original record timestamp, so the sink overwrites
+  the point (last-write-wins, as documented).
+- export: `Deisa(export=...)` knobs are explicit keyword-only parameters (`export`, `export_host`, `export_port`,
+  `export_path`, `export_flush_every`) instead of being popped from `**kwargs`, so they appear in the signature and
+  docs, and a typo (`Deisa(export_portt=9100)`) now raises `TypeError` instead of silently disabling export.
+  `deisa.export` also rejects complex and string values instead of truncating/parsing them, and the callback path
+  no longer touches the export context or the clock when export is disabled.
 - export: `PrometheusExporter` no longer hangs the exiting process. Its `_stop` waited for the `serve_forever`
   loop to acknowledge `shutdown()`, which never happens when the exporter is stopped from `Deisa.__del__` during
   interpreter finalization (a script that just exits after `execute_callbacks()`); the socket is now closed without

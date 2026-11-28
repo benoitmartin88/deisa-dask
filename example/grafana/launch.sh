@@ -37,13 +37,16 @@ sleep 2
 mpirun -np 1 python3 analysis.py &
 analysis_pid=$!
 
-mpirun -np 4 python3 simulation.py
+mpirun -np 4 python3 simulation.py &
 simulation_pid=$!
+
+# The simulation drives the run: wait for it explicitly, then retire the worker and let the analysis finish.
+wait "$simulation_pid"
 
 echo "kill worker PID: $worker_pid"
 kill "$worker_pid"
-echo "waiting for worker, analysis and simulation PIDs to finish"
-wait "$worker_pid" "$analysis_pid" "$simulation_pid"
+echo "waiting for worker and analysis PIDs to finish"
+wait "$worker_pid" "$analysis_pid"
 echo "kill scheduler PID: $scheduler_pid"
 kill "$scheduler_pid"
 

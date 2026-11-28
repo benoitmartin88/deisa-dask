@@ -29,6 +29,7 @@
 import abc
 import asyncio
 import gc
+import inspect
 import json
 import logging
 import os.path
@@ -1138,3 +1139,22 @@ class TestDeisaExportCtor:
     def test_ctor_export_kwarg_without_export_fails_fast(self):
         with pytest.raises(ValueError, match="require export="):
             Deisa(export_path="/tmp/unused.inp")
+
+    def test_export_parameters_are_explicit_keyword_only(self):
+        """Finding 4: the export knobs are visible in the signature (docs, IDE, TypeError on a typo)."""
+        parameters = inspect.signature(Deisa.__init__).parameters
+        for name, default in (
+            ("export", None),
+            ("export_host", None),
+            ("export_port", None),
+            ("export_path", None),
+            ("export_flush_every", None),
+        ):
+            assert name in parameters, f"{name} is not an explicit parameter of Deisa.__init__"
+            assert parameters[name].kind is inspect.Parameter.KEYWORD_ONLY
+            assert parameters[name].default is default
+        # A stray ``export...`` keyword is a typo, not a second way of configuring the exporter.
+        with pytest.raises(TypeError, match="unexpected export parameter"):
+            Deisa(export_portt=9100)
+        with pytest.raises(TypeError, match="unexpected export parameter"):
+            Deisa(exports="prometheus")
