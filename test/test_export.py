@@ -38,6 +38,7 @@ import asyncio
 import contextlib
 import logging
 import re
+import sys
 import threading
 import urllib.error
 import urllib.request
@@ -543,6 +544,60 @@ class TestPrometheusExporterEndToEnd:
             return False
 
         assert wait_for(_refused, timeout=5), "the metrics port is still accepting connections after stop()"
+
+    def test_stop_skips_waiting_for_a_frozen_loop_at_finalization(self, monkeypatch):
+        # ``Deisa.__del__`` stops the exporter during interpreter finalization, when the serve_forever thread is
+        # already frozen: waiting for it (shutdown/join) would hang the exiting process forever. Closing the
+        # socket is all that is needed then.
+        exporter = PrometheusExporter(host="127.0.0.1", port=0)
+        calls: List[str] = []
+
+        class _Server:
+            def shutdown(self) -> None:
+                raise AssertionError("shutdown() waits for the frozen serve_forever loop")
+
+            def server_close(self) -> None:
+                calls.append("close")
+
+        class _FrozenThread:
+            def is_alive(self) -> bool:
+                return True
+
+            def join(self, timeout=None) -> None:
+                raise AssertionError("join() waits for the frozen serve_forever loop")
+
+        exporter._started = True
+        exporter._server = _Server()
+        exporter._thread = _FrozenThread()
+        monkeypatch.setattr(sys, "is_finalizing", lambda: True)
+        exporter.stop()
+        assert calls == ["close"]
+
+    def test_stop_asks_a_live_loop_to_stop(self, monkeypatch):
+        # Outside finalization the serve_forever loop can acknowledge: stop() must still ask it to (and join it).
+        exporter = PrometheusExporter(host="127.0.0.1", port=0)
+        calls: List[str] = []
+
+        class _Server:
+            def shutdown(self) -> None:
+                calls.append("shutdown")
+
+            def server_close(self) -> None:
+                calls.append("close")
+
+        class _LiveThread:
+            def is_alive(self) -> bool:
+                return True
+
+            def join(self, timeout=None) -> None:
+                calls.append("join")
+
+        exporter._started = True
+        exporter._server = _Server()
+        exporter._thread = _LiveThread()
+        monkeypatch.setattr(sys, "is_finalizing", lambda: False)
+        exporter.stop()
+        assert calls == ["shutdown", "close", "join"]
 
 
 # --------------------------------------------------------------------------- built-in metrics

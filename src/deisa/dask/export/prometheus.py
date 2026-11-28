@@ -31,6 +31,7 @@
 from __future__ import annotations
 
 import logging
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, Optional
@@ -138,9 +139,15 @@ class PrometheusExporter(Exporter):
         server, thread = self._server, self._thread
         self._server, self._thread = None, None
         if server is not None:
-            server.shutdown()
+            # ``shutdown()`` blocks until the ``serve_forever`` loop acknowledges it, and never returns if that
+            # loop cannot run any more. That is the normal case when the exporter is stopped from
+            # ``Deisa.__del__`` during interpreter finalization: daemon threads (ours) are frozen before
+            # finalizers run, so a script that simply exits after ``execute_callbacks()`` would hang forever
+            # here. Ask only a live loop to stop; closing the socket is enough when it cannot answer.
+            if thread is not None and thread.is_alive() and not sys.is_finalizing():
+                server.shutdown()
             server.server_close()
-        if thread is not None:
+        if thread is not None and thread.is_alive() and not sys.is_finalizing():
             thread.join(timeout=5)
         with self._gauge_lock:
             self._gauges.clear()
