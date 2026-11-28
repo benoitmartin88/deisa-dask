@@ -1,0 +1,139 @@
+# Grafana export example
+
+In situ metrics from a Deisa run, on a Grafana dashboard. This example streams
+per-timestep reduction results out of a 4-rank MPI simulation and shows them next
+to the built-in Deisa metrics (timesteps, lag, callback duration/exceptions,
+chunks and bytes received) and Dask's own scheduler/worker metrics.
+
+The complete API documentation is the [Metrics & Grafana](../../site/content/docs/metrics.md)
+page; this README is the hands-on version.
+
+## What runs
+
+```
+example/grafana/
+├── simulation.py                 # 4 MPI ranks, 2 arrays (temperature, pressure), N timesteps
+├── analysis.py                   # callbacks + deisa.export(...); owns the exporter
+├── launch.sh                     # scheduler + worker + analysis + simulation
+├── prometheus.yml                # scrapes dask-scheduler:8787, dask-worker:8788, deisa:9100
+├── docker-compose.yml            # Prometheus + Grafana, both provisioned
+├── ingest-influx.sh              # post-run ILP file -> InfluxDB (offline environments)
+└── grafana/
+    ├── provisioning/datasources/prometheus.yml
+    ├── provisioning/dashboards/deisa.yml
+    └── dashboards/deisa.json     # the bundled dashboard (17 panels)
+```
+
+The analysis registers two ordinary callbacks:
+
+- `temperature_callback` exports `temperature_sum` for every received timestep,
+  plus `temperature_window_mean` — a value spanning the last three timesteps,
+  reported under the timestep the user explicitly chose.
+- `pressure_callback` exports `pressure_mean` and `pressure_max`.
+
+Everything else is automatic: Deisa records its built-in metrics on the same
+store, and Prometheus scrapes Dask's own `/metrics` endpoints directly.
+
+## Quick start: Prometheus + Prometheus/Grafana containers
+
+Requirements: `mpirun` (OpenMPI or MPICH), the `deisa-dask[metrics]` extra
+(`pip install "deisa-dask[metrics]"`), and Docker for the two containers.
+
+```bash
+# 1. Prometheus + Grafana, provisioned from ./prometheus.yml and ./grafana/
+docker compose up -d
+
+# 2. scheduler + worker + analysis (export=prometheus) + simulation
+./launch.sh
+
+# 3. dashboard: http://localhost:3000  ->  "deisa-dask — in situ metrics"
+#    scrape target status:   http://localhost:9090/targets
+#    raw metrics:            curl http://localhost:9100/metrics | grep deisa_
+```
+
+Prometheus and Grafana are disposable (`docker compose down`); the dashboard is
+loaded from `grafana/dashboards/deisa.json`, so edit that file rather than the
+provisioned copy in the Grafana volume.
+
+### Without Docker
+
+Run Prometheus and Grafana yourself, then:
+
+- point Prometheus at the same three targets, replacing `host.docker.internal`
+  with `localhost` in `prometheus.yml`;
+- add a Prometheus datasource (type `prometheus`) and import
+  `grafana/dashboards/deisa.json` as a dashboard.
+
+## InfluxDB variant (file backend)
+
+`InfluxExporter` needs no extra dependency and no network access: samples are
+appended as Influx line protocol to a file, and ingested after the run.
+
+```bash
+DEISA_EXAMPLE_EXPORT=influx ./launch.sh
+head -3 deisa-metrics.inp
+# deisa_timestep,timestep=0,array=temperature value=0.0 1795893278932322048
+# temperature_sum,timestep=0,array=temperature,callback=temperature_callback value=140.27 1795893279066524672
+
+INFLUX_TOKEN=<token> ./ingest-influx.sh deisa-metrics.inp
+```
+
+Then add an InfluxDB (Flux) datasource in Grafana, pointing at the bucket. The
+measurement is the export key; `array`, `callback` and `timestep` are tags.
+
+## One process, no separate scheduler (used for the smoke test)
+
+`analysis.py` starts its own `LocalCluster` when `DEISA_DASK_SCHEDULER_ADDRESS`
+is not set, prints the address, and waits for the simulation:
+
+```bash
+python analysis.py --export prometheus --export-port 9100
+# [analysis] start the simulation with:
+#   DEISA_DASK_SCHEDULER_ADDRESS=tcp://127.0.0.1:PORT mpirun -np 4 python simulation.py
+```
+
+in another terminal:
+
+```bash
+DEISA_DASK_SCHEDULER_ADDRESS=tcp://127.0.0.1:PORT mpirun -np 4 python simulation.py
+```
+
+Use `--no-local-cluster` to forbid that fallback (e.g. on a batch system where
+the scheduler is started separately), and `--export none` to run the same
+analysis with export disabled (`deisa.export` is then inert).
+
+## Environment knobs
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `DEISA_EXAMPLE_EXPORT` | `prometheus` | `prometheus`, `influx` or `none` |
+| `DEISA_EXAMPLE_EXPORT_PORT` | `9100` | Prometheus bind port of the analysis process |
+| `DEISA_EXAMPLE_INFLUX_PATH` | `deisa-metrics.inp` | Influx line-protocol file |
+| `DEISA_EXAMPLE_TIMESTEPS` | `20` | number of timesteps the simulation sends |
+| `DEISA_DASK_SCHEDULER_ADDRESS` | unset | scheduler address or scheduler file; unset starts a `LocalCluster` |
+
+## What the dashboard shows
+
+| Panel | Metric |
+|---|---|
+| Simulation timestep per array | `deisa_timestep{array}` |
+| Timestep lag | `deisa_timestep_lag_seconds{array,callback}` |
+| Callback exceptions | `deisa_callback_exceptions_total{callback}` |
+| Callback duration | `deisa_callback_duration_seconds{array,callback}` |
+| Chunks received | `deisa_chunks_received_total{array}` |
+| Bytes received | `deisa_chunks_received_bytes_total{array}` |
+| Temperature / Pressure reductions | `{__name__=~"temperature_.*"}`, `{__name__=~"pressure_.*"}` |
+| Dask workers / clients / task groups | `dask_scheduler_workers`, `dask_scheduler_clients`, `dask_scheduler_task_groups` |
+| Dask tasks by state | `sum by (state) (dask_scheduler_tasks)` |
+| Dask worker memory | `dask_worker_memory_bytes` |
+
+The `dask_*` panels are the queries from the community
+[dashboard #11522](https://grafana.com/grafana/dashboards/11522), pointed at the
+same endpoints. Dask's metrics are documented, not re-exposed by deisa-dask;
+worker series disappear when workers die — that is Dask's behaviour, not a bug.
+
+## This example is not part of the test suite
+
+It needs MPI processes, a Dask cluster and (optionally) containers, so it is
+verified manually, not by `pytest`. Keep it that way: the test suite budget is
+for deterministic unit tests.

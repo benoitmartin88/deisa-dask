@@ -1,0 +1,38 @@
+# Prometheus scrape configuration for the deisa-dask Grafana export example.
+#
+# Three jobs, three independent endpoints:
+#
+#   dask-scheduler / dask-workers : Dask's own /metrics endpoints. deisa-dask
+#       deliberately does not re-expose them (they are documented, not proxied),
+#       and the dask_* panels of the bundled dashboard are dashboard #11522's
+#       queries.
+#   deisa-client : the exporter started by analysis.py (--export prometheus,
+#       port 9100 by default). This is the only endpoint deisa-dask owns.
+#
+# Targets use host.docker.internal because Prometheus runs in the compose
+# network of docker-compose.yml. If you run Prometheus directly on the host,
+# replace host.docker.internal with localhost.
+#
+# One worker: this example's launch.sh starts a single worker (dashboard port
+# 8788). Add each extra worker's dashboard address to the dask-workers targets.
+
+global:
+  scrape_interval: 2s
+  evaluation_interval: 2s
+
+scrape_configs:
+  - job_name: dask-scheduler
+    static_configs:
+      - targets: ["host.docker.internal:8787"]
+        labels:
+          instance: dask-scheduler
+
+  - job_name: dask-workers
+    static_configs:
+      - targets: ["host.docker.internal:8788"]
+
+  - job_name: deisa-client
+    static_configs:
+      - targets: ["host.docker.internal:9100"]
+        labels:
+          instance: deisa-client

@@ -34,6 +34,13 @@ Types of changes:
   `deisa_callback_duration_seconds{callback}` and `deisa_callback_exceptions_total{callback}`. Dask's own
   scheduler/worker `dask_*` metrics are documented, not re-exposed. New optional extra `deisa-dask[metrics]`
   (`prometheus_client`).
+- Metric export example and dashboard: new `example/grafana/` (simulation, exporting analysis, launcher,
+  Prometheus scrape config, Docker Compose stack, provisioned Grafana datasource/dashboard, post-run Influx
+  ingest script) and a bundled Grafana dashboard JSON (timestep gauges, lag, callback duration/exceptions,
+  chunks/bytes, user-metric panels, Dask scheduler/worker panels reused from dashboard #11522). New
+  "Metrics & Grafana" docs page covering the three run environments (local stack, user cluster, restricted
+  supercomputer with the Influx file backend), the `deisa.export` contract (explicit required timestep,
+  validation, error policy) and the `deisa-dask[metrics]` extra.
 - `deisa.dask.bridge.send`: zero-copy scatter path when the receiving worker is process-local.
 
 ### Fixed
@@ -42,6 +49,11 @@ Types of changes:
   while its peers are still referenced used to block forever on the world barrier / sub-comm `Free()` (a hang, not an
   error); the finalizer now releases only local resources (the Dask client), and the coordinated close stays on the
   explicit `close()` call.
+
+- export: `PrometheusExporter` no longer hangs the exiting process. Its `_stop` waited for the `serve_forever`
+  loop to acknowledge `shutdown()`, which never happens when the exporter is stopped from `Deisa.__del__` during
+  interpreter finalization (a script that just exits after `execute_callbacks()`); the socket is now closed without
+  waiting when the loop cannot answer, and the normal stop path still asks the live loop to stop.
 - Bridge: internal clients no longer become the process-wide Dask default (`set_as_default=False`); `_get_actor`
   scopes its client with `as_current()` because `Lock` resolves from the current client.
 - Bridge: an idle client that lost its scheduler now closes itself instead of holding the global scheduler

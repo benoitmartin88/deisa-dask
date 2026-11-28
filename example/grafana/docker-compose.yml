@@ -1,0 +1,37 @@
+# Prometheus + Grafana for the deisa-dask Grafana export example.
+#
+#   docker compose up -d        # Grafana on :3000 (anonymous admin), Prometheus on :9090
+#   ./launch.sh                 # runs the simulation + analysis, export=prometheus by default
+#   open http://localhost:3000  # the "deisa-dask — in situ metrics" dashboard is provisioned
+#
+# The scraping side lives in prometheus.yml; the datasource and the dashboard are
+# provisioned from ./grafana/, so there is nothing to click in the UI.
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=1h
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    extra_hosts:
+      # Lets the container scrape the Dask cluster and the exporter that run on the host.
+      - "host.docker.internal:host-gateway"
+
+  grafana:
+    image: grafana/grafana:13.2.7
+    depends_on:
+      - prometheus
+    ports:
+      - "3000:3000"
+    environment:
+      # Demo only: no login, admin rights. Do not expose this outside your machine.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: "Admin"
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro

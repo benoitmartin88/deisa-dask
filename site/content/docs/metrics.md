@@ -1,0 +1,260 @@
+---
+title: Metrics & Grafana
+weight: 2
+tags:
+  - Docs
+  - Guide
+  - Observability
+prev: /docs/getting-started
+---
+
+deisa-dask can export metrics from a running in situ analysis to Grafana. Two
+kinds of metrics are involved:
+
+- **Built-in metrics** recorded by the Deisa client itself: the simulation clock
+  it observes (latest timestep per array), how far the analysis lags behind, how
+  long callbacks take, how many chunks/bytes arrive, and how many callbacks
+  raised.
+- **User metrics** exported from inside analysis callbacks with
+  `deisa.export(key, value, timestep=...)` — one number per key and timestep.
+
+Dask's own scheduler/worker metrics (`dask_*`) are *not* re-exposed by
+deisa-dask. They are scraped directly from Dask's `/metrics` endpoints; see
+[Dask metrics](#dask-scheduler-and-worker-metrics) below.
+
+## Installation
+
+The Prometheus backend renders through `prometheus_client`, an optional extra:
+
+```bash
+pip install "deisa-dask[metrics]"
+```
+
+The InfluxDB line-protocol backend (`InfluxExporter`) needs no extra
+dependency: it writes a plain text file.
+
+## Enabling export
+
+Export is configured on the `Deisa` client and is **fully inert by default** —
+no thread, no store, no per-sample overhead:
+
+```python
+from deisa.dask import Deisa
+from deisa.dask.export import InfluxExporter, PrometheusExporter
+
+deisa = Deisa()  # export off (default)
+deisa = Deisa(export="prometheus")  # /metrics on an OS-chosen port
+deisa = Deisa(export="prometheus", export_port=9100)  # fixed port
+deisa = Deisa(export="influx")  # ./deisa-metrics.inp
+deisa = Deisa(export="influx", export_path="/scratch/run17/deisa.inp", export_flush_every=64)
+deisa = Deisa(export=PrometheusExporter(host="0.0.0.0", port=9100))  # full control
+deisa = Deisa(export=InfluxExporter(path="/scratch/run17/deisa.inp"))  # full control
+```
+
+Rules worth knowing:
+
+- **One active exporter per client.** Fan-out to several backends is not
+  supported yet (it can be added later without breaking this API).
+- **Configuration is a keyword argument**, `export=` plus the `export_*`
+  tuning kwargs; there are no environment variables.
+- `Deisa(export="prometheus")` accepts `export_host` / `export_port`;
+  `export="influx"` accepts `export_path` / `export_flush_every`. Passing an
+  Influx-only setting to the Prometheus backend (or the reverse) raises
+  `ValueError` instead of being silently ignored.
+- `start()` may raise — an unwritable path, a port already in use or a missing
+  `prometheus_client` fails **at configuration time**, in the `Deisa`
+  constructor, not hours into a simulation.
+- Once started, a backend never kills the analysis: a write failure is logged
+  and the run continues.
+
+## The `deisa.export` API
+
+Call it from inside a callback:
+
+```python
+from deisa.core.types import Window
+
+
+@deisa.register("temperature")
+def callback(temperatures):
+    latest = temperatures[-1]
+    # One sample per received timestep, stamped with that timestep.
+    deisa.export("temperature_sum", latest.sum().compute(), timestep=latest.timestep)
+```
+
+Signature: `deisa.export(key, value, *, timestep)`.
+
+- **`key`** — metric name matching `[a-zA-Z_][a-zA-Z0-9_]*`. That subset is a
+  legal Prometheus metric name *and* a legal Influx measurement, so no escaping
+  happens downstream. Anything else raises `ValueError` with a corrective
+  example.
+- **`value`** — a real scalar: `int`, `float`, `bool` or a numpy scalar,
+  coerced to `float`. Arrays, lists, strings and objects raise `TypeError`; reduce
+  first (`latest.sum().compute()`, not `latest`).
+- **`timestep`** — **required and keyword-only**, an `int`. Deisa never stamps
+  a sample implicitly: a window mean over t-2..t belongs to a timestep *you*
+  choose, and silently labelling it `t` would produce a plausible-looking,
+  wrong time series. Pass the timestep the value belongs to (usually
+  `arr.timestep`).
+
+Behaviour:
+
+- Samples are stored keyed by `(key, timestep)`; a duplicate in the same cycle
+  is last-write-wins (debug log). Out-of-order timesteps are stored as-is —
+  TSDBs handle them (InfluxDB overwrites identical timestamps, Prometheus is
+  pull-based).
+- Every user sample is auto-tagged with the running `callback` and the
+  triggering `array`, so dashboards can group by callback without the callback
+  doing anything.
+- Validation errors (`ValueError`/`TypeError`) are user bugs and fail fast at
+  the call site. Backend write failures are logged and degraded.
+- With export disabled, `deisa.export` is a no-op that does not even validate
+  its arguments, so analysis code can call it unconditionally.
+
+Typical pattern for a value spanning several timesteps:
+
+```python
+recent = collections.deque(maxlen=3)
+
+
+@deisa.register("temperature")
+def callback(temperatures):
+    latest = temperatures[-1]
+    value = float(latest.sum().compute())
+    deisa.export("temperature_sum", value, timestep=latest.timestep)
+
+    recent.append(value)
+    # The window mean spans the last three timesteps: state which one it belongs to.
+    deisa.export("temperature_window_mean", sum(recent) / len(recent), timestep=latest.timestep)
+```
+
+## Built-in metrics
+
+Recorded client-side, in the same store as user metrics. No user code and no
+bridge/simulation change:
+
+| Metric | Labels | Meaning |
+|---|---|---|
+| `deisa_timestep` | `array` | latest timestep received per array |
+| `deisa_timestep_lag_seconds` | `array`, `callback` | wall time from timestep arrival to callback completion |
+| `deisa_chunks_received_total` | `array` | cumulative chunks received |
+| `deisa_chunks_received_bytes_total` | `array` | cumulative bytes received |
+| `deisa_callback_duration_seconds` | `array`, `callback` | per-callback duration |
+| `deisa_callback_exceptions_total` | `array`, `callback` | cumulative callback exceptions |
+
+Cardinality rule for everything (built-in and user): label by array / callback /
+stage — never by cell, chunk position or task id.
+
+## Run environments
+
+The backend follows from where the run happens.
+
+### 1. Local machine — full stack
+
+Everything on one host: the Dask scheduler and workers, the analysis (and thus
+the exporter), the simulation, plus Prometheus and Grafana containers.
+
+```bash
+docker compose up -d          # example/grafana/docker-compose.yml: Prometheus + Grafana, provisioned
+./launch.sh                   # export=prometheus, /metrics on :9100
+# Grafana: http://localhost:3000, dashboard "deisa-dask — in situ metrics"
+```
+
+Prometheus scrapes three jobs (`example/grafana/prometheus.yml`):
+`dask-scheduler:8787`, the worker dashboard port (`8788`, which is also its
+`/metrics`), and the Deisa client exporter (`9100`).
+
+### 2. User-controlled cluster — head-node scrape
+
+The analysis process (and its exporter) runs on one node; Prometheus/Grafana run
+on the head node or elsewhere with network access:
+
+1. Start the analysis with `Deisa(export="prometheus", export_port=9100)` (the
+   default host is `0.0.0.0`, so the endpoint is reachable from outside the
+   process).
+2. Point a Prometheus job at `<analysis-node>:9100` for `deisa_*` and user
+   metrics.
+3. Point additional jobs at the Dask scheduler dashboard and each worker
+   dashboard for `dask_*`.
+4. With several concurrent runs, let the OS choose the port (default `port=0`)
+   and read it back (`exporter.port`, logged at start) rather than fixing one
+   port per run.
+
+If the analysis nodes are not reachable from the head node, run Prometheus next
+to the analysis instead, or use the file backend below.
+
+### 3. Restricted supercomputer — file backend
+
+Compute nodes have no internet access and often no inbound connectivity. Run
+with `InfluxExporter`: the analysis appends Influx line protocol to a file on
+the parallel file system, and nothing else happens during the run.
+
+```python
+deisa = Deisa(export="influx", export_path="/scratch/run17/deisa-metrics.inp", export_flush_every=64)
+```
+
+After the run, copy the file to the machine that runs InfluxDB and ingest it:
+
+```bash
+influx write --bucket deisa --file deisa-metrics.inp
+```
+
+Grafana then reads the bucket through its native InfluxDB (Flux) datasource:
+the export key becomes the measurement, and `array`, `callback` and `timestep`
+become tags (the timestamp is the wall-clock record time, so ordering survives
+the ingest). `example/grafana/ingest-influx.sh` wraps the command.
+
+## Dask scheduler and worker metrics
+
+Dask exposes its own metrics at `/metrics`: the scheduler on its dashboard port
+(8787 by default), each worker on its dashboard port (8788 for the first).
+deisa-dask **documents** these endpoints rather than proxying them — they are
+Dask's contract, already covered by the community dashboard
+[#11522](https://grafana.com/grafana/dashboards/11522), whose queries the
+bundled dashboard reuses:
+
+```promql
+sum by (state) (dask_scheduler_tasks)
+sum(dask_scheduler_workers)
+dask_scheduler_task_groups
+dask_worker_memory_bytes{type="managed"}
+```
+
+Install `prometheus_client` in the scheduler and worker environments too,
+otherwise those endpoints answer with a "Prometheus metrics are not available"
+message. **Worker series vanish when workers die** — expected behaviour of
+Dask's collector, not a missing metric.
+
+## The bundled dashboard and example
+
+`example/grafana/` is a complete runnable example: a 4-rank MPI simulation, an
+analysis with two exporting callbacks, a launcher, the Prometheus scrape config,
+the Grafana provisioning and the dashboard JSON
+(`example/grafana/grafana/dashboards/deisa.json`).
+
+The dashboard has four sections:
+
+- **Simulation flow** — timestep gauge per array, timestep lag, callback
+  duration, callback exceptions, chunks and bytes received.
+- **User metrics** — the example's `temperature_*` and `pressure_*` keys
+  (adjust the name regex to your own export keys).
+- **Dask** — workers, clients, task groups, tasks by state, worker memory.
+
+Dashboard variables: the Prometheus datasource, a multi-select `array` and a
+multi-select `callback`, both fed from label values.
+
+To reuse the dashboard in your own deployment, import the JSON (Grafana >
+Dashboards > Import) or copy the provisioning layout from
+`example/grafana/grafana/`. Adjust the user-metric name regexes to your keys.
+
+## Checklist
+
+- `prometheus_client` installed in the analysis environment (Prometheus backend
+  only — `deisa-dask[metrics]`).
+- `prometheus_client` installed in the Dask scheduler/worker environments if you
+  want the `dask_*` panels.
+- The analysis process's exporter port reachable from Prometheus; backends
+  default to `0.0.0.0`.
+- `deisa.export` calls carry an explicit `timestep`; no implicit stamping.
+- For offline runs: `export="influx"` + post-run `influx write`, then a Grafana
+  InfluxDB datasource.
