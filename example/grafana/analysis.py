@@ -124,6 +124,9 @@ def build_deisa(args: argparse.Namespace) -> Deisa:
     if args.export == "prometheus":
         return Deisa(export="prometheus", export_host="0.0.0.0", export_port=args.export_port)
     if args.export == "influx":
+        # ``flush_every=1`` keeps the example's ILP file readable while it runs (tail -f). It is a latency knob:
+        # every received event then writes and flushes the buffer, so a production run should use the default (16)
+        # or more.
         return Deisa(export="influx", export_path=args.export_path, export_flush_every=1)
     return Deisa()
 

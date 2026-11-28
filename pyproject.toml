@@ -33,7 +33,8 @@ test = [
 # Metric export to Prometheus/Grafana: the Prometheus backend renders through prometheus_client. The Influx file
 # backend (the restricted-environment answer) needs nothing extra.
 metrics = [
-    "prometheus_client",
+    # The exporter renders with ``CONTENT_TYPE_LATEST`` and ``generate_latest`` (0.15+).
+    "prometheus_client>=0.15",
 ]
 benchmark = [
     "pytest",
