@@ -79,9 +79,10 @@ class _MetricsHandler(BaseHTTPRequestHandler):
 class PrometheusExporter(Exporter):
     """Expose the Deisa sample store as Prometheus gauges on ``http://<host>:<port>/metrics``.
 
-    Pull-style backend: :meth:`Exporter.export` only remembers the store, and every scrape re-renders the latest
-    value of each ``(key, timestep)`` sample as a gauge labeled ``callback`` and ``array``. Prometheus therefore
-    always sees the newest value per key/label pair, and no background sampler is needed.
+    Pull-style backend: :meth:`Exporter.export` only remembers the store and discards the change-ordered pending
+    view, and every scrape re-renders the newest value of each *series* (metric key + ``callback``/``array``
+    label set) as a gauge. Prometheus therefore always sees the newest value per series and a scrape costs one
+    step per series whatever the run length; no background sampler is needed.
 
     The endpoint is a plain ``http.server.ThreadingHTTPServer`` in the Deisa client process: no extra HTTP
     framework, and nothing is exposed from the scheduler/workers (their own ``dask_*`` metrics at 8787/8788 are
@@ -155,20 +156,24 @@ class PrometheusExporter(Exporter):
         self._store = None
 
     def _export(self, samples: SampleStore) -> None:
-        # Pull backend: rendering happens at scrape time, draining here would drop the samples.
+        # Pull backend: rendering happens at scrape time from the store's latest-per-series view, so the
+        # change-ordered pending list would only grow. Discard it; the samples themselves stay in the store.
+        samples.drain()
         self._store = samples
 
     def render(self) -> bytes:
         """Render the current store as the Prometheus text exposition format.
 
-        Called by the HTTP handler on every scrape. Raises only if ``prometheus_client`` misbehaves; the handler
-        turns that into a 500 so neither the server thread nor the analysis dies.
+        One ``.set()`` per series (the store's latest-per-series view), so a scrape costs the same after 10 as
+        after 10 000 timesteps. Called by the HTTP handler on every scrape, possibly from several handler
+        threads at once; ``prometheus_client`` labels are thread-safe. Raises only if ``prometheus_client``
+        misbehaves; the handler turns that into a 500 so neither the server thread nor the analysis dies.
 
         - ``:return:`` The exposition body, encoded as bytes.
         """
         store = self._store
         if store is not None:
-            for sample in store.snapshot():
+            for sample in store.latest():
                 gauge = self._gauge_for(sample.key)
                 labels = {name: sample.tags.get(name, "") for name in _LABEL_NAMES}
                 gauge.labels(**labels).set(sample.value)
