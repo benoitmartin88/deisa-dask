@@ -34,10 +34,27 @@ import collections
 import logging
 import threading
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Dict, List, Mapping, Optional, Tuple
 
 logger = logging.getLogger(__name__)
+
+# Retention: the store keeps the newest ``DEFAULT_MAX_TIMESTEPS`` timesteps (in first-write order) and drops the
+# older ones. A pull backend renders the latest value of each series, so historical timesteps are dead weight for
+# it; a push backend only needs them to de-duplicate a re-written ``(key, timestep)``.
+DEFAULT_MAX_TIMESTEPS = 1024
+
+# Series identity used by pull backends: a metric name plus its full tag set (there is one observable gauge per
+# series, whatever the timestep).
+SeriesKey = Tuple[str, Tuple[Tuple[str, str], ...]]
+
+
+def series_key(sample: "Sample") -> SeriesKey:
+    """Return the series identity of ``sample``: its key plus its tag set, order-insensitive.
+
+    - ``:param sample:`` The sample to identify.
+    """
+    return (sample.key, tuple(sorted((str(name), str(value)) for name, value in sample.tags.items())))
 
 
 @dataclass(frozen=True)
@@ -65,18 +82,32 @@ class SampleStore:
     This is the single write target of the export path: ``Deisa.export`` and the built-in metrics only write
     here, exporters drain it (see :class:`~deisa.dask.export.base.Exporter`). The store keeps the latest value
     per ``(key, timestep)`` pair (a duplicate is last-write-wins, logged at debug level) plus a wall-clock
-    timestamp per record, and a change-ordered view of the records written since the last drain, which is what
-    push-style backends (Influx) append.
+    timestamp per record, a change-ordered view of the records written since the last drain, which is what
+    push-style backends (Influx) append, and a latest-per-series view, which is what pull-style backends
+    (Prometheus) render.
 
-    - ``:param duplicate_count:`` Number of duplicate writes seen so far (a metric, exposed for tests and
-      diagnostics; not exported itself).
+    Retention: only the ``max_timesteps`` newest timesteps (in first-write order) are kept in the
+    ``(key, timestep)`` history; older timesteps are dropped as new ones arrive, so a long run's memory is
+    bounded by ``max_timesteps`` x the number of series. The latest-per-series view is never pruned: it is
+    bounded by the number of series, not by the run length.
+
+    - ``:param max_timesteps:`` Number of timesteps to retain in the history; ``None`` keeps everything (tests,
+      forensic runs).
     """
 
-    def __init__(self) -> None:
+    def __init__(self, *, max_timesteps: Optional[int] = DEFAULT_MAX_TIMESTEPS) -> None:
+        if max_timesteps is not None and max_timesteps < 1:
+            raise ValueError(f"max_timesteps must be >= 1 or None, got {max_timesteps!r}")
+        self.max_timesteps = max_timesteps
         self._lock = threading.Lock()
         self._samples: Dict[Tuple[str, int], Sample] = {}
         # Change-ordered pending records: a re-write of an existing (key, timestep) moves to the end.
         self._pending: "collections.OrderedDict[Tuple[str, int], Sample]" = collections.OrderedDict()
+        # Newest sample per series (key + tag set): one render step, whatever the run length.
+        self._latest: Dict[SeriesKey, Sample] = {}
+        # Retention bookkeeping: timesteps in first-write order and the slots that belong to each one.
+        self._timesteps: "collections.OrderedDict[int, None]" = collections.OrderedDict()
+        self._slots_by_timestep: Dict[int, List[Tuple[str, int]]] = {}
         self.duplicate_count = 0
 
     def write(
@@ -90,6 +121,10 @@ class SampleStore:
     ) -> Sample:
         """Record one sample, replacing any previous sample for the same ``(key, timestep)``.
 
+        A duplicate is last-write-wins at the sink too: the rewritten record keeps the *original* record
+        timestamp (unless ``timestamp`` is given explicitly), so a push backend re-emitting it overwrites the
+        same InfluxDB point instead of adding a second one.
+
         - ``:param key:`` Metric name.
         - ``:param value:`` Numeric value; stored as ``float``.
         - ``:param timestep:`` Simulation timestep the value belongs to (keyword-only).
@@ -97,6 +132,7 @@ class SampleStore:
         - ``:param timestamp:`` Wall-clock time to stamp; defaults to ``time.time()`` (injectable for tests).
         - ``:return:`` The stored :class:`Sample`.
         """
+        explicit_timestamp = timestamp is not None
         sample = Sample(
             key=key,
             value=float(value),
@@ -106,17 +142,32 @@ class SampleStore:
         )
         slot = (sample.key, sample.timestep)
         with self._lock:
-            if slot in self._samples:
+            previous = self._samples.get(slot)
+            if previous is not None:
                 self.duplicate_count += 1
                 logger.debug(
                     f"SampleStore.write: duplicate sample key={sample.key!r} timestep={sample.timestep} "
-                    f"— last write wins (previous value={self._samples[slot].value!r})"
+                    f"— last write wins (previous value={previous.value!r})"
                 )
+                if not explicit_timestamp:
+                    sample = replace(sample, timestamp=previous.timestamp)
                 # Re-insert so the pending view stays change-ordered.
                 self._pending.pop(slot, None)
+            else:
+                self._timesteps[sample.timestep] = None
+                self._slots_by_timestep.setdefault(sample.timestep, []).append(slot)
+                self._prune_locked()
             self._samples[slot] = sample
             self._pending[slot] = sample
+            self._latest[series_key(sample)] = sample
         return sample
+
+    def _prune_locked(self) -> None:
+        """Drop the oldest timesteps until at most ``max_timesteps`` are retained (lock held)."""
+        while self.max_timesteps is not None and len(self._timesteps) > self.max_timesteps:
+            dropped, _ = self._timesteps.popitem(last=False)
+            for slot in self._slots_by_timestep.pop(dropped, ()):
+                self._samples.pop(slot, None)
 
     def drain(self, limit: Optional[int] = None) -> List[Sample]:
         """Remove and return the samples written since the previous drain, oldest change first.
@@ -131,13 +182,22 @@ class SampleStore:
         return drained
 
     def snapshot(self) -> List[Sample]:
-        """Return a copy of the current samples, ordered by ``(key, timestep)``.
+        """Return a copy of the retained ``(key, timestep)`` history, ordered by ``(key, timestep)``.
 
-        Used by pull-style backends (Prometheus), which re-render the latest value of everything at scrape time
-        and must not consume the samples.
+        Diagnostic/forensic view: it costs one entry per retained timestep, so pull backends must render
+        :meth:`latest` instead.
         """
         with self._lock:
             return [self._samples[slot] for slot in sorted(self._samples)]
+
+    def latest(self) -> List[Sample]:
+        """Return the newest stored sample of every series (metric key + tag set).
+
+        What pull-style backends render: one entry per observable gauge, independent of how many timesteps have
+        been written, so a scrape costs the same after 10 steps and after 10 000.
+        """
+        with self._lock:
+            return list(self._latest.values())
 
     def get(self, key: str, timestep: int) -> Optional[Sample]:
         """Return the stored sample for ``(key, timestep)``, or ``None``.
@@ -158,10 +218,16 @@ class SampleStore:
         with self._lock:
             self._samples.clear()
             self._pending.clear()
+            self._latest.clear()
+            self._timesteps.clear()
+            self._slots_by_timestep.clear()
 
     def __len__(self) -> int:
         with self._lock:
             return len(self._samples)
 
     def __repr__(self) -> str:
-        return f"SampleStore(samples={len(self)}, pending={self.pending()}, duplicates={self.duplicate_count})"
+        return (
+            f"SampleStore(samples={len(self)}, pending={self.pending()}, series={len(self._latest)}, "
+            f"duplicates={self.duplicate_count}, max_timesteps={self.max_timesteps})"
+        )
