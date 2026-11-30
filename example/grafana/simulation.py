@@ -3,10 +3,16 @@
 A 4-rank MPI simulation on a 2x2 Cartesian grid. Each rank owns one quarter of a
 64x64 global grid and sends two fields per timestep:
 
-- ``temperature``: a diffusing Gaussian (its global sum grows with time),
-- ``pressure``: a travelling wave.
+- ``temperature``: two hot spots (one large and bright, one smaller and cooler)
+  that travel across the grid in opposite directions while the large one spreads
+  and cools. Both the global sum and the peak have a visible trend -- the sum
+  rises for the first two thirds of the run, peaks, then falls -- so the
+  dashboard's per-frame ``temperature_sum`` and its window mean are not flat
+  lines and do not track each other.
+- ``pressure``: a wave packet whose envelope crosses the domain while its
+  amplitude pulses, so ``pressure_sum`` and ``pressure_max`` move too.
 
-The fields exist only to give the analysis something to reduce and export; the
+The fields exist to give the analysis something to reduce and export; the
 interesting half of this example is ``analysis.py``, which streams reduction
 results into Prometheus or an Influx line-protocol file. Run it through
 ``launch.sh`` (or read ``README.md`` here) rather than directly: it needs a
@@ -21,7 +27,7 @@ from mpi4py import MPI
 
 from deisa.dask import Bridge
 
-nb_timesteps = int(os.getenv("DEISA_EXAMPLE_TIMESTEPS", "20"))  # max number of iterations
+nb_timesteps = int(os.getenv("DEISA_EXAMPLE_TIMESTEPS", "12"))  # max number of iterations
 global_grid_size = (64, 64)
 mpi_parallelism = (2, 2)
 
@@ -69,11 +75,31 @@ bridge = Bridge(comm=comm, arrays_metadata=arrays_metadata)
 for ts in range(nb_timesteps):
     print(f"[{rank}] Sending timestep {ts}", flush=True)
 
-    sigma = 0.15 + ts * 0.05
-    temperature = np.exp(-(X**2 + Y**2) / (2 * sigma**2))
+    # ``progress`` goes 0 -> 1 over the run; the two spots cross the domain in opposite directions, so a panel
+    # refreshed per timestep shows motion rather than a fixed bump.
+    progress = ts / max(nb_timesteps - 1, 1)
 
+    # Main hot spot: travels left -> right along an arc, spreads out (sigma grows) and cools (amplitude decays).
+    hot_x = -0.7 + 1.4 * progress
+    hot_y = 0.55 * np.sin(np.pi * progress)
+    hot_sigma = 0.18 + 0.14 * progress
+    hot_amplitude = 120.0 * (1.0 - 0.55 * progress)
+    hot_spot = hot_amplitude * np.exp(-((X - hot_x) ** 2 + (Y - hot_y) ** 2) / (2 * hot_sigma**2))
+
+    # Secondary, cooler spot: smaller, does not spread, travels right -> left.
+    cool_x = 0.7 - 1.4 * progress
+    cool_y = -0.45 * np.cos(np.pi * progress)
+    cool_spot = 35.0 * (1.0 - 0.35 * progress) * np.exp(-((X - cool_x) ** 2 + (Y - cool_y) ** 2) / (2 * 0.13**2))
+
+    # Background + two spots: the global sum rises while the hot spot spreads, then falls as it cools, so
+    # ``temperature_sum`` has a trend and its 3-frame window mean lags behind it.
+    temperature = 1.0 + hot_spot + cool_spot
+
+    # Pressure wave packet: its envelope crosses the domain while its amplitude pulses, so the per-frame mean and
+    # max both move instead of sitting on a constant.
     phase = 0.25 * ts
-    pressure = 1.0 + 0.1 * np.sin(2.0 * np.pi * (X - phase)) * np.cos(np.pi * Y)
+    packet = np.exp(-((X - (-0.9 + 1.8 * progress)) ** 2) / (2 * 0.3**2)) * np.exp(-(Y**2) / (2 * 0.5**2))
+    pressure = 1.0 + (0.25 + 0.05 * ts) * np.sin(2.0 * np.pi * (X - phase)) * packet
 
     bridge.send("temperature", temperature, timestep=ts)
     bridge.send("pressure", pressure, timestep=ts)

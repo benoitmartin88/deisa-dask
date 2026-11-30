@@ -129,22 +129,33 @@ Behaviour:
 - With export disabled, `deisa.export` is a no-op that does not even validate
   its arguments, so analysis code can call it unconditionally.
 
-Typical pattern for a value spanning several timesteps:
+Typical pattern for a value spanning several timesteps — register a sliding
+window instead of keeping the history yourself. `deisa.register(Window(name,
+size))` makes every invocation receive the last `size` frames, oldest first:
 
 ```python
-recent = collections.deque(maxlen=3)
+from deisa.core import Window
 
 
-@deisa.register("temperature")
+@deisa.register(Window("temperature", 3))
 def callback(temperatures):
+    # temperatures holds the last three frames (fewer while the run ramps up):
+    # the window size is a registration parameter, the callback just consumes it.
     latest = temperatures[-1]
     value = float(latest.sum().compute())
     deisa.export("temperature_sum", value, timestep=latest.timestep)
 
-    recent.append(value)
-    # The window mean spans the last three timesteps: state which one it belongs to.
-    deisa.export("temperature_window_mean", sum(recent) / len(recent), timestep=latest.timestep)
+    frame_sums = [float(frame.sum().compute()) for frame in temperatures]
+    # The mean spans the last three timesteps: state which one it belongs to.
+    deisa.export(
+        "temperature_window_mean", sum(frame_sums) / len(frame_sums) / latest.size, timestep=latest.timestep
+    )
 ```
+
+A callback that reduces *every* frame of its window cannot use the precompute
+analyzer (it models a window read as `window[-1]` and refuses a loop over the
+window at registration time): register it with `precompute=False` and it takes
+the full-chunk path, as `example/grafana/analysis.py` does.
 
 ## Built-in metrics
 
@@ -159,6 +170,11 @@ bridge/simulation change:
 | `deisa_chunks_received_bytes_total` | `array` | cumulative bytes received |
 | `deisa_callback_duration_seconds` | `array`, `callback` | per-callback duration |
 | `deisa_callback_exceptions_total` | `array`, `callback` | cumulative callback exceptions |
+
+`deisa_timestep_lag_seconds` and `deisa_callback_duration_seconds` are **not**
+redundant: duration covers the callback body only, lag covers arrival →
+completion including the queueing in front of the callback — they agree while
+the analysis keeps up and diverge exactly when it falls behind.
 
 Cardinality rule for everything (built-in and user): label by array / callback /
 stage — never by cell, chunk position or task id.

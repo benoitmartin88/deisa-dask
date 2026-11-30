@@ -145,7 +145,7 @@
           "sort": "desc"
         }
       },
-      "description": "Wall time between the arrival of a timestep and the completion of the callback it triggered."
+      "description": "Wall time from a timestep's arrival to the completion of the callback it triggered -- queueing included. Callback duration is the execution time only; the two coincide only while the analysis keeps up, and the gap between them IS the queueing delay. A lag that grows across timesteps while duration stays flat means the analysis is falling behind."
     },
     {
       "id": 4,
@@ -213,7 +213,7 @@
     {
       "id": 5,
       "type": "timeseries",
-      "title": "Callback duration",
+      "title": "Callback duration (execution only)",
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
@@ -262,7 +262,7 @@
           "sort": "desc"
         }
       },
-      "description": "Per-callback execution time (the analysis's own work, not the bridge transfer)."
+      "description": "Execution time of the callback body only -- no transfer, no queueing. Timestep lag is the arrival-to-completion wall time; the two are equal when the analysis keeps up and diverge exactly when it does not, so a flat duration under a rising lag is a backlog, not a slow callback."
     },
     {
       "id": 6,
@@ -387,14 +387,14 @@
     {
       "id": 9,
       "type": "timeseries",
-      "title": "Temperature reductions",
+      "title": "temperature sum (per frame)",
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
       "gridPos": {
         "h": 7,
-        "w": 12,
+        "w": 8,
         "x": 0,
         "y": 15
       },
@@ -404,7 +404,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "expr": "{__name__=~\"temperature_.*\", callback=~\"$callback\"}",
+          "expr": "temperature_sum{callback=~\"$callback\"}",
           "refId": "A",
           "legendFormat": "{{__name__}}"
         }
@@ -435,20 +435,73 @@
           "sort": "desc"
         }
       },
-      "description": "Per-timestep temperature_sum and the temperature_window_mean window aggregate. Change the metric name regex to match the keys your own callbacks export."
+      "description": "One temperature_sum sample per received timestep, exported from temperature_callback. Computed from the newest frame of the callback's 3-frame window."
     },
     {
-      "id": 10,
+      "id": 18,
       "type": "timeseries",
-      "title": "Pressure reductions",
+      "title": "temperature mean (window)",
       "datasource": {
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
       "gridPos": {
         "h": 7,
-        "w": 12,
-        "x": 12,
+        "w": 8,
+        "x": 8,
+        "y": 15
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "expr": "temperature_window_mean{callback=~\"$callback\"}",
+          "refId": "A",
+          "legendFormat": "{{__name__}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "showPoints": "never"
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "description": "Mean of the field over the whole sliding window the callback received (3 frames, fewer while the run ramps up), stamped with the newest timestep in that window. It is a different quantity from temperature_sum (mean vs sum, 3 frames vs 1), and it visibly lags the per-frame sum: it keeps rising while the sum is already falling."
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "pressure sum / max (per frame)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
         "y": 15
       },
       "targets": [
@@ -488,7 +541,7 @@
           "sort": "desc"
         }
       },
-      "description": "Per-timestep pressure_mean and pressure_max, as exported by analysis.py."
+      "description": "Per-timestep pressure_sum and pressure_max -- one frame each, strictly per-frame values, as exported by analysis.py."
     },
     {
       "id": 11,

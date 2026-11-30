@@ -21,15 +21,25 @@ example/grafana/
 └── grafana/
     ├── provisioning/datasources/prometheus.yml
     ├── provisioning/dashboards/deisa.yml
-    └── dashboards/deisa.json     # the bundled dashboard (17 panels)
+    └── dashboards/deisa.json     # the bundled dashboard (18 panels)
 ```
 
 The analysis registers two ordinary callbacks:
 
-- `temperature_callback` exports `temperature_sum` for every received timestep,
-  plus `temperature_window_mean` — a value spanning the last three timesteps,
-  reported under the timestep the user explicitly chose.
-- `pressure_callback` exports `pressure_mean` and `pressure_max`.
+- `temperature_callback` is registered on `Window("temperature", 3)`, so every
+  invocation receives the last three frames: it exports `temperature_sum` for
+  the newest frame plus `temperature_window_mean`, the mean of the field over the
+  whole received window, reported under the timestep the user explicitly chose.
+- `pressure_callback` exports `pressure_sum` and `pressure_max`.
+
+The window size is a *registration* parameter, not a callback one:
+`@deisa.register(Window("temperature", 3))` hands the callback the last three
+frames (fewer while the run ramps up; the default is a single frame), and the
+callback states which timestep a window-wide value belongs to. The two latency
+panels are not redundant either: **callback duration** is the analysis's own
+execution time, **timestep lag** is the arrival-to-completion wall time
+including queueing — they coincide only while the analysis keeps up, and the gap
+between them is exactly the backlog.
 
 Everything else is automatic: Deisa records its built-in metrics on the same
 store, and Prometheus scrapes Dask's own `/metrics` endpoints directly.
@@ -109,9 +119,12 @@ appended as Influx line protocol to a file, and ingested after the run.
 
 ```bash
 DEISA_EXAMPLE_EXPORT=influx ./launch.sh
-head -3 deisa-metrics.inp
-# deisa_timestep,timestep=0,array=temperature value=0.0 1795893278932322048
-# temperature_sum,timestep=0,array=temperature,callback=temperature_callback value=140.27 1795893279066524672
+grep -aE '^temperature_(sum|window_mean)' deisa-metrics.inp
+# temperature_sum,timestep=0,array=temperature,callback=temperature_callback value=31039.7768078808 1796035646475497728
+# temperature_sum,timestep=1,array=temperature,callback=temperature_callback value=33782.75031181994 1796035646868899584
+# temperature_sum,timestep=2,array=temperature,callback=temperature_callback value=35887.0821406299 1796035646947659008
+# temperature_window_mean,timestep=2,array=temperature,callback=temperature_callback value=8.195768982774304 1796035646947757824
+# temperature_window_mean,timestep=11,array=temperature,callback=temperature_callback value=9.421649637147635 1796035648105840896
 
 INFLUX_TOKEN=<token> ./ingest-influx.sh deisa-metrics.inp
 ```
@@ -147,7 +160,7 @@ analysis with export disabled (`deisa.export` is then inert).
 | `DEISA_EXAMPLE_EXPORT` | `prometheus` | `prometheus`, `influx` or `none` |
 | `DEISA_EXAMPLE_EXPORT_PORT` | `9100` | Prometheus bind port of the analysis process |
 | `DEISA_EXAMPLE_INFLUX_PATH` | `deisa-metrics.inp` | Influx line-protocol file |
-| `DEISA_EXAMPLE_TIMESTEPS` | `20` | number of timesteps the simulation sends |
+| `DEISA_EXAMPLE_TIMESTEPS` | `12` | number of timesteps the simulation sends |
 | `DEISA_DASK_SCHEDULER_ADDRESS` | unset | scheduler address or scheduler file; unset starts a `LocalCluster` |
 
 ## What the dashboard shows
@@ -155,12 +168,14 @@ analysis with export disabled (`deisa.export` is then inert).
 | Panel | Metric |
 |---|---|
 | Simulation timestep per array | `deisa_timestep{array}` |
-| Timestep lag | `deisa_timestep_lag_seconds{array,callback}` |
+| Timestep lag (arrival → completion, queueing included) | `deisa_timestep_lag_seconds{array,callback}` |
 | Callback exceptions | `deisa_callback_exceptions_total{callback}` |
-| Callback duration | `deisa_callback_duration_seconds{array,callback}` |
+| Callback duration (execution only) | `deisa_callback_duration_seconds{array,callback}` |
 | Chunks received | `deisa_chunks_received_total{array}` |
 | Bytes received | `deisa_chunks_received_bytes_total{array}` |
-| Temperature / Pressure reductions | `{__name__=~"temperature_.*"}`, `{__name__=~"pressure_.*"}` |
+| temperature sum (per frame) | `temperature_sum` |
+| temperature mean (window) | `temperature_window_mean` |
+| pressure sum / max (per frame) | `{__name__=~"pressure_.*"}` |
 | Dask workers / clients / task groups | `dask_scheduler_workers`, `dask_scheduler_clients`, `dask_scheduler_task_groups` |
 | Dask tasks by state | `sum by (state) (dask_scheduler_tasks)` |
 | Dask worker memory | `dask_worker_memory_bytes` |

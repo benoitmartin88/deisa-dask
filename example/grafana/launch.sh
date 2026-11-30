@@ -21,7 +21,7 @@ export DEISA_DASK_SCHEDULER_ADDRESS="tcp://localhost:8786"
 export DEISA_EXAMPLE_EXPORT="${DEISA_EXAMPLE_EXPORT:-prometheus}"
 export DEISA_EXAMPLE_EXPORT_PORT="${DEISA_EXAMPLE_EXPORT_PORT:-9100}"
 export DEISA_EXAMPLE_INFLUX_PATH="${DEISA_EXAMPLE_INFLUX_PATH:-deisa-metrics.inp}"
-export DEISA_EXAMPLE_TIMESTEPS="${DEISA_EXAMPLE_TIMESTEPS:-20}"
+export DEISA_EXAMPLE_TIMESTEPS="${DEISA_EXAMPLE_TIMESTEPS:-12}"
 
 mpirun -np 1 dask scheduler --scheduler-file scheduler.json --protocol tcp --host localhost --port '8786' &
 scheduler_pid=$!
