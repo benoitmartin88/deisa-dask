@@ -199,6 +199,13 @@ Docker Desktop on macOS/Windows treats the `host` network driver differently, so
 there run Prometheus/Grafana natively or fall back to a bridge network with
 `host.docker.internal`.
 
+If a container reports `permission denied` on a bind-mounted file, the host
+checkout is not world-readable: `prom/prometheus` runs as `nobody`, Grafana as
+uid 472, and git does not track the read bits, so a `umask 027` checkout leaves
+the files at 0640. Run `chmod -R a+rX example/grafana/` — Docker and Podman
+behave identically. The `,Z` on the three mounts is an SELinux relabel for Fedora
+hosts, a no-op on Ubuntu.
+
 ### 2. User-controlled cluster — head-node scrape
 
 The analysis process (and its exporter) runs on one node; Prometheus/Grafana run
