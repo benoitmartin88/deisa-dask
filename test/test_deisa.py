@@ -177,6 +177,27 @@ class TestDeisaRegistration:
         d._flush_branches_to_handshake()
         assert d.handshake.branches["a"]
 
+    def test_branches_attributed_to_registered_array_not_first_declared(self):
+        """A callback registered on the SECOND declared array gets branches for THAT array.
+
+        Regression: ``_register_callback_impl`` analysed against the client's whole ``arrays_metadata``, so a
+        ``pressure``-only callback's reductions were attributed to ``temperature`` (whichever array came first in
+        the metadata dict) and ``pressure`` -- the array it was actually registered on -- got no branches at all.
+        """
+        d = _make_deisa_stub()
+        d.arrays_metadata = {
+            "temperature": {"global_shape": (8, 8), "chunk_shape": (4, 4)},
+            "pressure": {"global_shape": (8, 8), "chunk_shape": (4, 4)},
+        }
+        cb = _make_callback("pressure_only", "s = arr.sum()\nreturn s.compute()")
+        cid = d._register_callback_impl(
+            cb, [Window("pressure", size=1)], exception_handler=None, when="AND", precompute=True
+        )
+        # The branch must be filed under the registered array, never under the first-declared one.
+        assert set(d._branch_groups) == {"pressure"}, d._branch_groups
+        assert all(b.input_name == "pressure" for b in d._branch_groups["pressure"])
+        assert set(d._callback_reductions[cid]) == {"pressure"}
+
     def test_registration_failure_leaves_no_trace(self):
         """A registration whose analysis raises leaks nothing.
 
