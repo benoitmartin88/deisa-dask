@@ -82,7 +82,7 @@ def figure_block_scaling(results_dir: Path, out_dir: Path) -> Path:
         ls="--",
         lw=0.8,
         color=COL["grey"],
-        label=r"$O(B\,d^{3})$, slope 1",
+        label=r"$O(B\,d^{3})$",
     )
     ax.set_xscale("log", base=2)
     ax.set_yscale("log")
@@ -106,7 +106,7 @@ def figure_multi_bridge(results_dir: Path, out_dir: Path) -> Path:
     rows = [r for r in d if r["n_bridges"] > 1]
     B = [r["n_bridges"] for r in wire]
 
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(ACM_COLUMN_IN, 3.9), sharex=True, gridspec_kw={"hspace": 0.55})
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(ACM_COLUMN_IN, 3.9), sharex=True, gridspec_kw={"hspace": 0.10})
     ax1.plot(
         B,
         [r["per_bridge_legacy_wire_bytes"] / 1024 for r in wire],
@@ -123,12 +123,12 @@ def figure_multi_bridge(results_dir: Path, out_dir: Path) -> Path:
         ms=3.0,
         lw=1.0,
         color=COL["blue"],
-        label="summary per bridge (flat)",
+        label="summary per bridge",
     )
     ax1.set_xscale("log", base=2)
     ax1.set_yscale("log")
     ax1.set_ylabel("wire KiB / bridge")
-    ax1.legend(loc="center right")
+    ax1.legend(loc="upper right")
 
     B = [r["n_bridges"] for r in rows]
     med = [r["merge_median_s"] for r in rows]
@@ -150,7 +150,7 @@ def figure_multi_bridge(results_dir: Path, out_dir: Path) -> Path:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", type=Path, default=Path("benchmark/mergeable_pca/results"))
-    ap.add_argument("--out", type=Path, default=Path("figures"))
+    ap.add_argument("--out", type=Path, default=Path("benchmark/mergeable_pca/figures"))
     args = ap.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     made = [
