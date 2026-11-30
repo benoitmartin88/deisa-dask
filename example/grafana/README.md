@@ -66,7 +66,7 @@ Run Prometheus and Grafana yourself, then:
 
 ## InfluxDB variant (file backend)
 
-`InfluxExporter` needs no extra dependency and no network access: samples are
+`Influx` needs no extra dependency and no network access: samples are
 appended as Influx line protocol to a file, and ingested after the run.
 
 ```bash

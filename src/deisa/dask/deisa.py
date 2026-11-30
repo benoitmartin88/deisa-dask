@@ -56,7 +56,7 @@ from deisa.dask.constants import (
     KEY_PREFIX,
     WAIT_FOR_EXECUTE_CB_EVENT,
 )
-from deisa.dask.export import Exporter, SampleStore, make_exporter
+from deisa.dask.export import Exporter, SampleStore
 from deisa.dask.export.metrics import (
     EXPORT_CONTEXT,
     MAX_TRACKED_TIMESTEP_ARRIVALS,
@@ -88,11 +88,7 @@ class Deisa(IDeisa):
         self,
         feedback_queue_size: int = 1024,
         *args,
-        export: Optional[Any] = None,
-        export_host: Optional[str] = None,
-        export_port: Optional[int] = None,
-        export_path: Optional[str] = None,
-        export_flush_every: Optional[int] = None,
+        export: Optional[Exporter] = None,
         **kwargs,
     ) -> None:
         """
@@ -100,51 +96,31 @@ class Deisa(IDeisa):
         interactions. This includes setting up the necessary feedback queue length, performing handshake operations
         with the client, and initializing various metadata structures.
 
-        The ``export_*`` parameters are keyword-only: a typo in one of them is a ``TypeError`` instead of a
-        silently inert client.
-
         - ``:param feedback_queue_size:`` The maximum size of the feedback queue. Defaults to 1024. - ``:type
         feedback_queue_size:`` int - ``:param args:`` Additional positional arguments passed to the initializer. -
         ``:type args:`` tuple - ``:param kwargs:`` Additional keyword arguments passed to the initializer. - ``:type
         kwargs:`` dict - ``:param export:`` Metric export backend, fully inert when ``None`` (the default: no
-        threads, no store, no per-sample overhead). Either the string sugar ``"prometheus"``/``"influx"`` (a
-        default backend configured by the ``export_*`` kwargs below) or an
-        :class:`~deisa.dask.export.base.Exporter` instance for full control. - ``:param export_host:`` Prometheus
-        bind host for ``export="prometheus"`` (default ``"0.0.0.0"``). - ``:param export_port:`` Prometheus bind
-        port for ``export="prometheus"`` (default 0: the OS picks a free port at start). -
-        ``:param export_path:`` Influx line-protocol file for ``export="influx"`` (default
-        ``"deisa-metrics.inp"``). - ``:param export_flush_every:`` Influx batch size for ``export="influx"``
-        (default 16 records); a latency knob, see
-        :class:`~deisa.dask.export.influx.InfluxExporter`.
+        threads, no store, no per-sample overhead). Either ``None`` or an
+        :class:`~deisa.dask.export.base.Exporter` instance configured through its own constructor, e.g.
+        ``Deisa(export=Prometheus(port=9100))`` or ``Deisa(export=Influx(path="/scratch/run17/deisa.inp"))``;
+        both are importable from :mod:`deisa.dask.export`. Any other value (a string, an int, a dict...) raises
+        ``TypeError``: export options are exporter parameters, not ``Deisa`` ones.
         """
         # dask.config.set({ "distributed.deploy.lost-worker-timeout": 60, "distributed.workers.memory.spill":0.97,
         # "distributed.workers.memory.target":0.95, "distributed.workers.memory.terminate":0.99 })
 
         # Export configuration is client-side only: never forwarded to ``get_client`` or the handshake actor.
-        # Building/starting the exporter is the fail-fast configuration point (a bad port, an unwritable path or a
-        # missing optional dependency raises out of the constructor).
-        unknown_export = sorted(name for name in kwargs if name.startswith("export"))
-        if unknown_export:
-            raise TypeError(
-                f"unexpected export parameter(s) {', '.join(unknown_export)}: the supported ones are export, "
-                f"export_host, export_port, export_path and export_flush_every (see Deisa.__init__)"
-            )
+        # Starting the exporter is the fail-fast configuration point (a bad port, an unwritable path or a missing
+        # optional dependency raises out of the constructor).
         if export is None:
-            if any(v is not None for v in (export_host, export_port, export_path, export_flush_every)):
-                raise ValueError(
-                    "export_host/export_port/export_path/export_flush_every require export=... ('prometheus' or "
-                    "'influx' or an Exporter instance); export=None disables export entirely."
-                )
             self._set_exporter(None)
+        elif isinstance(export, Exporter):
+            self._set_exporter(export)
         else:
-            self._set_exporter(
-                make_exporter(
-                    export,
-                    host=export_host,
-                    port=export_port,
-                    path=export_path,
-                    flush_every=export_flush_every,
-                )
+            raise TypeError(
+                f"export= must be None or an Exporter instance, got {type(export).__name__} ({export!r}). Build "
+                f"the backend with its own options instead, e.g. Deisa(export=Prometheus()) or "
+                f"Deisa(export=Influx(path=...)); both are importable from deisa.dask.export."
             )
 
         super().__init__(feedback_queue_size, *args, **kwargs)

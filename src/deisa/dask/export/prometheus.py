@@ -52,7 +52,7 @@ _LABEL_NAMES = ("callback", "array")
 
 
 class _MetricsHandler(BaseHTTPRequestHandler):
-    """Serves ``/metrics`` for one :class:`PrometheusExporter` (everything else is a 404)."""
+    """Serves ``/metrics`` for one :class:`Prometheus` (everything else is a 404)."""
 
     def do_GET(self) -> None:  # noqa: N802 (stdlib handler naming)
         exporter = getattr(self.server, "exporter", None)
@@ -63,7 +63,7 @@ class _MetricsHandler(BaseHTTPRequestHandler):
             body = exporter.render()
         except Exception as e:
             # A broken body must not kill the server thread (nor the analysis): answer 500 and keep serving.
-            logger.error(f"PrometheusExporter: rendering /metrics failed: {e}", exc_info=True)
+            logger.error(f"Prometheus: rendering /metrics failed: {e}", exc_info=True)
             self.send_error(500, "metrics rendering failed")
             return
         self.send_response(200)
@@ -73,10 +73,10 @@ class _MetricsHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 (stdlib handler signature)
-        logger.debug("PrometheusExporter: %s - %s", self.address_string(), format % args)
+        logger.debug("Prometheus: %s - %s", self.address_string(), format % args)
 
 
-class PrometheusExporter(Exporter):
+class Prometheus(Exporter):
     """Expose the Deisa sample store as Prometheus gauges on ``http://<host>:<port>/metrics``.
 
     Pull-style backend: :meth:`Exporter.export` only remembers the store and discards the change-ordered pending
@@ -116,7 +116,7 @@ class PrometheusExporter(Exporter):
             import prometheus_client
         except ImportError as e:  # fail fast at configuration time, with the fix in the message
             raise ImportError(
-                "PrometheusExporter requires the optional 'prometheus_client' dependency. "
+                "Prometheus requires the optional 'prometheus_client' dependency. "
                 "Install it with: pip install 'deisa-dask[metrics]'"
             ) from e
         self._prometheus_client = prometheus_client
@@ -134,7 +134,7 @@ class PrometheusExporter(Exporter):
             daemon=True,
         )
         self._thread.start()
-        logger.info(f"PrometheusExporter: serving /metrics on http://{self.address}/metrics")
+        logger.info(f"Prometheus: serving /metrics on http://{self.address}/metrics")
 
     def _stop(self) -> None:
         server, thread = self._server, self._thread
@@ -200,4 +200,4 @@ class PrometheusExporter(Exporter):
             return gauge
 
     def __repr__(self) -> str:
-        return f"PrometheusExporter(address={self.address!r}, started={self._started})"
+        return f"Prometheus(address={self.address!r}, started={self._started})"

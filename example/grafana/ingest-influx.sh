@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Ingest the Influx line-protocol file written by InfluxExporter -- the
+# Ingest the Influx line-protocol file written by Influx -- the
 # restricted-supercomputer path: nothing but a plain file is produced during the
 # run, and this script replays it into InfluxDB afterwards.
 #

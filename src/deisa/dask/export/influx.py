@@ -82,7 +82,7 @@ def _escape_measurement(text: str) -> str:
     return text
 
 
-class InfluxExporter(Exporter):
+class Influx(Exporter):
     """Append metric samples as InfluxDB line-protocol lines to a file.
 
     Each sample becomes one line::
@@ -123,7 +123,7 @@ class InfluxExporter(Exporter):
     def _start(self) -> None:
         # Fail fast (configuration time) if the target is not writable.
         self._file = open(self.path, "a", encoding="utf-8")
-        logger.info(f"InfluxExporter: appending Influx line protocol to {os.path.abspath(self.path)}")
+        logger.info(f"Influx: appending Influx line protocol to {os.path.abspath(self.path)}")
 
     def _stop(self) -> None:
         with self._lock:
@@ -164,7 +164,7 @@ class InfluxExporter(Exporter):
         """
         if not math.isfinite(sample.value):
             logger.debug(
-                f"InfluxExporter: skipping non-finite value for key={sample.key!r} timestep={sample.timestep} "
+                f"Influx: skipping non-finite value for key={sample.key!r} timestep={sample.timestep} "
                 f"(value={sample.value!r} has no Influx line-protocol spelling)"
             )
             return None
@@ -176,6 +176,6 @@ class InfluxExporter(Exporter):
 
     def __repr__(self) -> str:
         return (
-            f"InfluxExporter(path={self.path!r}, flush_every={self.flush_every}, "
+            f"Influx(path={self.path!r}, flush_every={self.flush_every}, "
             f"lines_written={self.lines_written}, started={self._started})"
         )
