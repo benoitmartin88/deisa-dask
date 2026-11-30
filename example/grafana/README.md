@@ -41,6 +41,14 @@ soon as they are gone, so the analysis drains and the exporter flushes on its
 own. The bounded `for` loop (`DEISA_EXAMPLE_TIMESTEPS`) stays as the safety net
 for a run that never stabilizes.
 
+On the default 60-timestep envelope that is ~35 s end to end (the detector
+fires around t=44) or ~37 s for all 60 timesteps with
+`./launch.sh --stop-patience 999`. Most of either figure is the launcher's
+fixed startup — the step loop adds only ~0.13 s per timestep — and the detector
+defaults are calibrated for 60 steps, so a longer envelope needs a smaller
+`--stop-delta` (`DEISA_EXAMPLE_TIMESTEPS=100 --stop-delta 1e-3` fires at the
+peak, t=73, in ~39 s).
+
 The window size is a *registration* parameter, not a callback one:
 `@deisa.register(Window("temperature", 3))` hands the callback the last three
 frames (fewer while the run ramps up; the default is a single frame), and the
@@ -169,7 +177,7 @@ analysis with export disabled (`deisa.export` is then inert).
 | `DEISA_EXAMPLE_EXPORT` | `prometheus` | `prometheus`, `influx` or `none` |
 | `DEISA_EXAMPLE_EXPORT_PORT` | `9100` | Prometheus bind port of the analysis process |
 | `DEISA_EXAMPLE_INFLUX_PATH` | `deisa-metrics.inp` | Influx line-protocol file |
-| `DEISA_EXAMPLE_TIMESTEPS` | `12` | number of timesteps the simulation sends |
+| `DEISA_EXAMPLE_TIMESTEPS` | `60` | upper bound of the simulation's timestep loop (the detector normally stops it earlier) |
 | `DEISA_DASK_SCHEDULER_ADDRESS` | unset | scheduler address or scheduler file; unset starts a `LocalCluster` |
 
 ## What the dashboard shows

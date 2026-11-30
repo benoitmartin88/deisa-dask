@@ -299,7 +299,12 @@ A run ends by analysis decision: when the temperature window mean stops moving,
 loop and closes the bridges, and `execute_callbacks()` returns as soon as they
 are gone — the analysis then drains and flushes the exporter. The
 `DEISA_EXAMPLE_TIMESTEPS` loop bound stays as the safety net, and `--stop-delta` /
-`--stop-patience` tune the detector.
+`--stop-patience` tune the detector. On the default 60-timestep envelope that is
+~35 s to the stop (the detector fires at t≈44) or ~37 s for all 60 timesteps
+with `--stop-patience 999`, most of either being the launcher's fixed startup;
+the detector defaults are calibrated for 60 steps, so a longer envelope needs a
+smaller `--stop-delta` (`DEISA_EXAMPLE_TIMESTEPS=100 --stop-delta 1e-3` fires at
+the peak, t=73, in ~39 s).
 
 The dashboard has four sections:
 
