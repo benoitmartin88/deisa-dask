@@ -293,6 +293,14 @@ analysis with two exporting callbacks, a launcher, the Prometheus scrape config,
 the Grafana provisioning and the dashboard JSON
 (`example/grafana/grafana/dashboards/deisa.json`).
 
+A run ends by analysis decision: when the temperature window mean stops moving,
+`temperature_callback` sends `stop` back to the simulation with
+`deisa.set("stop", True, timestep=...)`, the simulation breaks out of its bounded
+loop and closes the bridges, and `execute_callbacks()` returns as soon as they
+are gone — the analysis then drains and flushes the exporter. The
+`DEISA_EXAMPLE_TIMESTEPS` loop bound stays as the safety net, and `--stop-delta` /
+`--stop-patience` tune the detector.
+
 The dashboard has four sections:
 
 - **Simulation flow** — timestep gauge per array, timestep lag, callback
