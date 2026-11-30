@@ -174,17 +174,30 @@ the exporter), the simulation, plus Prometheus and Grafana containers.
 
 ```bash
 docker compose up -d          # example/grafana/docker-compose.yml: Prometheus + Grafana, provisioned
+# or, equivalently, with Podman:
+podman-compose up -d          # or: podman compose up -d
 ./launch.sh                   # export=prometheus, /metrics on :9100
 # Grafana: http://localhost:3000, dashboard "deisa-dask — in situ metrics"
 ```
 
-Prometheus scrapes three jobs (`example/grafana/prometheus.yml`), all reached
-from the compose network through `host.docker.internal` because the Dask
-processes run on the host: `host.docker.internal:8787` (scheduler dashboard
-port), `host.docker.internal:8788` (worker dashboard port, which is also its
-`/metrics`), and `host.docker.internal:9100` (the Deisa client exporter). If
-Prometheus runs directly on the host instead of in compose, replace
-`host.docker.internal` with `localhost`.
+Both services use `network_mode: host`, so the containers share the host's
+network namespace and Prometheus scrapes the three jobs of
+`example/grafana/prometheus.yml` over plain loopback — `localhost:8787`
+(scheduler dashboard port), `localhost:8788` (worker dashboard port, which is
+also its `/metrics`) and `localhost:9100` (the Deisa client exporter), the same
+addresses the host-side `launch.sh` binds. Grafana's provisioned datasource
+points at `http://localhost:9090` for the same reason.
+
+Host networking is what makes the stack work identically under Docker and Podman
+with nothing extra installed: addressing a container by name (`http://prometheus:9090`)
+is a Docker freebie, and under Podman it only works through `aardvark-dns` —
+when that daemon is missing or failing the run dies with `lookup prometheus on
+10.89.0.1:53: server misbehaving`. With `network_mode: host` nothing needs to be
+resolved. The trade-off is that the containers bind the host's own ports 3000
+and 9090 (hence no `ports:` mappings), and that the semantics are Linux ones:
+Docker Desktop on macOS/Windows treats the `host` network driver differently, so
+there run Prometheus/Grafana natively or fall back to a bridge network with
+`host.docker.internal`.
 
 ### 2. User-controlled cluster — head-node scrape
 

@@ -9,7 +9,8 @@
 #   DEISA_EXAMPLE_EXPORT=none ./launch.sh
 #
 # For the dashboards, start the stack first (Prometheus + Grafana, both
-# provisioned): `docker compose up -d`, then open http://localhost:3000.
+# provisioned, host networking): `docker compose up -d` or `podman-compose up -d`,
+# then open http://localhost:3000.
 #
 # This mirrors example/getting-started/launch.sh; see README.md for the
 # environment-specific variants (user cluster, restricted supercomputer).
