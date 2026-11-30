@@ -1,8 +1,20 @@
 # Prometheus + Grafana for the deisa-dask Grafana export example.
 #
-#   docker compose up -d        # Grafana on :3000 (anonymous admin), Prometheus on :9090
+#   docker compose up -d        # or: podman-compose up -d / podman compose up -d
 #   ./launch.sh                 # runs the simulation + analysis, export=prometheus by default
 #   open http://localhost:3000  # the "deisa-dask — in situ metrics" dashboard is provisioned
+#
+# Both containers use host networking (network_mode: host), so the stack behaves
+# identically under Docker and Podman with nothing extra installed: Prometheus
+# reaches the Dask scheduler/worker dashboards and the Deisa exporter through the
+# host loopback, and Grafana reaches Prometheus on localhost:9090. No container
+# name is resolved as a DNS entry, so Podman needs no aardvark-dns — the daemon
+# whose failure shows up as `lookup prometheus on 10.89.0.1:53: server misbehaving`.
+#
+# Host networking means the containers bind the host's own 3000 and 9090: free
+# them before `up`, and there are no `ports:` mappings to keep in sync. These are
+# Linux semantics; Docker Desktop on macOS/Windows gives the `host` network
+# driver different behaviour (see README.md).
 #
 # The scraping side lives in prometheus.yml; the datasource and the dashboard are
 # provisioned from ./grafana/, so there is nothing to click in the UI.
@@ -10,23 +22,18 @@
 services:
   prometheus:
     image: prom/prometheus:v3.16.0
+    network_mode: host
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.retention.time=1h
-    ports:
-      - "9090:9090"
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
-    extra_hosts:
-      # Lets the container scrape the Dask cluster and the exporter that run on the host.
-      - "host.docker.internal:host-gateway"
 
   grafana:
     image: grafana/grafana:13.2.7
+    network_mode: host
     depends_on:
       - prometheus
-    ports:
-      - "3000:3000"
     environment:
       # Demo only: no login, admin rights. Do not expose this outside your machine.
       GF_AUTH_ANONYMOUS_ENABLED: "true"

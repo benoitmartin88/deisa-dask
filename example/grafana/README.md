@@ -15,8 +15,8 @@ example/grafana/
 ├── simulation.py                 # 4 MPI ranks, 2 arrays (temperature, pressure), N timesteps
 ├── analysis.py                   # callbacks + deisa.export(...); owns the exporter
 ├── launch.sh                     # scheduler + worker + analysis + simulation
-├── prometheus.yml                # scrapes dask-scheduler:8787, dask-worker:8788, deisa:9100
-├── docker-compose.yml            # Prometheus + Grafana, both provisioned
+├── prometheus.yml                # scrapes localhost:8787 (scheduler), :8788 (worker), :9100 (deisa)
+├── docker-compose.yml            # Prometheus + Grafana, both provisioned, host networking
 ├── ingest-influx.sh              # post-run ILP file -> InfluxDB (offline environments)
 └── grafana/
     ├── provisioning/datasources/prometheus.yml
@@ -37,11 +37,14 @@ store, and Prometheus scrapes Dask's own `/metrics` endpoints directly.
 ## Quick start: Prometheus + Prometheus/Grafana containers
 
 Requirements: `mpirun` (OpenMPI or MPICH), the `deisa-dask[metrics]` extra
-(`pip install "deisa-dask[metrics]"`), and Docker for the two containers.
+(`pip install "deisa-dask[metrics]"`), and Docker **or** Podman for the two
+containers. Nothing else — no DNS daemon, no plugins.
 
 ```bash
 # 1. Prometheus + Grafana, provisioned from ./prometheus.yml and ./grafana/
 docker compose up -d
+#    ...or, with Podman:
+podman-compose up -d            # or: podman compose up -d
 
 # 2. scheduler + worker + analysis (export=prometheus) + simulation
 ./launch.sh
@@ -51,18 +54,44 @@ docker compose up -d
 #    raw metrics:            curl http://localhost:9100/metrics | grep deisa_
 ```
 
-Prometheus and Grafana are disposable (`docker compose down`); the dashboard is
-loaded from `grafana/dashboards/deisa.json`, so edit that file rather than the
-provisioned copy in the Grafana volume.
+Prometheus and Grafana are disposable (`docker compose down`, or
+`podman-compose down`); the dashboard is loaded from
+`grafana/dashboards/deisa.json`, so edit that file rather than the provisioned
+copy in the Grafana volume.
 
-### Without Docker
+### Why host networking (Docker vs Podman)
+
+Both services in `docker-compose.yml` use `network_mode: host`. That makes the
+stack engine-agnostic: the containers share the host's network namespace, so
+Prometheus scrapes `localhost:8787/8788/9100` and Grafana reaches Prometheus on
+`http://localhost:9090` by plain loopback.
+
+The alternative — an ordinary bridge network and addressing containers by name
+(`http://prometheus:9090`) — is a Docker freebie. Podman only resolves container
+names through `aardvark-dns`, and when that daemon is missing or unhappy the run
+dies with `lookup prometheus on 10.89.0.1:53: server misbehaving`. Host
+networking needs no DNS at all.
+
+Consequences:
+
+- ports 3000 and 9090 must be free on the host (the containers bind them
+  directly, which is also why there are no `ports:` mappings);
+- this is Linux semantics. Docker Desktop on macOS/Windows maps `host` to a
+  different mechanism (recent versions share the VM's network with the host, but
+  `localhost` from inside the container is still not the host); on those
+  platforms run Prometheus/Grafana natively, or use a bridge network and aim the
+  scrape jobs at Docker Desktop's host-gateway address instead of `localhost`
+  (the [Metrics & Grafana](../../site/content/docs/metrics.md) page spells out
+  that fallback).
+
+### Without any container engine
 
 Run Prometheus and Grafana yourself, then:
 
-- point Prometheus at the same three targets, replacing `host.docker.internal`
-  with `localhost` in `prometheus.yml`;
-- add a Prometheus datasource (type `prometheus`) and import
-  `grafana/dashboards/deisa.json` as a dashboard.
+- point Prometheus at the same three targets — the shipped `prometheus.yml` is
+  already `localhost:8787`, `localhost:8788` and `localhost:9100`;
+- add a Prometheus datasource of type `prometheus` at `http://localhost:9090` and
+  import `grafana/dashboards/deisa.json` as a dashboard.
 
 ## InfluxDB variant (file backend)
 

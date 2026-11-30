@@ -40,6 +40,10 @@ Types of changes:
   "Metrics & Grafana" docs page covering the three run environments (local stack, user cluster, restricted
   supercomputer with the Influx file backend), the `deisa.export` contract (explicit required timestep,
   validation, error policy) and the `deisa-dask[metrics]` extra.
+- Metric export example: `example/grafana/` runs unchanged under Docker and Podman — the Prometheus/Grafana
+  compose services use host networking, so nothing is addressed by container name and Podman needs no
+  `aardvark-dns` (the previous bridge setup failed with `lookup prometheus on 10.89.0.1:53: server misbehaving`);
+  scrape targets and the Grafana datasource are plain `localhost`.
 - `deisa.dask.bridge.send`: zero-copy scatter path when the receiving worker is process-local.
 
 ### Fixed
