@@ -3,13 +3,23 @@
 Two ordinary Deisa callbacks reduce the incoming fields and publish their
 results through :meth:`Deisa.export`:
 
-- ``temperature_callback`` exports one ``temperature_sum`` sample per received
-  timestep, then keeps the last three sums and exports a
-  ``temperature_window_mean`` sample for that window, explicitly attributed to
-  the window's newest timestep. A value spanning t-2..t must not be reported
-  under a timestep Deisa guessed: the caller states it (here t, the newest one).
-- ``pressure_callback`` exports ``pressure_mean`` and ``pressure_max`` for the
+- ``temperature_callback`` is registered on a sliding window of
+  ``WINDOW`` timesteps (``Window("temperature", WINDOW)``), so each invocation
+  receives the last ``WINDOW`` delivered frames, oldest first. It exports a
+  per-frame ``temperature_sum`` sample for the newest frame, and a
+  ``temperature_window_mean`` sample for the mean over *every* frame in the
+  received window, explicitly attributed to the window's newest timestep. A
+  value spanning t-2..t must not be reported under a timestep Deisa guessed:
+  the caller states it (here t, the newest one).
+- ``pressure_callback`` exports ``pressure_sum`` and ``pressure_max`` for the
   latest timestep.
+
+The two callbacks also show the two Deisa delivery paths: ``pressure_callback``
+keeps the default ``precompute=True``, so its reductions run on the bridges and
+only partials travel to Dask; ``temperature_callback`` reads *every* frame of
+its window, which the precompute analyzer cannot model (it models a window read
+as ``window[-1]`` and refuses a loop over the window at registration time), so
+it is registered with ``precompute=False`` and takes the full-chunk path.
 
 Everything else on the dashboard (timesteps, lag, callback duration and
 exceptions, chunks received) is recorded by Deisa itself. Dask scheduler/worker
@@ -30,15 +40,17 @@ Usage::
 """
 
 import argparse
-import collections
 import os
 import sys
+
+from deisa.core import Window
 
 from deisa.dask import Deisa
 from deisa.dask.export import Influx, Prometheus
 
 DEFAULT_PROMETHEUS_PORT = 9100
 DEFAULT_INFLUX_PATH = "deisa-metrics.inp"
+# Sliding-window size of the temperature callback: one callback invocation then sees the last three frames.
 WINDOW = 3
 
 
@@ -139,35 +151,42 @@ def register_callbacks(deisa: Deisa) -> None:
 
     - ``:param deisa:`` The analysis client the callbacks are registered on.
     """
-    # The last ``WINDOW`` per-timestep sums; only the exported window mean reads it.
-    recent_sums: collections.deque = collections.deque(maxlen=WINDOW)
 
-    @deisa.register("temperature")
+    # ``Window("temperature", WINDOW)``: each invocation receives the last WINDOW frames of ``temperature``, oldest
+    # first (one frame for the first two timesteps, then a full window). ``precompute=False``: the callback reduces
+    # every frame of the window, which the precompute analyzer does not model -- it models a window read as
+    # ``window[-1]`` and refuses a loop over the window at registration time -- so it takes the full-chunk path.
+    @deisa.register(Window("temperature", WINDOW), precompute=False)
     def temperature_callback(temperatures):
+        # One sum per frame in the window, oldest first. Only the newest frame is new: the older ones were already
+        # exported by an earlier invocation, so they are reduced here for the window mean and not re-exported.
+        frame_sums = [float(frame.sum().compute()) for frame in temperatures]
         latest = temperatures[-1]
-        value = float(latest.sum().compute())
-        # One sample per received timestep, stamped with that timestep.
-        deisa.export("temperature_sum", value, timestep=latest.timestep)
 
-        recent_sums.append(value)
-        window_mean = sum(recent_sums) / len(recent_sums)
-        # A window aggregate spans several timesteps: the user states which one
-        # it belongs to (here, the newest timestep of the window).
+        # Per-frame sample, stamped with the frame it was computed from.
+        deisa.export("temperature_sum", frame_sums[-1], timestep=latest.timestep)
+
+        # True window aggregate: the mean of the field over the whole received window. Frames all have the same
+        # number of cells, so averaging the per-frame sums gives the window mean of the field. A value spanning
+        # several timesteps is stamped with the timestep the caller says it belongs to (here the newest one).
+        window_mean = sum(frame_sums) / len(frame_sums) / latest.size
         deisa.export("temperature_window_mean", window_mean, timestep=latest.timestep)
         print(
-            f"[analysis] temperature t={latest.timestep} sum={value:.3f} "
-            f"window_mean(last {len(recent_sums)})={window_mean:.3f}",
+            f"[analysis] temperature t={latest.timestep} sum={frame_sums[-1]:.3f} "
+            f"window_mean({len(frame_sums)} frames)={window_mean:.4f}",
             flush=True,
         )
 
+    # Default window size (1) and the default ``precompute=True``: the reductions run on the bridges, so only their
+    # partials reach Dask.
     @deisa.register("pressure")
     def pressure_callback(pressures):
         latest = pressures[-1]
-        mean = float(latest.mean().compute())
+        total = float(latest.sum().compute())
         maximum = float(latest.max().compute())
-        deisa.export("pressure_mean", mean, timestep=latest.timestep)
+        deisa.export("pressure_sum", total, timestep=latest.timestep)
         deisa.export("pressure_max", maximum, timestep=latest.timestep)
-        print(f"[analysis] pressure t={latest.timestep} mean={mean:.3f} max={maximum:.3f}", flush=True)
+        print(f"[analysis] pressure t={latest.timestep} sum={total:.3f} max={maximum:.3f}", flush=True)
 
 
 def main(argv=None) -> int:
