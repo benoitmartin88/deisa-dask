@@ -48,6 +48,13 @@ Types of changes:
 
 ### Fixed
 
+- precompute: a precomputed `mean`/`var`/`std` on a non-`(2, 1)` rank grid is delivered as a 0-dim scalar again.
+  `_make_topic_handler` combined the per-bridge partials with the stub-side `chunk_axis` (which folds only one tier
+  axis for a window read -- partials of shape `(1, chunk_width)`) instead of the branch's runtime reduction axes
+  `()`, so the callback received an axis partial and `float(latest.mean().compute())` raised `TypeError: only
+  0-dimensional arrays can be converted to Python scalars` on every timestep. The combine is now told the delivered
+  array's reduction geometry and finalizes a full reduction to a true 0-dim scalar; `example/grafana`'s
+  `pressure_callback` is unaffected in value, only in shape.
 - export: `Influx` is thread-safe. `Deisa` writes samples from its callback threads and from the event
   loop, and `_export`/`_flush` mutated the buffer, the file handle and `lines_written` unlocked, so a batch could
   be written twice and a concurrently appended line cleared unwritten (2 threads x 6000 samples produced 6016 ILP

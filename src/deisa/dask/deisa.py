@@ -744,7 +744,17 @@ class Deisa(IDeisa):
                         finalize = partial_futures[0].get("finalize")
                         partial_shape = partial_futures[0]["shape"]
                         partial_dtype = partial_futures[0]["dtype"]
-                        reduction_axes_hint = partial_futures[0].get("chunk_axis")
+                        # Reduction geometry of the DELIVERED array: the branch's recorded runtime reduction axes, NOT
+                        # the stub's chunk axis. The two differ exactly for a window read (``latest = window[-1]``):
+                        # the stub's chunk stage reduces a single tier axis (its getitem stands for the frame pick,
+                        # not for a data slice), while the callback's reduction runs over the whole delivered array,
+                        # i.e. over ALL data axes. Combining with the chunk axis folded only that one tier axis and
+                        # delivered an axis partial ((64,) instead of a 0-dim scalar), which broke every downstream
+                        # ``float(latest.mean().compute())`` with "only 0-dimensional arrays can be converted".
+                        spec = _weak_self._branch_spec_for(array_name, output_key)
+                        reduction_axes_hint = (
+                            spec.reduction_axes if spec is not None else partial_futures[0].get("chunk_axis")
+                        )
                         op_name = partial_futures[0].get("op_name")
                         # Every bridge must ship its partial for every reduction. A missing partial silently corrupts
                         # the combined result (stacks shrink, n-totals lose a bridge). Refuse loudly.
@@ -760,7 +770,6 @@ class Deisa(IDeisa):
                             # summaries only. The root is where n_components/whiten are applied -- never on a bridge --
                             # so what the callback receives is the exact pooled PCA, truncated to the requested
                             # components at the last possible moment.
-                            spec = _weak_self._branch_spec_for(array_name, output_key)
                             combined_by_key[output_key] = _combine_pca_summaries(
                                 partial_futures,
                                 config=(dict(spec.summary_config) if spec is not None else {}),
