@@ -58,10 +58,14 @@ DEFAULT_INFLUX_PATH = "deisa-metrics.inp"
 # Sliding-window size of the temperature callback: one callback invocation then sees the last three frames.
 WINDOW = 3
 # End-of-run detector: the window mean counts as stable once it moves by less than this fraction of its previous
-# value on STOP_PATIENCE consecutive *full-window* invocations. Calibrated on the cooling-hotspot simulation, whose
-# window mean still moves by ~4% per step at t=6 and by 1.7-2.4% per step from t=7 on: the 1e-3 of a "truly flat"
-# signal would never fire inside the bounded loop, which is only the safety net.
-STOP_DELTA = 2.5e-2
+# value on STOP_PATIENCE consecutive *full-window* invocations. Calibrated offline against the exact window-mean
+# series of the cooling-hotspot simulation at the default 60-timestep envelope (analytically replayable, the shape
+# is deterministic): the mean rises to a peak at t=45 and falls after it, and the per-step relative change
+# bottoms out during the rise at 0.31% (t=40; the local shoulder at t=29-30 sits at 0.34%). The first values below
+# 2e-3 are 0.165% (t=43) and 0.095% (t=44), so the detector cannot fire during the rise and fires on the peak
+# turnaround, one step before the window mean peaks. A longer envelope needs a smaller delta (at 100 timesteps the
+# rise bottoms out at 0.19% with the peak at t=74, so ~1e-3 is the matching value there).
+STOP_DELTA = 2e-3
 STOP_PATIENCE = 2
 
 

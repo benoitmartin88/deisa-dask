@@ -27,7 +27,10 @@ from mpi4py import MPI
 
 from deisa.dask import Bridge
 
-nb_timesteps = int(os.getenv("DEISA_EXAMPLE_TIMESTEPS", "12"))  # max number of iterations
+# Upper bound of the bounded loop, i.e. the safety net: the analysis normally stops the run earlier. Wall time is
+# dominated by fixed startup (launcher sleeps, MPI/Dask bring-up, the bridge handshake), so 60 steps take about 35 s
+# and 100 steps about 40 s -- raising this lengthens the demo only a little.
+nb_timesteps = int(os.getenv("DEISA_EXAMPLE_TIMESTEPS", "60"))  # max number of iterations
 global_grid_size = (64, 64)
 mpi_parallelism = (2, 2)
 
