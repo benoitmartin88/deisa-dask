@@ -59,7 +59,7 @@ from utils import (
 
 from deisa.dask import Bridge, Deisa
 from deisa.dask.deisa import DEFAULT_SLIDING_WINDOW_SIZE
-from deisa.dask.export import InfluxExporter, PrometheusExporter
+from deisa.dask.export import Influx, Prometheus
 from deisa.dask.precompute_analyzer import RawFieldReadError, UnsupportedReductionError
 from deisa.dask.utils import build_deisa_array
 
@@ -1266,13 +1266,13 @@ class TestDeisaExportCtor:
         deisa.export("not a valid key", object(), timestep=1)
         assert deisa._store is None
 
-    def test_ctor_export_influx_sugar_appends_ilp(self, env_setup_tcp_cluster, tmp_path):
-        """``export="influx"`` is wired end-to-end: the constructor starts the file backend and samples land."""
+    def test_ctor_export_influx_appends_ilp(self, env_setup_tcp_cluster, tmp_path):
+        """``export=Influx(...)`` is wired end-to-end: the constructor starts the file backend and samples land."""
         os.environ["DEISA_DASK_SCHEDULER_ADDRESS"] = env_setup_tcp_cluster.scheduler_address
         path = tmp_path / "deisa-metrics.inp"
-        deisa = Deisa(wait_for_go=False, export="influx", export_path=str(path), export_flush_every=1)
+        deisa = Deisa(wait_for_go=False, export=Influx(path=str(path), flush_every=1))
         try:
-            assert isinstance(deisa._exporter, InfluxExporter)
+            assert isinstance(deisa._exporter, Influx)
             deisa.export("ctor_metric", 1.5, timestep=2)
             deisa._on_timestep_received(
                 "temperature", 2, [{"chunk_position": (0, 0), "shape": (4, 4), "dtype": "float64"}]
@@ -1283,13 +1283,13 @@ class TestDeisaExportCtor:
         assert any(line.startswith("ctor_metric,timestep=2 value=1.5 ") for line in lines), lines
         assert any(line.startswith("deisa_timestep,timestep=2,array=temperature value=2.0 ") for line in lines), lines
 
-    def test_ctor_export_prometheus_sugar_serves_metrics(self, env_setup_tcp_cluster):
-        """``export="prometheus"`` binds a port at construction and serves the recorded gauges."""
+    def test_ctor_export_prometheus_serves_metrics(self, env_setup_tcp_cluster):
+        """``export=Prometheus(...)`` binds a port at construction and serves the recorded gauges."""
         pytest.importorskip("prometheus_client")
         os.environ["DEISA_DASK_SCHEDULER_ADDRESS"] = env_setup_tcp_cluster.scheduler_address
-        deisa = Deisa(wait_for_go=False, export="prometheus", export_host="127.0.0.1")
+        deisa = Deisa(wait_for_go=False, export=Prometheus(host="127.0.0.1"))
         try:
-            assert isinstance(deisa._exporter, PrometheusExporter)
+            assert isinstance(deisa._exporter, Prometheus)
             deisa.export("ctor_metric", 2.5, timestep=1)
             url = f"http://127.0.0.1:{deisa._exporter.port}/metrics"
             with urllib.request.urlopen(url, timeout=10) as response:
@@ -1298,30 +1298,21 @@ class TestDeisaExportCtor:
             deisa._stop_exporter()
         assert 'ctor_metric{array="",callback=""} 2.5' in body, body
 
-    def test_ctor_export_unknown_backend_fails_fast(self):
-        """A bad ``export=`` value is a configuration error: it raises out of the constructor (no cluster needed)."""
-        with pytest.raises(ValueError, match="unknown export backend"):
-            Deisa(export="grafana")
+    def test_ctor_export_string_backend_fails_fast(self):
+        """A string is not a backend: the ``TypeError`` shows the constructor form (no cluster needed)."""
+        with pytest.raises(TypeError, match=r"Deisa\(export=Prometheus\(\)\)"):
+            Deisa(export="prometheus")  # type: ignore[arg-type]
 
-    def test_ctor_export_kwarg_without_export_fails_fast(self):
-        with pytest.raises(ValueError, match="require export="):
-            Deisa(export_path="/tmp/unused.inp")
+    def test_ctor_export_rejects_a_non_exporter_object(self):
+        with pytest.raises(TypeError, match="Exporter instance"):
+            Deisa(export=object())  # type: ignore[arg-type]
 
     def test_export_parameters_are_explicit_keyword_only(self):
-        """Finding 4: the export knobs are visible in the signature (docs, IDE, TypeError on a typo)."""
+        """``export`` is the only export parameter: keyword-only, default ``None``, no ``export_*`` knobs."""
         parameters = inspect.signature(Deisa.__init__).parameters
-        for name, default in (
-            ("export", None),
-            ("export_host", None),
-            ("export_port", None),
-            ("export_path", None),
-            ("export_flush_every", None),
-        ):
-            assert name in parameters, f"{name} is not an explicit parameter of Deisa.__init__"
-            assert parameters[name].kind is inspect.Parameter.KEYWORD_ONLY
-            assert parameters[name].default is default
-        # A stray ``export...`` keyword is a typo, not a second way of configuring the exporter.
-        with pytest.raises(TypeError, match="unexpected export parameter"):
-            Deisa(export_portt=9100)
-        with pytest.raises(TypeError, match="unexpected export parameter"):
-            Deisa(exports="prometheus")
+        assert "export" in parameters
+        assert parameters["export"].kind is inspect.Parameter.KEYWORD_ONLY
+        assert parameters["export"].default is None
+        # Every backend option lives on the exporter constructor, so no ``export_host``/``export_port``/
+        # ``export_path``/``export_flush_every`` parameter may come back on ``Deisa``.
+        assert [name for name in parameters if name.startswith("export")] == ["export"]

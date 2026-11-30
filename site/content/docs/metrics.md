@@ -30,41 +30,45 @@ The Prometheus backend renders through `prometheus_client`, an optional extra:
 pip install "deisa-dask[metrics]"
 ```
 
-The InfluxDB line-protocol backend (`InfluxExporter`) needs no extra
+The InfluxDB line-protocol backend (`Influx`) needs no extra
 dependency: it writes a plain text file.
 
 ## Enabling export
 
-Export is configured on the `Deisa` client and is **fully inert by default** —
-no thread, no store, no per-sample overhead:
+Export is configured on the `Deisa` client by passing an already-built backend
+instance, and is **fully inert by default** — no thread, no store, no
+per-sample overhead:
 
 ```python
 from deisa.dask import Deisa
-from deisa.dask.export import InfluxExporter, PrometheusExporter
+from deisa.dask.export import Influx, Prometheus
 
 deisa = Deisa()  # export off (default)
-deisa = Deisa(export="prometheus")  # /metrics on an OS-chosen port
-deisa = Deisa(export="prometheus", export_port=9100)  # fixed port
-deisa = Deisa(export="influx")  # ./deisa-metrics.inp
-deisa = Deisa(export="influx", export_path="/scratch/run17/deisa.inp", export_flush_every=64)
-deisa = Deisa(export=PrometheusExporter(host="0.0.0.0", port=9100))  # full control
-deisa = Deisa(export=InfluxExporter(path="/scratch/run17/deisa.inp"))  # full control
+deisa = Deisa(export=Prometheus())  # 0.0.0.0, OS-chosen port
+deisa = Deisa(export=Prometheus(port=9100))  # fixed port
+deisa = Deisa(export=Prometheus(host="0.0.0.0", port=9100))
+deisa = Deisa(export=Influx())  # ./deisa-metrics.inp, flush_every=16
+deisa = Deisa(export=Influx(path="/scratch/run17/deisa.inp", flush_every=64))
 ```
 
 Rules worth knowing:
 
 - **One active exporter per client.** Fan-out to several backends is not
   supported yet (it can be added later without breaking this API).
-- **Configuration is a keyword argument**, `export=` plus the `export_*`
-  tuning kwargs; there are no environment variables.
-- `Deisa(export="prometheus")` accepts `export_host` / `export_port`;
-  `export="influx"` accepts `export_path` / `export_flush_every`. Passing an
-  Influx-only setting to the Prometheus backend (or the reverse) raises
-  `ValueError` instead of being silently ignored.
-- `export_flush_every` is a **latency knob**, not just a batching one: the
+- **`export=` takes an exporter instance; `None` disables export.** There is no
+  string backend name and there are no `export_*` tuning kwargs on `Deisa`:
+  every option is a constructor parameter of the backend, so a misspelled one is
+  a `TypeError` right there, and `Deisa(export="prometheus")` raises `TypeError`
+  with a corrective example instead of being silently accepted.
+- `Prometheus(host=..., port=...)` — `host` defaults to `0.0.0.0` (reachable
+  from a head-node scrape), `port` to `0` (the OS picks a free port at start;
+  read it back as `exporter.port`).
+- `Influx(path=..., flush_every=...)` — `path` defaults to
+  `./deisa-metrics.inp`, `flush_every` to 16.
+- `flush_every` is a **latency knob**, not just a batching one: the
   buffer is flushed by whichever thread writes the record that fills it, and
   the built-in metrics are written on the event loop that dispatches callbacks,
-  so `export_flush_every=1` (what `example/grafana/analysis.py` uses for a
+  so `flush_every=1` (what `example/grafana/analysis.py` uses for a
   responsive dashboard) means up to three `write()`+`flush()` per received
   event. On a large cluster prefer the default (16) or a few dozen.
 - `start()` may raise — an unwritable path, a port already in use or a missing
@@ -187,7 +191,7 @@ Prometheus runs directly on the host instead of in compose, replace
 The analysis process (and its exporter) runs on one node; Prometheus/Grafana run
 on the head node or elsewhere with network access:
 
-1. Start the analysis with `Deisa(export="prometheus", export_port=9100)` (the
+1. Start the analysis with `Deisa(export=Prometheus(port=9100))` (the
    default host is `0.0.0.0`, so the endpoint is reachable from outside the
    process).
 2. Point a Prometheus job at `<analysis-node>:9100` for `deisa_*` and user
@@ -204,11 +208,11 @@ to the analysis instead, or use the file backend below.
 ### 3. Restricted supercomputer — file backend
 
 Compute nodes have no internet access and often no inbound connectivity. Run
-with `InfluxExporter`: the analysis appends Influx line protocol to a file on
+with `Influx`: the analysis appends Influx line protocol to a file on
 the parallel file system, and nothing else happens during the run.
 
 ```python
-deisa = Deisa(export="influx", export_path="/scratch/run17/deisa-metrics.inp", export_flush_every=64)
+deisa = Deisa(export=Influx(path="/scratch/run17/deisa-metrics.inp", flush_every=64))
 ```
 
 After the run, copy the file to the machine that runs InfluxDB and ingest it
@@ -277,5 +281,5 @@ Dashboards > Import) or copy the provisioning layout from
 - The analysis process's exporter port reachable from Prometheus; backends
   default to `0.0.0.0`.
 - `deisa.export` calls carry an explicit `timestep`; no implicit stamping.
-- For offline runs: `export="influx"` + post-run `influx write`, then a Grafana
+- For offline runs: `Influx(path=...)` + post-run `influx write`, then a Grafana
   InfluxDB datasource.

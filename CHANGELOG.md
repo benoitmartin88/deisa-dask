@@ -20,6 +20,29 @@ Types of changes:
 
 - `deisa.dask.bridge`: added `Bridge._get_workers()` to retrieve workers from the scheduler and add 'hostname' to enable
   hostname filtering. Strategy is now: local workers first, if no workers are available, select all workers.
+
+- Metric export to Grafana, client-side only: `Deisa(export=...)` taking `None` (default, fully inert) or an
+  `Exporter` instance configured through its own constructor — `Deisa(export=Prometheus(port=9100))`,
+  `Deisa(export=Influx(path="/scratch/run17/deisa.inp", flush_every=64))`; there is no string backend name and
+  there are no `export_*` tuning kwargs on `Deisa`, so a non-`Exporter` value is a `TypeError` — plus the
+  `deisa.export(key, value, *, timestep=...)` callback API for user-defined metrics (auto-tagged with the running
+  `callback` and the triggering `array`). New `deisa.dask.export` package: the `Exporter` ABC (fail-fast `start()`,
+  log-and-degrade `stop()`/`export()`), the thread-safe `SampleStore` keyed by `(key, timestep)` (last-write-wins
+  duplicates, debug log), `Prometheus` (stdlib HTTP `/metrics` endpoint backed by the optional
+  `prometheus_client`, gauges labeled `callback`/`array`) and `Influx` (InfluxDB line protocol appended to
+  a file, batched by `flush_every`, `timestep` as a tag, no extra dependency). Built-in client-side metrics,
+  recorded where the Deisa client already observes a cycle: `deisa_timestep{array}`,
+  `deisa_timestep_lag_seconds`, `deisa_chunks_received_total{array}`, `deisa_chunks_received_bytes_total{array}`,
+  `deisa_callback_duration_seconds{callback}` and `deisa_callback_exceptions_total{callback}`. Dask's own
+  scheduler/worker `dask_*` metrics are documented, not re-exposed. New optional extra `deisa-dask[metrics]`
+  (`prometheus_client`).
+- Metric export example and dashboard: new `example/grafana/` (simulation, exporting analysis, launcher,
+  Prometheus scrape config, Docker Compose stack, provisioned Grafana datasource/dashboard, post-run Influx
+  ingest script) and a bundled Grafana dashboard JSON (timestep gauges, lag, callback duration/exceptions,
+  chunks/bytes, user-metric panels, Dask scheduler/worker panels reused from dashboard #11522). New
+  "Metrics & Grafana" docs page covering the three run environments (local stack, user cluster, restricted
+  supercomputer with the Influx file backend), the `deisa.export` contract (explicit required timestep,
+  validation, error policy) and the `deisa-dask[metrics]` extra.
 - `deisa.dask.bridge.send`: zero-copy scatter path when the receiving worker is process-local.
 
 ### Fixed
@@ -30,6 +53,8 @@ Types of changes:
   explicit `close()` call.
 
 - export: `InfluxExporter` is thread-safe. `Deisa` writes samples from its callback threads and from the event
+
+- export: `Influx` is thread-safe. `Deisa` writes samples from its callback threads and from the event
   loop, and `_export`/`_flush` mutated the buffer, the file handle and `lines_written` unlocked, so a batch could
   be written twice and a concurrently appended line cleared unwritten (2 threads x 6000 samples produced 6016 ILP
   lines; the shipped example's evidence file already contained three duplicated points). All of it now happens
@@ -47,12 +72,12 @@ Types of changes:
   wall-clock timestamp when a slot was rewritten, so InfluxDB stored two conflicting values for one
   `(measurement, timestep)`; the rewritten record now keeps the original record timestamp, so the sink overwrites
   the point (last-write-wins, as documented).
-- export: `Deisa(export=...)` knobs are explicit keyword-only parameters (`export`, `export_host`, `export_port`,
-  `export_path`, `export_flush_every`) instead of being popped from `**kwargs`, so they appear in the signature and
-  docs, and a typo (`Deisa(export_portt=9100)`) now raises `TypeError` instead of silently disabling export.
-  `deisa.export` also rejects complex and string values instead of truncating/parsing them, and the callback path
-  no longer touches the export context or the clock when export is disabled.
-- export: `PrometheusExporter` no longer hangs the exiting process. Its `_stop` waited for the `serve_forever`
+- export: export options live on the backend constructors, so a misspelled one is a `TypeError` at the
+  `Prometheus(...)` / `Influx(...)` call rather than a silently inert client, and `Deisa` rejects any
+  non-`Exporter` `export=` value (e.g. the earlier `Deisa(export="prometheus", export_port=9100)` form) with a
+  corrective example. `deisa.export` also rejects complex and string values instead of truncating/parsing them,
+  and the callback path no longer touches the export context or the clock when export is disabled.
+- export: `Prometheus` no longer hangs the exiting process. Its `_stop` waited for the `serve_forever`
   loop to acknowledge `shutdown()`, which never happens when the exporter is stopped from `Deisa.__del__` during
   interpreter finalization (a script that just exits after `execute_callbacks()`); the socket is now closed without
   waiting when the loop cannot answer, and the normal stop path still asks the live loop to stop.

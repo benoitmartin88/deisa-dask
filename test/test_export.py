@@ -53,7 +53,7 @@ from utils import wait_for
 
 from deisa.dask import Deisa
 from deisa.dask.deisa import _payload_stats
-from deisa.dask.export import Exporter, InfluxExporter, PrometheusExporter, SampleStore, make_exporter
+from deisa.dask.export import Exporter, Influx, Prometheus, SampleStore
 from deisa.dask.export.metrics import (
     EXPORT_CONTEXT,
     MAX_TRACKED_TIMESTEP_ARRIVALS,
@@ -239,39 +239,19 @@ class TestExporterContract:
         assert exporter.export_calls == 0
 
     def test_influx_start_fails_fast_on_missing_directory(self, tmp_path):
-        exporter = InfluxExporter(str(tmp_path / "missing" / "deisa.inp"))
+        exporter = Influx(str(tmp_path / "missing" / "deisa.inp"))
         with pytest.raises(OSError):
             exporter.start()
         assert exporter.started is False
 
     def test_influx_rejects_non_positive_flush_every(self):
         with pytest.raises(ValueError, match="flush_every"):
-            InfluxExporter("/tmp/whatever.inp", flush_every=0)
+            Influx("/tmp/whatever.inp", flush_every=0)
 
-    def test_unknown_sugar_raises(self):
-        with pytest.raises(ValueError, match="unknown export backend"):
-            make_exporter("grafana")
-
-    def test_sugar_rejects_kwargs_of_the_other_backend(self):
-        with pytest.raises(ValueError, match="do not apply to export='prometheus'"):
-            make_exporter("prometheus", path="/tmp/x.inp")
-        with pytest.raises(ValueError, match="do not apply to export='influx'"):
-            make_exporter("influx", port=9100)
-
-    def test_non_exporter_object_raises_type_error(self):
-        with pytest.raises(TypeError, match="Exporter instance"):
-            make_exporter(object())
-
-    def test_instance_form_rejects_sugar_kwargs(self):
-        exporter = InfluxExporter("/tmp/x.inp")
-        with pytest.raises(ValueError, match="only apply to the string sugar form"):
-            make_exporter(exporter, port=9100)
-        assert make_exporter(exporter) is exporter
-
-    def test_sugar_builds_default_backends(self):
-        assert isinstance(make_exporter("influx"), InfluxExporter)
-        assert isinstance(make_exporter("prometheus"), PrometheusExporter)
-        assert make_exporter("influx", path="/tmp/y.inp", flush_every=4).flush_every == 4
+    def test_backends_are_exporters(self):
+        # ``Deisa`` accepts an ``Exporter`` instance only; both public backends must satisfy that contract.
+        assert issubclass(Influx, Exporter)
+        assert issubclass(Prometheus, Exporter)
 
 
 # --------------------------------------------------------------------------- sample store
@@ -388,7 +368,7 @@ class TestDeisaExportApi:
 
     def test_callback_path_records_completion_when_exporting(self, tmp_path):
         # The guard must not disable the recording: with an exporter, the completion sample is written.
-        d = _make_deisa(InfluxExporter(str(tmp_path / "deisa.inp"), flush_every=1))
+        d = _make_deisa(Influx(str(tmp_path / "deisa.inp"), flush_every=1))
         store = d._store
         assert store is not None
         try:
@@ -402,14 +382,14 @@ class TestDeisaExportApi:
 
     @pytest.mark.parametrize("key", ["1abc", "a-b", "a b", "", "a.b", "a,b", "temperature sum", "é"])
     def test_invalid_keys_raise_value_error(self, key):
-        d = _make_deisa(InfluxExporter("/dev/null"))
+        d = _make_deisa(Influx("/dev/null"))
         with pytest.raises(ValueError, match="invalid export key"):
             d.export(key, 1.0, timestep=1)
         d._stop_exporter()
 
     @pytest.mark.parametrize("key", [5, None, 1.5, b"bytes"])
     def test_non_string_keys_raise_value_error(self, key):
-        d = _make_deisa(InfluxExporter("/dev/null"))
+        d = _make_deisa(Influx("/dev/null"))
         with pytest.raises(ValueError, match="invalid export key"):
             d.export(key, 1.0, timestep=1)
         d._stop_exporter()
@@ -430,7 +410,7 @@ class TestDeisaExportApi:
         ],
     )
     def test_non_scalar_values_raise_type_error(self, value):
-        d = _make_deisa(InfluxExporter("/dev/null"))
+        d = _make_deisa(Influx("/dev/null"))
         with pytest.raises(TypeError, match="invalid export value"):
             d.export("ok_key", value, timestep=1)
         d._stop_exporter()
@@ -440,7 +420,7 @@ class TestDeisaExportApi:
         [(1, 1.0), (2.5, 2.5), (True, 1.0), (np.float32(0.5), 0.5), (np.int64(7), 7.0), (np.float64(1.25), 1.25)],
     )
     def test_scalar_values_are_coerced_to_float(self, value, expected):
-        d = _make_deisa(InfluxExporter("/dev/null"))
+        d = _make_deisa(Influx("/dev/null"))
         d.export("ok_key", value, timestep=4)
         sample = d._store.get("ok_key", 4)
         assert sample is not None
@@ -450,13 +430,13 @@ class TestDeisaExportApi:
 
     @pytest.mark.parametrize("timestep", ["1", 1.0, None, True])
     def test_non_int_timestep_raises_type_error(self, timestep):
-        d = _make_deisa(InfluxExporter("/dev/null"))
+        d = _make_deisa(Influx("/dev/null"))
         with pytest.raises(TypeError, match="invalid export timestep"):
             d.export("ok_key", 1.0, timestep=timestep)
         d._stop_exporter()
 
     def test_timestep_is_required_keyword(self):
-        d = _make_deisa(InfluxExporter("/dev/null"))
+        d = _make_deisa(Influx("/dev/null"))
         with pytest.raises(TypeError):
             d.export("ok_key", 1.0)  # type: ignore[call-arg]
         with pytest.raises(TypeError):
@@ -464,7 +444,7 @@ class TestDeisaExportApi:
         d._stop_exporter()
 
     def test_samples_are_auto_tagged_from_the_callback_context(self):
-        d = _make_deisa(InfluxExporter("/dev/null"))
+        d = _make_deisa(Influx("/dev/null"))
         token = EXPORT_CONTEXT.set(("my_callback", "temperature"))
         try:
             d.export("temperature_sum", 2.0, timestep=3)
@@ -475,7 +455,7 @@ class TestDeisaExportApi:
         d._stop_exporter()
 
     def test_no_tags_outside_a_callback(self):
-        d = _make_deisa(InfluxExporter("/dev/null"))
+        d = _make_deisa(Influx("/dev/null"))
         d.export("standalone", 1.0, timestep=1)
         assert d._store.get("standalone", 1).tags == {}
         d._stop_exporter()
@@ -491,7 +471,7 @@ class TestDeisaExportApi:
         d._stop_exporter()
 
     def test_stop_detaches_the_exporter(self):
-        d = _make_deisa(InfluxExporter("/dev/null"))
+        d = _make_deisa(Influx("/dev/null"))
         d._stop_exporter()
         assert d._exporter is None
         d.export("after_stop", 1.0, timestep=1)  # inert again, no raise
@@ -501,10 +481,10 @@ class TestDeisaExportApi:
 # --------------------------------------------------------------------------- Influx end-to-end
 
 
-class TestInfluxExporterEndToEnd:
+class TestInfluxEndToEnd:
     def test_lines_are_valid_and_batched(self, tmp_path):
         path = tmp_path / "deisa-metrics.inp"
-        d = _make_deisa(InfluxExporter(str(path), flush_every=3))
+        d = _make_deisa(Influx(str(path), flush_every=3))
         d.export("metric_one", 1.0, timestep=1)
         d.export("metric_two", 2.0, timestep=1)
         assert path.read_text() == ""  # still buffered
@@ -517,7 +497,7 @@ class TestInfluxExporterEndToEnd:
 
     def test_stop_flushes_the_pending_batch(self, tmp_path):
         path = tmp_path / "deisa-metrics.inp"
-        d = _make_deisa(InfluxExporter(str(path), flush_every=16))
+        d = _make_deisa(Influx(str(path), flush_every=16))
         d.export("metric_one", 1.0, timestep=7)
         assert path.read_text() == ""
         d._stop_exporter()
@@ -529,7 +509,7 @@ class TestInfluxExporterEndToEnd:
 
     def test_tags_carry_callback_and_array(self, tmp_path):
         path = tmp_path / "deisa-metrics.inp"
-        d = _make_deisa(InfluxExporter(str(path), flush_every=1))
+        d = _make_deisa(Influx(str(path), flush_every=1))
         token = EXPORT_CONTEXT.set(("cb_temperature", "temperature"))
         try:
             d.export("temperature_sum", 4.5, timestep=2)
@@ -543,7 +523,7 @@ class TestInfluxExporterEndToEnd:
 
     def test_non_finite_values_are_skipped(self, tmp_path):
         path = tmp_path / "deisa-metrics.inp"
-        d = _make_deisa(InfluxExporter(str(path), flush_every=1))
+        d = _make_deisa(Influx(str(path), flush_every=1))
         d.export("finite", 1.0, timestep=1)
         d.export("infinite", float("inf"), timestep=1)
         d.export("nan", float("nan"), timestep=1)
@@ -552,7 +532,7 @@ class TestInfluxExporterEndToEnd:
 
     def test_tag_values_are_escaped(self, tmp_path):
         path = tmp_path / "deisa-metrics.inp"
-        exporter = InfluxExporter(str(path), flush_every=1)
+        exporter = Influx(str(path), flush_every=1)
         exporter.start()
         store = SampleStore()
         store.write("metric", 1.0, timestep=1, tags={"array": "a b,c=d"})
@@ -568,7 +548,7 @@ class TestInfluxExporterEndToEnd:
         # serialized. Unsynchronized, a batch is written twice and a concurrently appended line is cleared unwritten
         # (2 threads x 16-batch x 6000 samples produced 6016 lines before the fix).
         path = tmp_path / "deisa-metrics.inp"
-        exporter = InfluxExporter(str(path), flush_every=16)
+        exporter = Influx(str(path), flush_every=16)
         exporter.start()
         store = SampleStore(max_timesteps=None)
         n_threads, n_per_thread = 4, 400
@@ -595,7 +575,7 @@ class TestInfluxExporterEndToEnd:
         # Finding 5: a duplicate (key, timestep) is re-emitted, but with the original timestamp, so InfluxDB
         # overwrites the point instead of keeping two conflicting values.
         path = tmp_path / "deisa-metrics.inp"
-        d = _make_deisa(InfluxExporter(str(path), flush_every=1))
+        d = _make_deisa(Influx(str(path), flush_every=1))
         d.export("metric", 1.0, timestep=7)
         d.export("metric", 2.0, timestep=7)
         d._stop_exporter()
@@ -607,16 +587,16 @@ class TestInfluxExporterEndToEnd:
 # --------------------------------------------------------------------------- Prometheus end-to-end
 
 
-class TestPrometheusExporterEndToEnd:
+class TestPrometheusEndToEnd:
     @pytest.fixture()
     def exporter(self):
         pytest.importorskip("prometheus_client")
-        exporter = PrometheusExporter(host="127.0.0.1", port=0)
+        exporter = Prometheus(host="127.0.0.1", port=0)
         exporter.start()
         yield exporter
         exporter.stop()
 
-    def _scrape(self, exporter: PrometheusExporter, path: str = "/metrics") -> str:
+    def _scrape(self, exporter: Prometheus, path: str = "/metrics") -> str:
         with urllib.request.urlopen(f"http://127.0.0.1:{exporter.port}{path}", timeout=5) as response:
             return response.read().decode()
 
@@ -715,7 +695,7 @@ class TestPrometheusExporterEndToEnd:
             blocker.bind(("127.0.0.1", 0))
             blocker.listen(1)
             port = blocker.getsockname()[1]
-            exporter = PrometheusExporter(host="127.0.0.1", port=port)
+            exporter = Prometheus(host="127.0.0.1", port=port)
             with pytest.raises(OSError):
                 exporter.start()
         assert exporter.started is False
@@ -723,14 +703,14 @@ class TestPrometheusExporterEndToEnd:
 
     def test_missing_prometheus_client_reports_the_fix(self, monkeypatch):
         monkeypatch.setitem(sys.modules, "prometheus_client", None)  # makes ``import prometheus_client`` fail
-        exporter = PrometheusExporter(host="127.0.0.1", port=0)
+        exporter = Prometheus(host="127.0.0.1", port=0)
         with pytest.raises(ImportError, match=r"pip install 'deisa-dask\[metrics\]'"):
             exporter.start()
         assert exporter.started is False
 
     def test_stop_closes_the_port(self):
         pytest.importorskip("prometheus_client")
-        exporter = PrometheusExporter(host="127.0.0.1", port=0)
+        exporter = Prometheus(host="127.0.0.1", port=0)
         exporter.start()
         port = exporter.port
         assert urllib.request.urlopen(f"http://127.0.0.1:{port}/metrics", timeout=5).status == 200
@@ -749,7 +729,7 @@ class TestPrometheusExporterEndToEnd:
         # ``Deisa.__del__`` stops the exporter during interpreter finalization, when the serve_forever thread is
         # already frozen: waiting for it (shutdown/join) would hang the exiting process forever. Closing the
         # socket is all that is needed then.
-        exporter = PrometheusExporter(host="127.0.0.1", port=0)
+        exporter = Prometheus(host="127.0.0.1", port=0)
         calls: List[str] = []
 
         class _Server:
@@ -775,7 +755,7 @@ class TestPrometheusExporterEndToEnd:
 
     def test_stop_asks_a_live_loop_to_stop(self, monkeypatch):
         # Outside finalization the serve_forever loop can acknowledge: stop() must still ask it to (and join it).
-        exporter = PrometheusExporter(host="127.0.0.1", port=0)
+        exporter = Prometheus(host="127.0.0.1", port=0)
         calls: List[str] = []
 
         class _Server:
@@ -828,7 +808,7 @@ class TestBuiltinMetrics:
             assert arr.timestep == 3
             d.export("user_metric", arr.sum().compute(), timestep=arr.timestep)
 
-        d = _make_deisa(InfluxExporter(str(path), flush_every=1))
+        d = _make_deisa(Influx(str(path), flush_every=1))
         callback_id = _register(d, cb_user_metric)
         d._on_timestep_received("a", 3, _chunk_entries(2))
         _run_one_callback(d, callback_id, "a", 3)
@@ -871,7 +851,7 @@ class TestBuiltinMetrics:
         } <= written
 
     def test_cumulative_counters_accumulate_across_timesteps(self, tmp_path):
-        d = _make_deisa(InfluxExporter(str(tmp_path / "deisa.inp"), flush_every=1))
+        d = _make_deisa(Influx(str(tmp_path / "deisa.inp"), flush_every=1))
         d._on_timestep_received("a", 1, _chunk_entries(2))
         d._on_timestep_received("a", 2, _chunk_entries(3))
         d._stop_exporter()
@@ -883,7 +863,7 @@ class TestBuiltinMetrics:
         # Finding 3: the next event of an array arrives while the previous callback still runs (the normal case),
         # so arrivals are keyed by (array, timestep). Keyed by array alone, neither lag sample was recorded.
         path = tmp_path / "deisa-metrics.inp"
-        d = _make_deisa(InfluxExporter(str(path), flush_every=1))
+        d = _make_deisa(Influx(str(path), flush_every=1))
         callback_id = _register(d, lambda window: None)
         d._on_timestep_received("a", 1, _chunk_entries(1))
         d._on_timestep_received("a", 2, _chunk_entries(1))  # pipelined: arrives before callback 1 runs
@@ -898,7 +878,7 @@ class TestBuiltinMetrics:
 
     def test_pending_arrivals_are_bounded(self, tmp_path):
         # A timestep whose window never fills must not grow the arrival map forever.
-        d = _make_deisa(InfluxExporter(str(tmp_path / "deisa.inp"), flush_every=1))
+        d = _make_deisa(Influx(str(tmp_path / "deisa.inp"), flush_every=1))
         for timestep in range(MAX_TRACKED_TIMESTEP_ARRIVALS + 50):
             d._on_timestep_received("a", timestep, _chunk_entries(1))
         d._stop_exporter()
@@ -911,7 +891,7 @@ class TestBuiltinMetrics:
         def cb_raising(window):
             raise ValueError("boom")
 
-        d = _make_deisa(InfluxExporter(str(tmp_path / "deisa.inp"), flush_every=1))
+        d = _make_deisa(Influx(str(tmp_path / "deisa.inp"), flush_every=1))
         callback_id = _register(d, cb_raising)
         d._on_timestep_received("a", 1, _chunk_entries(1))
         _run_one_callback(d, callback_id, "a", 1)

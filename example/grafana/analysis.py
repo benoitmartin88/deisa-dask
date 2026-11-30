@@ -35,6 +35,7 @@ import os
 import sys
 
 from deisa.dask import Deisa
+from deisa.dask.export import Influx, Prometheus
 
 DEFAULT_PROMETHEUS_PORT = 9100
 DEFAULT_INFLUX_PATH = "deisa-metrics.inp"
@@ -119,15 +120,17 @@ def start_local_cluster(args: argparse.Namespace):
 def build_deisa(args: argparse.Namespace) -> Deisa:
     """Build the ``Deisa`` client with the metric backend selected on the command line.
 
+    The backend is configured on its own constructor: ``Deisa`` only takes the built exporter.
+
     - ``:param args:`` Parsed command line (``export``, ``export_port``, ``export_path``).
     """
     if args.export == "prometheus":
-        return Deisa(export="prometheus", export_host="0.0.0.0", export_port=args.export_port)
+        return Deisa(export=Prometheus(host="0.0.0.0", port=args.export_port))
     if args.export == "influx":
         # ``flush_every=1`` keeps the example's ILP file readable while it runs (tail -f). It is a latency knob:
         # every received event then writes and flushes the buffer, so a production run should use the default (16)
         # or more.
-        return Deisa(export="influx", export_path=args.export_path, export_flush_every=1)
+        return Deisa(export=Influx(path=args.export_path, flush_every=1))
     return Deisa()
 
 

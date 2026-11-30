@@ -4,7 +4,7 @@
 # the analysis process (which owns the metric exporter) and the 4-rank MPI
 # simulation, in that order.
 #
-#   ./launch.sh                          # export="prometheus", /metrics on :9100
+#   ./launch.sh                          # Prometheus backend, /metrics on :9100
 #   DEISA_EXAMPLE_EXPORT=influx ./launch.sh
 #   DEISA_EXAMPLE_EXPORT=none ./launch.sh
 #
