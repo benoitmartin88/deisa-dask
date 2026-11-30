@@ -304,7 +304,7 @@ are gone — the analysis then drains and flushes the exporter. The
 with `--stop-patience 999`, most of either being the launcher's fixed startup;
 the detector defaults are calibrated for 60 steps, so a longer envelope needs a
 smaller `--stop-delta` (`DEISA_EXAMPLE_TIMESTEPS=100 --stop-delta 1e-3` fires at
-the peak, t=73, in ~39 s).
+t=73, one step before the window mean peaks at t=74, in ~39 s).
 
 The dashboard has four sections:
 

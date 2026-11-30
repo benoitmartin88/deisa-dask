@@ -63,8 +63,9 @@ WINDOW = 3
 # is deterministic): the mean rises to a peak at t=45 and falls after it, and the per-step relative change
 # bottoms out during the rise at 0.31% (t=40; the local shoulder at t=29-30 sits at 0.34%). The first values below
 # 2e-3 are 0.165% (t=43) and 0.095% (t=44), so the detector cannot fire during the rise and fires on the peak
-# turnaround, one step before the window mean peaks. A longer envelope needs a smaller delta (at 100 timesteps the
-# rise bottoms out at 0.19% with the peak at t=74, so ~1e-3 is the matching value there).
+# turnaround, one step before the window mean peaks. A longer envelope needs a smaller delta: at 100 timesteps the
+# mid-run shoulder sits at ~0.20% (t=47-49) and the approach to the peak falls to 0.053% at t=73 (peak t=74), so
+# the 2e-3 default fires early at t=66 while ~1e-3 fires at t=73.
 STOP_DELTA = 2e-3
 STOP_PATIENCE = 2
 

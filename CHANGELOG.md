@@ -117,6 +117,12 @@ Types of changes:
   gone). Deleted: `_scatter_blocking`, `_scatter_to_workers_async`, `_build_futures_payload`, and the legacy
   iterator/set/tuple `hash=` input normalization. The `_await_scatter` helper replaces the four duplicated
   client/no-client dispatch sites.
+- Metric export example: `example/grafana/` now runs a 60-timestep envelope by default and ends by analysis
+  decision — `temperature_callback` sends `stop` back to the simulation once the 3-frame temperature window mean
+  stops moving, so the simulation breaks out of its loop and the launcher shuts down gracefully (the
+  `DEISA_EXAMPLE_TIMESTEPS` loop bound stays as the safety net). The stop-detector defaults are recalibrated
+  against the 60-step series (`STOP_DELTA` 2.5e-2 -> 2e-3) so it cannot fire during the rise and fires on the peak
+  turnaround instead.
 
 ## [0.7.1]
 

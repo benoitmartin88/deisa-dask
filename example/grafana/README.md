@@ -46,8 +46,8 @@ fires around t=44) or ~37 s for all 60 timesteps with
 `./launch.sh --stop-patience 999`. Most of either figure is the launcher's
 fixed startup — the step loop adds only ~0.13 s per timestep — and the detector
 defaults are calibrated for 60 steps, so a longer envelope needs a smaller
-`--stop-delta` (`DEISA_EXAMPLE_TIMESTEPS=100 --stop-delta 1e-3` fires at the
-peak, t=73, in ~39 s).
+`--stop-delta` (`DEISA_EXAMPLE_TIMESTEPS=100 --stop-delta 1e-3` fires at t=73,
+one step before the window mean peaks at t=74, in ~39 s).
 
 The window size is a *registration* parameter, not a callback one:
 `@deisa.register(Window("temperature", 3))` hands the callback the last three
