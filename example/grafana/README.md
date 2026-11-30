@@ -84,6 +84,15 @@ Consequences:
   (the [Metrics & Grafana](../../site/content/docs/metrics.md) page spells out
   that fallback).
 
+### "permission denied" on a bind-mounted file
+
+`prom/prometheus` runs as `nobody`, Grafana as uid 472, so the mounted files have
+to be world-readable. Git stores them 100644 but does not track the read bits, so
+a corporate `umask 027` checkout can produce 0640 files the container cannot read:
+run `chmod -R a+rX example/grafana/`. Docker and Podman behave identically. The
+`,Z` on the three mounts is unrelated to this — it relabels for SELinux hosts
+(Fedora) and is a no-op on Ubuntu.
+
 ### Without any container engine
 
 Run Prometheus and Grafana yourself, then:
