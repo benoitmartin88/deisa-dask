@@ -32,6 +32,15 @@ The analysis registers two ordinary callbacks:
   whole received window, reported under the timestep the user explicitly chose.
 - `pressure_callback` exports `pressure_sum` and `pressure_max`.
 
+The run ends by an analysis decision, not by the loop counter: once the
+temperature window mean has stopped moving (relative change below `--stop-delta`
+for `--stop-patience` consecutive full-window steps), `temperature_callback`
+sends `deisa.set("stop", True, ...)`, the simulation sees it at its next
+timestep, breaks and closes the bridges, and `execute_callbacks()` returns as
+soon as they are gone, so the analysis drains and the exporter flushes on its
+own. The bounded `for` loop (`DEISA_EXAMPLE_TIMESTEPS`) stays as the safety net
+for a run that never stabilizes.
+
 The window size is a *registration* parameter, not a callback one:
 `@deisa.register(Window("temperature", 3))` hands the callback the last three
 frames (fewer while the run ramps up; the default is a single frame), and the

@@ -29,6 +29,11 @@ re-exposed here.
 Export is transparent to the callbacks: with ``--export none`` the same analysis
 runs unmodified, ``deisa.export`` is inert and nothing listens for samples.
 
+The analysis also owns the end of the run. ``temperature_callback`` watches the
+window mean and, once it has stopped moving, sends ``stop`` back to the
+simulation with ``deisa.set``; the simulation's bounded loop stays as a safety
+net for a run that never stabilizes.
+
 Usage::
 
     # self-contained: start a LocalCluster in this process, then run the
@@ -52,6 +57,12 @@ DEFAULT_PROMETHEUS_PORT = 9100
 DEFAULT_INFLUX_PATH = "deisa-metrics.inp"
 # Sliding-window size of the temperature callback: one callback invocation then sees the last three frames.
 WINDOW = 3
+# End-of-run detector: the window mean counts as stable once it moves by less than this fraction of its previous
+# value on STOP_PATIENCE consecutive *full-window* invocations. Calibrated on the cooling-hotspot simulation, whose
+# window mean still moves by ~4% per step at t=6 and by 1.7-2.4% per step from t=7 on: the 1e-3 of a "truly flat"
+# signal would never fire inside the bounded loop, which is only the safety net.
+STOP_DELTA = 2.5e-2
+STOP_PATIENCE = 2
 
 
 def parse_args(argv=None) -> argparse.Namespace:
@@ -93,6 +104,24 @@ def parse_args(argv=None) -> argparse.Namespace:
         "--no-local-cluster",
         action="store_true",
         help="never start a LocalCluster: require DEISA_DASK_SCHEDULER_ADDRESS to point at a running scheduler",
+    )
+    parser.add_argument(
+        "--stop-delta",
+        type=float,
+        default=STOP_DELTA,
+        help=(
+            "relative change of the temperature window mean below which the mean counts as stable "
+            f"(default: {STOP_DELTA})"
+        ),
+    )
+    parser.add_argument(
+        "--stop-patience",
+        type=int,
+        default=STOP_PATIENCE,
+        help=(
+            "consecutive stable full-window steps before ``stop`` is sent to the simulation "
+            f"(default: {STOP_PATIENCE}; large values disable the early exit)"
+        ),
     )
     return parser.parse_args(argv)
 
@@ -146,11 +175,18 @@ def build_deisa(args: argparse.Namespace) -> Deisa:
     return Deisa()
 
 
-def register_callbacks(deisa: Deisa) -> None:
+def register_callbacks(deisa: Deisa, args: argparse.Namespace) -> None:
     """Register the two example callbacks and stream their results.
 
     - ``:param deisa:`` The analysis client the callbacks are registered on.
+    - ``:param args:`` Parsed command line (``stop_delta``, ``stop_patience`` for the end-of-run detector).
     """
+
+    # End-of-run detector state, local to this analysis process: the previous *full-window* mean, how many
+    # consecutive full-window steps moved it by less than ``args.stop_delta``, and whether stop has been sent once.
+    previous_window_mean = None
+    stable_steps = 0
+    stop_sent = False
 
     # ``Window("temperature", WINDOW)``: each invocation receives the last WINDOW frames of ``temperature``, oldest
     # first (one frame for the first two timesteps, then a full window). ``precompute=False``: the callback reduces
@@ -158,6 +194,8 @@ def register_callbacks(deisa: Deisa) -> None:
     # ``window[-1]`` and refuses a loop over the window at registration time -- so it takes the full-chunk path.
     @deisa.register(Window("temperature", WINDOW), precompute=False)
     def temperature_callback(temperatures):
+        nonlocal previous_window_mean, stable_steps, stop_sent
+
         # One sum per frame in the window, oldest first. Only the newest frame is new: the older ones were already
         # exported by an earlier invocation, so they are reduced here for the window mean and not re-exported.
         frame_sums = [float(frame.sum().compute()) for frame in temperatures]
@@ -176,6 +214,30 @@ def register_callbacks(deisa: Deisa) -> None:
             f"window_mean({len(frame_sums)} frames)={window_mean:.4f}",
             flush=True,
         )
+
+        # End-of-run decision: the analysis decides when the workflow is done, not the simulation's loop counter.
+        # Only full windows are comparable -- the mean of two frames is a different quantity from the mean of three --
+        # so the ramp-up invocations only seed ``previous_window_mean``.
+        if len(frame_sums) == WINDOW:
+            if previous_window_mean is not None:
+                relative_change = abs(window_mean - previous_window_mean) / abs(previous_window_mean)
+                if relative_change < args.stop_delta:
+                    stable_steps += 1
+                else:
+                    stable_steps = 0
+                if stable_steps >= args.stop_patience and not stop_sent:
+                    stop_sent = True
+                    # Feedback, not a signal: the simulation polls ``stop`` after every send, breaks out of its
+                    # bounded loop and closes the bridges, which is what unblocks ``execute_callbacks()`` below. The
+                    # analysis stays in that call on purpose: draining the remaining callbacks is its job.
+                    deisa.set("stop", True, timestep=latest.timestep)
+                    print(
+                        f"[analysis] window mean stabilized \u2014 sending stop at t={latest.timestep} "
+                        f"(relative change {relative_change:.3%} < {args.stop_delta:.3%} "
+                        f"for {stable_steps} full-window steps)",
+                        flush=True,
+                    )
+            previous_window_mean = window_mean
 
     # Default window size (1) and the default ``precompute=True``: the reductions run on the bridges, so only their
     # partials reach Dask.
@@ -214,7 +276,7 @@ def main(argv=None) -> int:
         print(f"[analysis] metric export: {args.export}", flush=True)
         if args.export == "prometheus":
             print(f"[analysis] scrape http://127.0.0.1:{args.export_port}/metrics", flush=True)
-        register_callbacks(deisa)
+        register_callbacks(deisa, args)
         deisa.execute_callbacks()
     finally:
         # Close the client *before* the cluster it talks to: Deisa has no public

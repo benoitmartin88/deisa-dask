@@ -72,6 +72,10 @@ arrays_metadata = {
 
 bridge = Bridge(comm=comm, arrays_metadata=arrays_metadata)
 
+# The timestep the closed bridge is labelled with: the last one this run actually produced. It is ``nb_timesteps - 1``
+# when the bounded loop runs out, and the timestep the analysis' feedback stopped us at when it breaks early.
+final_timestep = nb_timesteps - 1
+
 for ts in range(nb_timesteps):
     print(f"[{rank}] Sending timestep {ts}", flush=True)
 
@@ -108,7 +112,10 @@ for ts in range(nb_timesteps):
     stop = bridge.get("stop")  # `get` is non-blocking.
     print(f"[{rank}] Received stop={stop} at timestep {ts}", flush=True)
     if any(stop):
+        # The analysis decided the run is done (window-mean stabilization): leave the bounded loop early.
+        final_timestep = ts
+        print(f"[{rank}] Analysis asked to stop at timestep {ts}", flush=True)
         break
     time.sleep(0.1)
 
-bridge.close(timestep=nb_timesteps)
+bridge.close(timestep=final_timestep)
