@@ -103,6 +103,9 @@ class StabilityMonitor:
         self.stable_steps = 0
         self.comparisons = 0
         self.fired = False
+        # The three values the fire-time log line reports, captured under the lock: reading them off the live
+        # attributes after ``update()`` returns would let a concurrent invocation change them in between.
+        self._fire_snapshot = None
         self._lock = threading.Lock()
 
     def update(self, window_mean: float, timestep=None):
@@ -127,9 +130,12 @@ class StabilityMonitor:
                     # A later timestep already ran (callbacks execute on threads): a stale sample is not a step.
                     return None, False
                 if timestep != self.previous_timestep + 1:
-                    # Nothing comparable in between: re-seed rather than compare across the gap.
+                    # Nothing comparable in between: re-seed rather than compare across the gap. A gap breaks
+                    # "consecutive" exactly like a spike does, so the patience counter starts over -- otherwise a
+                    # fire could rest on fewer measured steps than the count (and the log line) claims.
                     self.previous_mean = float(window_mean)
                     self.previous_timestep = timestep
+                    self.stable_steps = 0
                     return None, False
 
             relative_change = abs(window_mean - self.previous_mean) / abs(self.previous_mean)
@@ -147,8 +153,21 @@ class StabilityMonitor:
 
             if self.stable_steps >= self.patience and not self.fired:
                 self.fired = True
+                self._fire_snapshot = (relative_change, self.max_relative_change, self.stable_steps)
                 return relative_change, True
             return relative_change, False
+
+    @property
+    def fire_snapshot(self):
+        """The three values the fire-time log line reports.
+
+        - ``:return:`` ``(relative_change, max_relative_change, stable_steps)`` as they were inside the lock on
+          the firing :meth:`update` call.
+        - ``:raises RuntimeError:`` If the monitor has not fired: there is no fire-time state to report yet.
+        """
+        if self._fire_snapshot is None:
+            raise RuntimeError("the monitor has not fired")
+        return self._fire_snapshot
 
 
 def parse_args(argv=None) -> argparse.Namespace:
@@ -303,16 +322,20 @@ def register_callbacks(deisa: Deisa, args: argparse.Namespace) -> None:
         if len(frame_sums) == WINDOW:
             # The timestep goes with the mean: the callback runs on Dask's thread pool, so an invocation can finish
             # after the next one started, and only consecutive timesteps may be compared.
-            relative_change, should_stop = monitor.update(window_mean, timestep=latest.timestep)
+            _, should_stop = monitor.update(window_mean, timestep=latest.timestep)
             if should_stop:
                 # Feedback, not a signal: the simulation polls ``stop`` after every send, breaks out of its
                 # bounded loop and closes the bridges, which is what unblocks ``execute_callbacks()`` below. The
                 # analysis stays in that call on purpose: draining the remaining callbacks is its job.
                 deisa.set("stop", True, timestep=latest.timestep)
+                # The line reports the values ``update()`` snapshotted under its lock: the live attributes may
+                # already have moved on if another callback thread is inside ``update()`` right now, and a torn
+                # line could claim an inequality that does not hold for the max it prints.
+                fired_change, fired_max, fired_steps = monitor.fire_snapshot
                 print(
                     f"[analysis] window mean stabilized \u2014 sending stop at t={latest.timestep} "
-                    f"(relative change {relative_change:.3%} < {monitor.fraction:g}\u00d7max "
-                    f"{monitor.max_relative_change:.3%} for {monitor.stable_steps} full-window steps)",
+                    f"(relative change {fired_change:.3%} < {monitor.fraction:g}\u00d7max "
+                    f"{fired_max:.3%} for {fired_steps} full-window steps)",
                     flush=True,
                 )
 

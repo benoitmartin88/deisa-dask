@@ -206,6 +206,37 @@ def test_gap_and_stale_samples_do_not_compare_across_steps(analysis):
     assert should_stop is False
     assert monitor.max_relative_change == pytest.approx(0.0174)
 
+    # Patience is a run of *consecutive* measured steps, so a gap ends the streak too -- a stable step before the
+    # gap must not count towards a fire after it.
+    monitor = analysis.StabilityMonitor()
+    values = _series(start, [0.0174, 1e-4, 1e-4, 1e-4, 1e-4])
+    # t=5 never arrives: the next mean is t=6.
+    timesteps = (2, 3, 4, 6, 7, 8)
+    assert monitor.update(values[0], timestep=timesteps[0]) == (None, False)
+    # Comparison 1 establishes the maximum (1.74%).
+    assert monitor.update(values[1], timestep=timesteps[1])[0] == pytest.approx(0.0174)
+    # Comparison 2 is stable: one step of patience.
+    assert monitor.update(values[2], timestep=timesteps[2]) == (pytest.approx(1e-4), False)
+    assert monitor.stable_steps == 1
+
+    # The gap re-seeds the baseline and resets the counter: the pre-gap stable step does not survive.
+    assert monitor.update(values[3], timestep=timesteps[3]) == (None, False)
+    assert monitor.stable_steps == 0
+
+    # One post-gap stable step is not two: without the reset this call would complete the patience count.
+    assert monitor.update(values[4], timestep=timesteps[4]) == (pytest.approx(1e-4), False)
+    assert monitor.stable_steps == 1
+    assert monitor.fired is False
+
+    # The second post-gap stable step is what fires.
+    fired_change, should_stop = monitor.update(values[5], timestep=timesteps[5])
+    assert fired_change == pytest.approx(1e-4)
+    assert should_stop is True
+    assert monitor.stable_steps == 2
+    # The fire-time log line reads this snapshot, taken under the lock: the live attributes may move on when a
+    # callback thread calls update() again.
+    assert monitor.fire_snapshot == (fired_change, monitor.max_relative_change, 2)
+
 
 def test_large_patience_disables_the_early_exit(analysis):
     """``--stop-patience 999`` is the documented way to run to the loop bound: the detector never fires."""
