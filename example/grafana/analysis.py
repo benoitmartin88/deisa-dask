@@ -47,6 +47,7 @@ Usage::
 import argparse
 import os
 import sys
+import threading
 
 from deisa.core import Window
 
@@ -57,17 +58,97 @@ DEFAULT_PROMETHEUS_PORT = 9100
 DEFAULT_INFLUX_PATH = "deisa-metrics.inp"
 # Sliding-window size of the temperature callback: one callback invocation then sees the last three frames.
 WINDOW = 3
-# End-of-run detector: the window mean counts as stable once it moves by less than this fraction of its previous
-# value on STOP_PATIENCE consecutive *full-window* invocations. Calibrated offline against the exact window-mean
-# series of the cooling-hotspot simulation at the default 60-timestep envelope (analytically replayable, the shape
-# is deterministic): the mean rises to a peak at t=45 and falls after it, and the per-step relative change
-# bottoms out during the rise at 0.31% (t=40; the local shoulder at t=29-30 sits at 0.34%). The first values below
-# 2e-3 are 0.165% (t=43) and 0.095% (t=44), so the detector cannot fire during the rise and fires on the peak
-# turnaround, one step before the window mean peaks. A longer envelope needs a smaller delta: at 100 timesteps the
-# mid-run shoulder sits at ~0.20% (t=47-49) and the approach to the peak falls to 0.053% at t=73 (peak t=74), so
-# the 2e-3 default fires early at t=66 while ~1e-3 fires at t=73.
-STOP_DELTA = 2e-3
+# End-of-run detector: the window mean counts as stable once its per-step relative change drops below
+# STOP_FRACTION times the *largest* relative change seen so far -- "the field has stopped moving at a tenth of its
+# initial rate" -- for STOP_PATIENCE consecutive *full-window* steps. The reference is relative, so the detector is
+# scale-free and needs no per-envelope calibration: the cooling-hotspot simulation rises for the first two thirds
+# of the run and its window-mean step change shrinks until the peak turnaround, whatever the envelope length. On
+# the default 60-timestep envelope the first full-window deltas are ~1.74%/step and the approach to the peak
+# (t=45) falls to 0.165%/step (t=43) and 0.095%/step (t=44), so with fraction 0.1 (threshold 0.174%) it fires at
+# t=44. On a 1000-timestep envelope every early step is already ~0.116%, so an absolute delta calibrated for 60
+# steps fires immediately (t=4, the bug this semantics replaces); fraction 0.1 rides that tiny initial slope and
+# fires at t=698, at that envelope's own turnaround (peak t=741).
+STOP_FRACTION = 0.1
 STOP_PATIENCE = 2
+
+
+class StabilityMonitor:
+    """Self-scaling end-of-run detector for a rising-then-turning series of full-window means.
+
+    Feed every *full-window* mean to :meth:`update`. The monitor tracks the largest per-step relative change it
+    has seen so far and declares the series stable once the current change falls below
+    ``fraction`` times that maximum for ``patience`` consecutive steps -- "the field has stopped moving at
+    ``fraction`` of its initial rate". Because the reference is relative, one setting works at any envelope
+    length: a long envelope has tiny initial deltas, so the threshold rides them down to *its* turnaround instead
+    of firing as soon as the absolute change is small.
+
+    Comparisons only start with the second mean, and the patience counter only counts once two comparisons have
+    established a maximum to compare against (a single sample is not a maximum). Dask runs callbacks on its thread
+    pool, so successive invocations of one callback can overlap and finish out of order: passing the ``timestep``
+    keeps "consecutive" literal (a gap re-seeds instead of measuring a change across it, a stale sample is
+    dropped) and a lock keeps the state consistent when they do overlap.
+    """
+
+    def __init__(self, fraction: float = STOP_FRACTION, patience: int = STOP_PATIENCE):
+        """
+        - ``:param fraction:`` Relative change, as a fraction of the largest one seen, below which the series
+          counts as stable.
+        - ``:param patience:`` Consecutive stable steps required before :meth:`update` reports the stop.
+        """
+        self.fraction = fraction
+        self.patience = patience
+        self.previous_mean = None
+        self.previous_timestep = None
+        self.max_relative_change = None
+        self.stable_steps = 0
+        self.comparisons = 0
+        self.fired = False
+        self._lock = threading.Lock()
+
+    def update(self, window_mean: float, timestep=None):
+        """Feed one full-window mean and return the stability decision.
+
+        - ``:param window_mean:`` Mean of the field over a full ``WINDOW``-frame window.
+        - ``:param timestep:`` Timestep the mean belongs to, when the caller has one. With it, only consecutive
+          timesteps are compared: a gap re-seeds the comparison and a sample older than the last one seen is
+          dropped, so a callback invocation that finishes late cannot measure a change across two steps.
+        - ``:return:`` ``(relative_change, should_stop)``: ``relative_change`` is ``None`` when no comparison was
+          made (first mean, gap, stale sample); ``should_stop`` becomes ``True`` on exactly one call, the one that
+          completes the patience count.
+        """
+        with self._lock:
+            if self.previous_mean is None:
+                self.previous_mean = float(window_mean)
+                self.previous_timestep = timestep
+                return None, False
+
+            if timestep is not None and self.previous_timestep is not None:
+                if timestep <= self.previous_timestep:
+                    # A later timestep already ran (callbacks execute on threads): a stale sample is not a step.
+                    return None, False
+                if timestep != self.previous_timestep + 1:
+                    # Nothing comparable in between: re-seed rather than compare across the gap.
+                    self.previous_mean = float(window_mean)
+                    self.previous_timestep = timestep
+                    return None, False
+
+            relative_change = abs(window_mean - self.previous_mean) / abs(self.previous_mean)
+            self.previous_mean = float(window_mean)
+            if timestep is not None:
+                self.previous_timestep = timestep
+            self.comparisons += 1
+            if self.max_relative_change is None or relative_change > self.max_relative_change:
+                self.max_relative_change = relative_change
+
+            if self.comparisons >= 2 and relative_change < self.fraction * self.max_relative_change:
+                self.stable_steps += 1
+            else:
+                self.stable_steps = 0
+
+            if self.stable_steps >= self.patience and not self.fired:
+                self.fired = True
+                return relative_change, True
+            return relative_change, False
 
 
 def parse_args(argv=None) -> argparse.Namespace:
@@ -111,12 +192,12 @@ def parse_args(argv=None) -> argparse.Namespace:
         help="never start a LocalCluster: require DEISA_DASK_SCHEDULER_ADDRESS to point at a running scheduler",
     )
     parser.add_argument(
-        "--stop-delta",
+        "--stop-fraction",
         type=float,
-        default=STOP_DELTA,
+        default=STOP_FRACTION,
         help=(
-            "relative change of the temperature window mean below which the mean counts as stable "
-            f"(default: {STOP_DELTA})"
+            "the window mean counts as stable once its relative change falls below this fraction of the largest "
+            f"relative change seen so far (default: {STOP_FRACTION}, i.e. a tenth of the initial rate)"
         ),
     )
     parser.add_argument(
@@ -184,14 +265,12 @@ def register_callbacks(deisa: Deisa, args: argparse.Namespace) -> None:
     """Register the two example callbacks and stream their results.
 
     - ``:param deisa:`` The analysis client the callbacks are registered on.
-    - ``:param args:`` Parsed command line (``stop_delta``, ``stop_patience`` for the end-of-run detector).
+    - ``:param args:`` Parsed command line (``stop_fraction``, ``stop_patience`` for the end-of-run detector).
     """
 
-    # End-of-run detector state, local to this analysis process: the previous *full-window* mean, how many
-    # consecutive full-window steps moved it by less than ``args.stop_delta``, and whether stop has been sent once.
-    previous_window_mean = None
-    stable_steps = 0
-    stop_sent = False
+    # End-of-run detector, local to this analysis process: it tracks the largest per-step relative change of the
+    # *full-window* mean and reports the stop once the change stays below a fraction of it for long enough.
+    monitor = StabilityMonitor(fraction=args.stop_fraction, patience=args.stop_patience)
 
     # ``Window("temperature", WINDOW)``: each invocation receives the last WINDOW frames of ``temperature``, oldest
     # first (one frame for the first two timesteps, then a full window). ``precompute=False``: the callback reduces
@@ -199,8 +278,6 @@ def register_callbacks(deisa: Deisa, args: argparse.Namespace) -> None:
     # ``window[-1]`` and refuses a loop over the window at registration time -- so it takes the full-chunk path.
     @deisa.register(Window("temperature", WINDOW), precompute=False)
     def temperature_callback(temperatures):
-        nonlocal previous_window_mean, stable_steps, stop_sent
-
         # One sum per frame in the window, oldest first. Only the newest frame is new: the older ones were already
         # exported by an earlier invocation, so they are reduced here for the window mean and not re-exported.
         frame_sums = [float(frame.sum().compute()) for frame in temperatures]
@@ -222,27 +299,22 @@ def register_callbacks(deisa: Deisa, args: argparse.Namespace) -> None:
 
         # End-of-run decision: the analysis decides when the workflow is done, not the simulation's loop counter.
         # Only full windows are comparable -- the mean of two frames is a different quantity from the mean of three --
-        # so the ramp-up invocations only seed ``previous_window_mean``.
+        # so the ramp-up invocations are never fed to the monitor.
         if len(frame_sums) == WINDOW:
-            if previous_window_mean is not None:
-                relative_change = abs(window_mean - previous_window_mean) / abs(previous_window_mean)
-                if relative_change < args.stop_delta:
-                    stable_steps += 1
-                else:
-                    stable_steps = 0
-                if stable_steps >= args.stop_patience and not stop_sent:
-                    stop_sent = True
-                    # Feedback, not a signal: the simulation polls ``stop`` after every send, breaks out of its
-                    # bounded loop and closes the bridges, which is what unblocks ``execute_callbacks()`` below. The
-                    # analysis stays in that call on purpose: draining the remaining callbacks is its job.
-                    deisa.set("stop", True, timestep=latest.timestep)
-                    print(
-                        f"[analysis] window mean stabilized \u2014 sending stop at t={latest.timestep} "
-                        f"(relative change {relative_change:.3%} < {args.stop_delta:.3%} "
-                        f"for {stable_steps} full-window steps)",
-                        flush=True,
-                    )
-            previous_window_mean = window_mean
+            # The timestep goes with the mean: the callback runs on Dask's thread pool, so an invocation can finish
+            # after the next one started, and only consecutive timesteps may be compared.
+            relative_change, should_stop = monitor.update(window_mean, timestep=latest.timestep)
+            if should_stop:
+                # Feedback, not a signal: the simulation polls ``stop`` after every send, breaks out of its
+                # bounded loop and closes the bridges, which is what unblocks ``execute_callbacks()`` below. The
+                # analysis stays in that call on purpose: draining the remaining callbacks is its job.
+                deisa.set("stop", True, timestep=latest.timestep)
+                print(
+                    f"[analysis] window mean stabilized \u2014 sending stop at t={latest.timestep} "
+                    f"(relative change {relative_change:.3%} < {monitor.fraction:g}\u00d7max "
+                    f"{monitor.max_relative_change:.3%} for {monitor.stable_steps} full-window steps)",
+                    flush=True,
+                )
 
     # Default window size (1) and the default ``precompute=True``: the reductions run on the bridges, so only their
     # partials reach Dask.

@@ -120,9 +120,13 @@ Types of changes:
 - Metric export example: `example/grafana/` now runs a 60-timestep envelope by default and ends by analysis
   decision — `temperature_callback` sends `stop` back to the simulation once the 3-frame temperature window mean
   stops moving, so the simulation breaks out of its loop and the launcher shuts down gracefully (the
-  `DEISA_EXAMPLE_TIMESTEPS` loop bound stays as the safety net). The stop-detector defaults are recalibrated
-  against the 60-step series (`STOP_DELTA` 2.5e-2 -> 2e-3) so it cannot fire during the rise and fires on the peak
-  turnaround instead.
+  `DEISA_EXAMPLE_TIMESTEPS` loop bound stays as the safety net). The stop detector is self-scaling
+  (`StabilityMonitor`): it fires when the window mean's per-step relative change drops below `--stop-fraction`
+  (default `0.1`) of the largest change seen so far, for `--stop-patience` consecutive full-window steps, so it
+  fires at the turnaround of any envelope length without recalibration. The previous fixed `STOP_DELTA` threshold
+  had to be recalibrated per envelope: the 2e-3 value calibrated for 60 steps fired at t=4 on a 1000-step run,
+  where every early step is already below it. The detector is now importable and unit-tested without Deisa
+  (`test/test_grafana_stability.py`).
 
 ## [0.7.1]
 

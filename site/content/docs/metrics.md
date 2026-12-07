@@ -298,13 +298,18 @@ A run ends by analysis decision: when the temperature window mean stops moving,
 `deisa.set("stop", True, timestep=...)`, the simulation breaks out of its bounded
 loop and closes the bridges, and `execute_callbacks()` returns as soon as they
 are gone — the analysis then drains and flushes the exporter. The
-`DEISA_EXAMPLE_TIMESTEPS` loop bound stays as the safety net, and `--stop-delta` /
-`--stop-patience` tune the detector. On the default 60-timestep envelope that is
-~35 s to the stop (the detector fires at t≈44) or ~37 s for all 60 timesteps
-with `--stop-patience 999`, most of either being the launcher's fixed startup;
-the detector defaults are calibrated for 60 steps, so a longer envelope needs a
-smaller `--stop-delta` (`DEISA_EXAMPLE_TIMESTEPS=100 --stop-delta 1e-3` fires at
-t=73, one step before the window mean peaks at t=74, in ~39 s).
+`DEISA_EXAMPLE_TIMESTEPS` loop bound stays as the safety net, and
+`--stop-fraction` / `--stop-patience` tune the detector: it fires when the
+window mean's per-step rate of change falls below `--stop-fraction` (default
+`0.1`) of the largest change seen so far, for `--stop-patience` consecutive
+full-window steps — "the field has stopped moving at a tenth of its initial
+rate". The reference is relative, so one setting works at any run length and
+fires at that envelope's turnaround: t=44 on the default 60-timestep envelope
+(~35 s to the stop, or ~37 s for all 60 timesteps with `--stop-patience 999`),
+t≈698 on `DEISA_EXAMPLE_TIMESTEPS=1000` (peak t=741). Most of either figure is
+the launcher's fixed startup; the step loop costs ~0.13-0.14 s per timestep, so
+size the envelope for the wall time you want (~60 s of stepping ≈ 400-450
+steps, 1000 steps ≈ 2.5 min).
 
 The dashboard has four sections:
 

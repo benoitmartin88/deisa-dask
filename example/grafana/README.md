@@ -33,21 +33,27 @@ The analysis registers two ordinary callbacks:
 - `pressure_callback` exports `pressure_sum` and `pressure_max`.
 
 The run ends by an analysis decision, not by the loop counter: once the
-temperature window mean has stopped moving (relative change below `--stop-delta`
-for `--stop-patience` consecutive full-window steps), `temperature_callback`
-sends `deisa.set("stop", True, ...)`, the simulation sees it at its next
-timestep, breaks and closes the bridges, and `execute_callbacks()` returns as
-soon as they are gone, so the analysis drains and the exporter flushes on its
-own. The bounded `for` loop (`DEISA_EXAMPLE_TIMESTEPS`) stays as the safety net
-for a run that never stabilizes.
+temperature window mean has stopped moving — its per-step relative change has
+fallen below `--stop-fraction` (default `0.1`, a tenth) of the *largest* change
+seen so far, for `--stop-patience` consecutive full-window steps —
+`temperature_callback` sends `deisa.set("stop", True, ...)`, the simulation sees
+it at its next timestep, breaks and closes the bridges, and
+`execute_callbacks()` returns as soon as they are gone, so the analysis drains
+and the exporter flushes on its own. The bounded `for` loop
+(`DEISA_EXAMPLE_TIMESTEPS`) stays as the safety net for a run that never
+stabilizes.
 
-On the default 60-timestep envelope that is ~35 s end to end (the detector
-fires around t=44) or ~37 s for all 60 timesteps with
-`./launch.sh --stop-patience 999`. Most of either figure is the launcher's
-fixed startup — the step loop adds only ~0.13 s per timestep — and the detector
-defaults are calibrated for 60 steps, so a longer envelope needs a smaller
-`--stop-delta` (`DEISA_EXAMPLE_TIMESTEPS=100 --stop-delta 1e-3` fires at t=73,
-one step before the window mean peaks at t=74, in ~39 s).
+The reference is relative, so the detector is self-scaling: "the field has
+stopped moving at a tenth of its initial rate" fires at the turnaround of
+whatever envelope you run, with no recalibration. On the default 60-timestep
+envelope that is ~35 s end to end (it fires at t=44, one step before the window
+mean peaks at t=45) or ~37 s for all 60 timesteps with
+`./launch.sh --stop-patience 999`. On a 1000-timestep envelope it fires at
+t≈698 — that envelope's own turnaround, which peaks at t=741 — instead of
+tripping on the tiny 0.116%-per-step early slope. Most of either figure is the
+launcher's fixed startup: the step loop adds only ~0.13-0.14 s per timestep, so
+size `DEISA_EXAMPLE_TIMESTEPS` for the wall time you want (~60 s of stepping is
+~400-450 steps; 1000 steps is ~2.5 min).
 
 The window size is a *registration* parameter, not a callback one:
 `@deisa.register(Window("temperature", 3))` hands the callback the last three
