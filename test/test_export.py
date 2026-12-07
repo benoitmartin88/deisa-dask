@@ -620,6 +620,16 @@ class TestPrometheusEndToEnd:
         assert 'metric{array="a",callback=""} 9.0' in body
         assert 'metric{array="a",callback=""} 1.0' not in body
 
+    def test_callback_exceptions_zero_baseline_is_scrapable(self, exporter):
+        # Same zero baseline through the pull backend: on a clean run the series exists at 0 (absent it would
+        # render as "No data" in the panel).
+        pytest.importorskip("prometheus_client")
+        d = _make_deisa(exporter)
+        callback_id = _register(d, lambda window: None)
+        d._on_timestep_received("a", 1, _chunk_entries(1))
+        _run_one_callback(d, callback_id, "a", 1)
+        assert 'deisa_callback_exceptions_total{array="a",callback="<lambda>"} 0.0' in self._scrape(exporter)
+
     def test_unknown_path_is_404(self, exporter):
         with pytest.raises(urllib.error.HTTPError) as excinfo:
             self._scrape(exporter, "/health")
@@ -900,6 +910,51 @@ class TestBuiltinMetrics:
         assert sample is not None
         assert sample.value == 1.0
         assert sample.tags == {"callback": "cb_raising", "array": "a"}
+
+    def test_callback_exceptions_zero_baseline_on_a_clean_run(self, tmp_path):
+        # A clean run must still expose the counter: the dashboard panel queries
+        # ``deisa_callback_exceptions_total{callback=~"$callback"}`` and a series that never existed renders as
+        # "No data". One zero-valued sample per timestep, with the labels of the failure path.
+        path = tmp_path / "deisa-metrics.inp"
+        d = _make_deisa(Influx(str(path), flush_every=1))
+        callback_id = _register(d, lambda window: None)
+        for timestep in (1, 2, 3):
+            d._on_timestep_received("a", timestep, _chunk_entries(1))
+            _run_one_callback(d, callback_id, "a", timestep)
+        d._stop_exporter()
+        store = d._store
+        assert store is not None
+        for timestep in (1, 2, 3):
+            sample = store.get(METRIC_CALLBACK_EXCEPTIONS, timestep)
+            assert sample is not None
+            assert sample.value == 0.0
+            assert sample.tags == {"callback": "<lambda>", "array": "a"}
+        lines = [
+            line for line in parse_ilp_lines(path.read_text()) if line["measurement"] == METRIC_CALLBACK_EXCEPTIONS
+        ]
+        assert sorted(int(line["tags"]["timestep"]) for line in lines) == [1, 2, 3]
+        assert all(line["value"] == 0.0 for line in lines)
+        assert all(line["tags"]["callback"] == "<lambda>" for line in lines)
+
+    def test_callback_exceptions_baseline_follows_the_counter(self, tmp_path):
+        # The baseline is the cumulative counter, not a constant zero: after a failure, the failing timestep
+        # reports 1 (the failure path writes last for that timestep) and later clean timesteps keep reporting 1.
+        def cb_flaky(window):
+            if window[0].timestep == 1:
+                raise ValueError("boom")
+
+        d = _make_deisa(Influx(str(tmp_path / "deisa-metrics.inp"), flush_every=1))
+        callback_id = _register(d, cb_flaky)
+        for timestep in (1, 2):
+            d._on_timestep_received("a", timestep, _chunk_entries(1))
+            _run_one_callback(d, callback_id, "a", timestep)
+        d._stop_exporter()
+        store = d._store
+        assert store is not None
+        failed = store.get(METRIC_CALLBACK_EXCEPTIONS, 1)
+        later = store.get(METRIC_CALLBACK_EXCEPTIONS, 2)
+        assert failed is not None and failed.value == 1.0
+        assert later is not None and later.value == 1.0
 
     def test_no_builtin_metrics_when_export_is_disabled(self):
         d = _make_deisa(None)

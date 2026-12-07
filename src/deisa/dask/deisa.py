@@ -284,10 +284,17 @@ class Deisa(IDeisa):
         completed_at = time.monotonic()
         with self._metrics_lock:
             arrival_at = self._timestep_arrival.pop((array_name, timestep), None)
+            exceptions = self._callback_exceptions.get(callback_name, 0)
         tags = {"callback": callback_name, "array": array_name}
         self._write_sample(METRIC_CALLBACK_DURATION, completed_at - started_at, timestep=timestep, tags=tags)
         if arrival_at is not None:
             self._write_sample(METRIC_TIMESTEP_LAG, completed_at - arrival_at, timestep=timestep, tags=tags)
+        # Counter baseline: the failure path only writes ``deisa_callback_exceptions_total`` when a callback
+        # actually raises, so a clean run would have no such series at all and the dashboard panel would show
+        # "No data". Emit the counter's current cumulative value (0 until the first failure) for every finished
+        # callback, with the same ``callback``/``array`` labels as the failure path, so the series always exists.
+        # The failure path still writes the incremented value for the same ``(callback, timestep)`` afterwards.
+        self._write_sample(METRIC_CALLBACK_EXCEPTIONS, float(exceptions), timestep=timestep, tags=tags)
 
     def _record_callback_exception(self, callback_name: str, array_name: str, timestep: int) -> None:
         """Count one callback exception for ``deisa_callback_exceptions_total``.
@@ -297,10 +304,12 @@ class Deisa(IDeisa):
         """
         if self._exporter is None:
             return
-        self._callback_exceptions[callback_name] = self._callback_exceptions.get(callback_name, 0) + 1
+        with self._metrics_lock:
+            self._callback_exceptions[callback_name] = self._callback_exceptions.get(callback_name, 0) + 1
+            total = self._callback_exceptions[callback_name]
         self._write_sample(
             METRIC_CALLBACK_EXCEPTIONS,
-            float(self._callback_exceptions[callback_name]),
+            float(total),
             timestep=timestep,
             tags={"callback": callback_name, "array": array_name},
         )

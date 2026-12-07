@@ -33,7 +33,9 @@ Types of changes:
   a file, batched by `flush_every`, `timestep` as a tag, no extra dependency). Built-in client-side metrics,
   recorded where the Deisa client already observes a cycle: `deisa_timestep{array}`,
   `deisa_timestep_lag_seconds`, `deisa_chunks_received_total{array}`, `deisa_chunks_received_bytes_total{array}`,
-  `deisa_callback_duration_seconds{callback}` and `deisa_callback_exceptions_total{callback}`. Dask's own
+  `deisa_callback_duration_seconds{callback}` and `deisa_callback_exceptions_total{callback}`, the latter also
+  emitted with its cumulative value (0 until the first failure) for every finished callback so a clean run shows
+  0 instead of "No data" in Grafana. Dask's own
   scheduler/worker `dask_*` metrics are documented, not re-exposed. New optional extra `deisa-dask[metrics]`
   (`prometheus_client`).
 - Metric export example and dashboard: new `example/grafana/` (simulation, exporting analysis, launcher,
@@ -46,7 +48,9 @@ Types of changes:
 - Metric export example: `example/grafana/` runs unchanged under Docker and Podman — the Prometheus/Grafana
   compose services use host networking, so nothing is addressed by container name and Podman needs no
   `aardvark-dns` (the previous bridge setup failed with `lookup prometheus on 10.89.0.1:53: server misbehaving`);
-  scrape targets and the Grafana datasource are plain `localhost`.
+  scrape targets and the Grafana datasource are plain `localhost`. `launch.sh` pins the worker's dashboard port
+  (also its `/metrics` port) to `:8788` with `--dashboard-address` — distributed >= 2024 defaults it to `:0`, an
+  OS-assigned port, so the `dask-workers` scrape job never landed and the Dask worker panels read "No data".
 - `deisa.dask.bridge.send`: zero-copy scatter path when the receiving worker is process-local.
 
 ### Fixed

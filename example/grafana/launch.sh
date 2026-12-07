@@ -87,9 +87,12 @@ scheduler_pid=$!
 
 sleep 5
 
-# The worker's dashboard port (default 8788) is also its /metrics port, which is
-# what prometheus.yml scrapes.
-mpirun -np 1 dask worker --scheduler-file scheduler.json --nthreads 2 &
+# The worker's dashboard port is also its /metrics port, which is what
+# prometheus.yml scrapes — pin it: distributed >= 2024 defaults the worker
+# dashboard to :0 (an OS-assigned port), so without this the dask-workers job
+# never lands and the worker-origin panels show "No data". (The scheduler's
+# dashboard does default to :8787, so its line needs no explicit address.)
+mpirun -np 1 dask worker --scheduler-file scheduler.json --nthreads 2 --dashboard-address :8788 &
 worker_pid=$!
 
 sleep 2
