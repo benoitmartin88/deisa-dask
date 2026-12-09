@@ -528,7 +528,24 @@
             "mode": "palette-classic"
           }
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "pressure_max"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "max"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -541,7 +558,7 @@
           "sort": "desc"
         }
       },
-      "description": "Per-timestep pressure_sum and pressure_max -- one frame each, strictly per-frame values, as exported by analysis.py."
+      "description": "Per-timestep pressure_sum and pressure_max -- one frame each, strictly per-frame values, as exported by analysis.py. pressure_max is on the right axis: it is orders of magnitude smaller than the sum over the 4-rank grid, so sharing one axis would flatten it onto the baseline."
     },
     {
       "id": 11,
