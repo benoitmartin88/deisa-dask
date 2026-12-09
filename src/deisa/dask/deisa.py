@@ -1280,18 +1280,3 @@ def _payload_stats(futures_entries: Collection[Any]) -> Tuple[int, int]:
         if shape and dtype is not None:
             nbytes += int(np.prod(shape)) * np.dtype(dtype).itemsize
     return len(positions), nbytes
-
-
-def _grid_extent_from_metadata(metadata: Dict[str, Any]) -> Optional[Tuple[int, ...]]:
-    """Per-data-axis chunk-grid extent from the array metadata.
-
-    ``global_shape[i] // chunk_shape[i]`` (at least 1) is the number of MPI chunks along data axis ``i`` -- the harness
-    invariant that the MPI cart dims map one-to-one onto the array's data axes. ``None`` when metadata is incomplete.
-    """
-    g = metadata.get("global_shape")
-    c = metadata.get("chunk_shape")
-    if not g or not c or len(g) != len(c):
-        return None
-    if any(ch <= 0 for ch in c):
-        return None
-    return tuple(max(1, int(gl // ch)) for gl, ch in zip(g, c))

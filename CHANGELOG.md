@@ -63,9 +63,6 @@ Types of changes:
   error); the finalizer now releases only local resources (the Dask client), and the coordinated close stays on the
   explicit `close()` call.
 
-- export: `InfluxExporter` is thread-safe. `Deisa` writes samples from its callback threads and from the event
-
-
 - precompute: a precomputed `mean`/`var`/`std` on a non-`(2, 1)` rank grid is delivered as a 0-dim scalar again.
   `_make_topic_handler` combined the per-bridge partials with the stub-side `chunk_axis` (which folds only one tier
   axis for a window read -- partials of shape `(1, chunk_width)`) instead of the branch's runtime reduction axes
