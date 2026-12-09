@@ -24,7 +24,9 @@ growth is to break one specific invariant (see [Diagnosing growth](#diagnosing-g
 * `@deisa.register(Window("arr", N))` with `N > 1` keeps the **last `N-1`
   frames** between cycles, by design: the callback must be able to read them on
   its next invocation. After the final timestep those frames stay resident until
-  the analysis client closes.
+  `execute_callbacks()` returns: it is the terminal hook and releases every key
+  the analysis still desires before it returns, so an ordered shutdown (the
+  worker is retired after the analysis) has nothing left to lose.
 * The full-chunk path (`precompute=False`) keeps whole `deisa-ndarray-*` chunks
   for those frames; the precompute path keeps only the small per-bridge
   `deisa-<array>-partial-*` keys. A wide window on a large array is therefore a
@@ -91,10 +93,12 @@ never released across timesteps" on demand, and shows the growth is *per
 timestep*, unlike the window plateau.
 
 Example-shaped run (4 MPI ranks, `Window("temperature", 3)` + `precompute=False`
-on `temperature`, precompute with `window=1` on `pressure`): the end state is
-identical after 15 and after 40 timesteps — 8 `deisa-ndarray-*` keys of 8192 B
-(65 584 B, the two remaining `temperature` window frames) plus the handshake
-actor. During the run the resident count oscillates (13 → ~45 keys) while the
+on `temperature`, precompute with `window=1` on `pressure`): the state at the end
+of the timestep loop is identical after 15 and after 40 timesteps — 8
+`deisa-ndarray-*` keys of 8192 B (65 584 B, the two remaining `temperature`
+window frames) plus the handshake actor; `execute_callbacks()` then releases
+those two frames before it returns, so the analysis reaches its client close
+with no `deisa` data key resident. During the run the resident count oscillates (13 → ~45 keys) while the
 analysis drains events that the simulation produced faster than the callbacks
 consumed them, then settles back to the window plateau. It never grows with the
 timestep number.

@@ -41,7 +41,10 @@ Types of changes:
 - Metric export example and dashboard: new `example/grafana/` (simulation, exporting analysis, launcher,
   Prometheus scrape config, Docker Compose stack, provisioned Grafana datasource/dashboard, post-run Influx
   ingest script) and a bundled Grafana dashboard JSON (timestep gauges, lag, callback duration/exceptions,
-  chunks/bytes, user-metric panels, Dask scheduler/worker panels reused from dashboard #11522). New
+  chunks/bytes, user-metric panels, Dask scheduler/worker panels reused from dashboard #11522). The pressure
+  panel plots `pressure_sum` and `pressure_max` on two axes — `pressure_max` on the right one — because a
+  single-cell maximum is orders of magnitude smaller than the sum over the rank grid and would otherwise be
+  flattened onto the baseline. New
   "Metrics & Grafana" docs page covering the three run environments (local stack, user cluster, restricted
   supercomputer with the Influx file backend), the `deisa.export` contract (explicit required timestep,
   validation, error policy) and the `deisa-dask[metrics]` extra.
